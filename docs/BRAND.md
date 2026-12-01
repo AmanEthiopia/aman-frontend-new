@@ -1,20 +1,21 @@
-# Algalle — Brand Guide
+# Alga Alle — Brand Guide
 
 > አልጋ አለ · "there is a bed" · algalle.com
 > A Yichalal Family Initiative
 
-This is the single reference for Algalle's visual identity as finalized in this
+This is the single reference for Alga Alle's visual identity as finalized in this
 version (v1). Save it; we'll refine for v2.
 
 ---
 
 ## 1. Name & meaning
 
-- **Name:** Algalle (Amharic **አልጋ አለ**, "there is a bed").
+- **Name:** Alga Alle (Amharic **አልጋ አለ**, "there is a bed").
 - **Promise:** "there is a bed for you" — a warm, ready, trustworthy place to stay/travel.
-- **Note on spelling:** the brand assets use **"Algalle"**; the product UI currently
-  renders the wordmark as **"Alga Ale"** (same name, same Amharic). Unifying the Latin
-  spelling is a v2 decision — flagged here, not yet changed across the app.
+- **Spelling (decided 2026-12-01):** the product name is written **"Alga Alle"**
+  (two words, double "l" — never "Alga Ale"); Amharic **አልጋ አለ**. The compact
+  **"Algalle"** survives only in the domain (algalle.com), file names and asset ids.
+  The UI wordmark comes from `BRAND_WORDMARK` in `components/brand/alga-ale-logo.tsx`.
 
 ---
 
@@ -32,7 +33,7 @@ An **arch** (doorway + roof = shelter, welcome) holding a **made bed** with a si
 | `algalle-mark-mono.svg` | One-color (espresso) — single-ink contexts |
 | `algalle-appicon.svg` | App icon — cream mark on a green rounded tile |
 | `algalle-favicon.svg` | Favicon — heavier strokes for 16px legibility |
-| `algalle-lockup-horizontal.svg` | Mark + "Algalle" + አልጋ አለ |
+| `algalle-lockup-horizontal.svg` | Mark + "Alga Alle" + አልጋ አለ |
 | `icon.svg` | Browser tab icon (app-icon style), referenced by `app/layout.tsx` |
 
 **Rules**
@@ -45,7 +46,7 @@ An **arch** (doorway + roof = shelter, welcome) holding a **made bed** with a si
 ```tsx
 import { AlgaAleWordmark, AlgaAleMark } from "@/components/brand/alga-ale-logo"
 
-<AlgaAleWordmark size={36} />                 // mark + "Alga Ale" + አልጋ አለ (light bg)
+<AlgaAleWordmark size={36} />                 // mark + "Alga Alle" + አልጋ አለ (light bg)
 <AlgaAleWordmark size={36} reverse />         // cream mark + light text (dark/green bg)
 <AlgaAleMark size={28} />                      // mark only
 ```
@@ -128,5 +129,5 @@ expressed in `oklch`:
 - Kept the existing green/gold/cherry theme (already brand-aligned) rather than
   re-theming — documented the exact hex targets for v2.
 - Unified the Guides hero with the Premium pitch for one consistent brand feel.
-- **Open for v2:** finalize Latin spelling ("Algalle" vs "Alga Ale") across UI;
-  optionally pin theme `oklch` to exact brand hex; load Fraunces for the wordmark.
+- Latin spelling finalized as "Alga Alle" (see §1).
+- **Open for v2:** optionally pin theme `oklch` to exact brand hex; load Fraunces for the wordmark.

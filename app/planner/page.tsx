@@ -324,7 +324,7 @@ function GeneratingState({ progress }: { progress: number }) {
 const PLANNER_STORAGE_KEY = "algaale_planner_result"
 
 function itineraryAsText(itinerary: GeneratedDay[]): string {
-  const lines = ["My Ethiopia trip plan (via Alga Ale AI Planner):", ""]
+  const lines = ["My Ethiopia trip plan (via Alga Alle AI Planner):", ""]
   itinerary.forEach((day) => {
     lines.push(`Day ${day.day} — ${day.city}`)
     day.activities
@@ -366,9 +366,9 @@ function exportItineraryToPrint(itinerary: GeneratedDay[]) {
   @media print { body { padding: 12px; } }
 </style></head><body>
   <h1>My Ethiopia Itinerary</h1>
-  <p style="color:#6b7280">${itinerary.length} day${itinerary.length !== 1 ? "s" : ""} · Generated with Alga Ale AI Planner</p>
+  <p style="color:#6b7280">${itinerary.length} day${itinerary.length !== 1 ? "s" : ""} · Generated with Alga Alle AI Planner</p>
   ${dayBlocks}
-  <div class="footer">Alga Ale — Trust-first Ethiopian travel · aman.yichalal.ai</div>
+  <div class="footer">Alga Alle — Trust-first Ethiopian travel · aman.yichalal.ai</div>
 </body></html>`
 
   const win = window.open("", "_blank", "width=900,height=700")
@@ -472,7 +472,7 @@ function GeneratedItinerary({
 
       const trip = await createTrip({
         title: `Ethiopia Adventure — ${start.toLocaleDateString("en-US", { month: "short", year: "numeric" })}`,
-        description: "Created with the Alga Ale AI Planner.",
+        description: "Created with the Alga Alle AI Planner.",
         start_date: iso(start),
         end_date: iso(end),
       })

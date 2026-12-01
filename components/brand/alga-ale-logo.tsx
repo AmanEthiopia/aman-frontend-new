@@ -1,5 +1,5 @@
 /**
- * Algalle brand logo — the bed mark + wordmark.
+ * Alga Alle brand logo — the bed mark + wordmark.
  * Single source of truth for traveler + provider.
  *
  * The mark is a 2:1 inline SVG so it can take any of the brand tones:
@@ -12,8 +12,8 @@
  * The standalone <AlgaAleMark/> renders just the mark (no text).
  */
 
-/** Pending brand decision: "Alga Ale" or "AlgaAle". Change it here only. */
-export const BRAND_WORDMARK: "Alga Ale" | "AlgaAle" = "Alga Ale"
+/** Official Latin spelling of the brand (Amharic: አልጋ አለ). Change it here only. */
+export const BRAND_WORDMARK = "Alga Alle"
 
 const MARK_PATH =
   "M0 0H142A152 152 0 0 1 294 152H1098A236 236 0 0 1 1334 388V668H1192V516H142V668H0V374H1191A94 94 0 0 0 1098 294H0Z"
@@ -37,7 +37,7 @@ interface MarkProps {
   className?: string
 }
 
-export function AlgaAleMark({ size = 36, tone = "brand", title = "Algalle", className = "" }: MarkProps) {
+export function AlgaAleMark({ size = 36, tone = "brand", title = "Alga Alle", className = "" }: MarkProps) {
   return (
     <svg
       viewBox="0 0 1334 668"
@@ -62,7 +62,7 @@ export function AlgaAleMark({ size = 36, tone = "brand", title = "Algalle", clas
 export function AlgaAleMarkLoader({
   size = 32,
   tone = "brand",
-  label = "Alga Ale AI is thinking",
+  label = "Alga Alle AI is thinking",
   className = "",
 }: {
   size?: number
