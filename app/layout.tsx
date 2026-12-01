@@ -2,6 +2,7 @@ import type React from "react"
 import type { Metadata, Viewport } from "next"
 import { Inter, Geist_Mono } from "next/font/google"
 import Script from "next/script"
+import { GoogleAnalytics } from "@next/third-parties/google"
 import "./globals.css"
 import { AppProvider } from "@/lib/contexts/app-context"
 import { AuthProvider } from "@/contexts/auth-context"
@@ -12,10 +13,19 @@ import { Toaster } from "@/components/ui/sonner"
 const inter = Inter({ subsets: ["latin"] })
 const geistMono = Geist_Mono({ subsets: ["latin"] })
 
+// GA4 Measurement ID. Defaults to the Algalle property; override with
+// NEXT_PUBLIC_GA_MEASUREMENT_ID per environment. Measurement IDs are public.
+const GA_MEASUREMENT_ID =
+  process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "G-ET6HXMVMQ8"
+
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://www.algalle.com"
+
 export const metadata: Metadata = {
-  title: "Alga Ale | Trust-First Ethiopian Travel & Local Intelligence",
+  metadataBase: new URL(SITE_URL),
+  alternates: { canonical: "/" },
+  title: "Alga Alle | Trust-First Ethiopian Travel & Local Intelligence",
   description:
-    "Discover verified hotels, restaurants, transport, and experiences across Ethiopia. Alga Ale — a Yichalal Family Initiative — provides trusted stays and local intelligence for travelers.",
+    "Discover verified hotels, restaurants, transport, and experiences across Ethiopia. Alga Alle — a Yichalal Family Initiative — provides trusted stays and local intelligence for travelers.",
   keywords: [
     "Ethiopia hotels",
     "Ethiopia travel",
@@ -26,9 +36,9 @@ export const metadata: Metadata = {
     "safe travel Ethiopia",
     "Ethiopian experiences",
   ],
-  authors: [{ name: "Alga Ale" }],
+  authors: [{ name: "Alga Alle" }],
   openGraph: {
-    title: "Alga Ale | Trust-First Ethiopian Travel & Local Intelligence",
+    title: "Alga Alle | Trust-First Ethiopian Travel & Local Intelligence",
     description: "Discover verified hotels, restaurants, transport, and experiences across Ethiopia.",
     type: "website",
     locale: "en_US",
@@ -82,6 +92,7 @@ export default function RootLayout({
           <Toaster />
         </ThemeProvider>
       </body>
+      {GA_MEASUREMENT_ID ? <GoogleAnalytics gaId={GA_MEASUREMENT_ID} /> : null}
     </html>
   )
 }

@@ -15,13 +15,14 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Mail, Lock, User, Phone, Loader2, Eye, EyeOff, Building2, AlertCircle, CheckCircle } from "lucide-react"
 import { register } from "@/lib/api/auth"
+import { trackSignUp } from "@/lib/analytics"
 import { useAuth } from "@/contexts/auth-context"
 import { GoogleLogin, GoogleOAuthProvider } from "@react-oauth/google"
 import { friendlyError, actionError } from "@/lib/utils/errors"
 
 const GOOGLE_CLIENT_ID =
   process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ||
-  "836345213785-tbggj9i6unjmtr24l4hr8iltu5th2nn6.apps.googleusercontent.com"
+  "860009345086-if3l2krikcqqte9slnm4mbpl7ludsf9j.apps.googleusercontent.com"
 
 function RegisterForm() {
   const router = useRouter()
@@ -78,6 +79,7 @@ function RegisterForm() {
         role: accountType,
       })
 
+      trackSignUp("email")
       setSuccess(true)
 
       setTimeout(() => {
@@ -108,6 +110,7 @@ function RegisterForm() {
       // Backend verifies with Google and returns JWT tokens
       // No email verification needed for Google users - they are auto-verified
       await registerWithGoogle(idToken, accountType, redirectParam)
+      trackSignUp("google")
     } catch (err: any) {
       setError(friendlyError(err, "Failed to register with Google. Please try again."))
     } finally {
@@ -156,7 +159,7 @@ function RegisterForm() {
           <Card className="w-full max-w-md">
             <CardHeader className="text-center">
               <CardTitle className="text-2xl">Create Account</CardTitle>
-              <CardDescription>Join Alga Ale to discover trusted travel in Ethiopia</CardDescription>
+              <CardDescription>Join Alga Alle to discover trusted travel in Ethiopia</CardDescription>
             </CardHeader>
             <CardContent>
               {error && (
