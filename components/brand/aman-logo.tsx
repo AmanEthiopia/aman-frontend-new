@@ -46,7 +46,7 @@ export function AmanLockup({
   return (
     <span
       className={cn("inline-flex items-center gap-2 leading-none", className)}
-      aria-label="Alga Ale — Trust-First Ethiopian Travel"
+      aria-label="Alga Alle — Trust-First Ethiopian Travel"
     >
       <Image
         src={ASSETS.en}
@@ -149,7 +149,7 @@ export function AmanZigzag({
       width={size * (96 / 44)}
       height={size}
       role="img"
-      aria-label={title ?? "Alga Ale AI"}
+      aria-label={title ?? "Alga Alle AI"}
       className={className}
     >
       <path
@@ -171,7 +171,7 @@ export function AmanZigzag({
 export function AmanZigzagLoader({
   size = 32,
   className,
-  label = "Alga Ale AI is thinking",
+  label = "Alga Alle AI is thinking",
 }: {
   size?: number
   className?: string

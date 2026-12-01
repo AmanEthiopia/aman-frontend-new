@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 120" width="440" height="120" role="img" aria-label="Algalle — አልጋ አለ">
-  <title>Algalle — horizontal lockup</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 120" width="440" height="120" role="img" aria-label="Alga Alle — አልጋ አለ">
+  <title>Alga Alle — horizontal lockup</title>
   <defs>
     <style>
       .word { font-family: 'Fraunces', Georgia, 'Times New Roman', serif; font-weight: 600; font-size: 46px; fill: #278733; }
@@ -7,6 +7,6 @@
     </style>
   </defs>
   <path transform="translate(8 35) scale(0.0750)" d="M0 0H142A152 152 0 0 1 294 152H1098A236 236 0 0 1 1334 388V668H1192V516H142V668H0V374H1191A94 94 0 0 0 1098 294H0Z" fill="#278733"/>
-  <text class="word" x="128" y="62">Algalle</text>
+  <text class="word" x="128" y="62">Alga Alle</text>
   <text class="geez" x="130" y="92">አልጋ አለ</text>
 </svg>
