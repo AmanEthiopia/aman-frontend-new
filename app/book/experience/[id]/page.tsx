@@ -1,6 +1,7 @@
 "use client"
 
-import { formatBirr } from "@/lib/utils/money"
+import { UsdNote } from "@/components/shared/usd-note"
+import { useMoney } from "@/lib/hooks/use-money"
 import { useEffect, useState } from "react"
 import { useParams, useSearchParams } from "next/navigation"
 import Link from "next/link"
@@ -50,6 +51,7 @@ function formatDate(dateStr: string) {
 }
 
 export default function BookExperiencePage() {
+  const money = useMoney()
   const params = useParams()
   const searchParams = useSearchParams()
   const slug = params.id as string
@@ -395,7 +397,7 @@ export default function BookExperiencePage() {
                             </Button>
                           </div>
                           <p className="mt-1 text-xs text-muted-foreground">
-                            {formatBirr(pricePerPerson)} per adult
+                            {money(pricePerPerson)} per adult
                           </p>
                         </Field>
 
@@ -426,7 +428,7 @@ export default function BookExperiencePage() {
                             </Button>
                           </div>
                           <p className="mt-1 text-xs text-muted-foreground">
-                            {formatBirr(childPrice)} per child
+                            {money(childPrice)} per child
                           </p>
                         </Field>
                       </div>
@@ -522,7 +524,7 @@ export default function BookExperiencePage() {
                       Processing...
                     </>
                   ) : (
-                    `Confirm Booking — ${formatBirr(totalPrice)}`
+                    `Confirm Booking — ${money(totalPrice)}`
                   )}
                 </Button>
 
@@ -588,19 +590,20 @@ export default function BookExperiencePage() {
                   {/* Price Breakdown */}
                   <div className="mt-6 space-y-2 border-t pt-4">
                     <div className="flex justify-between text-sm">
-                      <span>Adults ({formData.numAdults} × {formatBirr(pricePerPerson)})</span>
-                      <span>{formatBirr(adultTotal)}</span>
+                      <span>Adults ({formData.numAdults} × {money(pricePerPerson)})</span>
+                      <span>{money(adultTotal)}</span>
                     </div>
                     {formData.numChildren > 0 && (
                       <div className="flex justify-between text-sm">
-                        <span>Children ({formData.numChildren} × {formatBirr(childPrice)})</span>
-                        <span>{formatBirr(childTotal)}</span>
+                        <span>Children ({formData.numChildren} × {money(childPrice)})</span>
+                        <span>{money(childTotal)}</span>
                       </div>
                     )}
                     <div className="flex justify-between border-t pt-2 text-lg font-bold">
                       <span>Total</span>
-                      <span>{formatBirr(totalPrice)}</span>
+                      <span>{money(totalPrice)}</span>
                     </div>
+                    <UsdNote />
                   </div>
 
                   <div className="mt-6 flex items-center gap-2 text-xs text-muted-foreground">

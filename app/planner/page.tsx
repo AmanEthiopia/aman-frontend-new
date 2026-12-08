@@ -1,7 +1,8 @@
 "use client"
 
+import { useMoney, type Money } from "@/lib/hooks/use-money"
+import { useApp } from "@/lib/contexts/app-context"
 import { escapeHtml } from "@/lib/utils/escape-html"
-import { formatBirr } from "@/lib/utils/money"
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -76,9 +77,9 @@ const interests = [
 ]
 
 const travelStyles = [
-  { value: "budget", label: "Budget-Friendly", description: "Under ETB 8,000/day" },
-  { value: "comfort", label: "Comfortable", description: "ETB 8,000-25,000/day" },
-  { value: "luxury", label: "Luxury", description: "Over ETB 25,000/day" },
+  { value: "budget", label: "Budget-Friendly", description: { ETB: "Under ETB 8,000/day", USD: "Under $50/day" } },
+  { value: "comfort", label: "Comfortable", description: { ETB: "ETB 8,000-25,000/day", USD: "$50-150/day" } },
+  { value: "luxury", label: "Luxury", description: { ETB: "Over ETB 25,000/day", USD: "Over $150/day" } },
 ]
 
 const activityTypeConfig = {
@@ -89,6 +90,7 @@ const activityTypeConfig = {
 }
 
 function PlannerForm({ onGenerate }: { onGenerate: (payload: ItineraryRequest) => void }) {
+  const { currency } = useApp()
   const [selectedInterests, setSelectedInterests] = useState<string[]>(["history", "food"])
   const [duration, setDuration] = useState([5])
   const [travelers, setTravelers] = useState("2")
@@ -256,7 +258,7 @@ function PlannerForm({ onGenerate }: { onGenerate: (payload: ItineraryRequest) =
                 }`}
               >
                 <p className={`font-medium ${budget === style.value ? "text-primary" : ""}`}>{style.label}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{style.description}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{style.description[currency]}</p>
               </button>
             ))}
           </div>
@@ -318,20 +320,20 @@ function GeneratingState({ progress }: { progress: number }) {
 
 const PLANNER_STORAGE_KEY = "algaale_planner_result"
 
-function itineraryAsText(itinerary: GeneratedDay[]): string {
+function itineraryAsText(itinerary: GeneratedDay[], money: Money): string {
   const lines = ["My Ethiopia trip plan (via Alga Alle AI Planner):", ""]
   itinerary.forEach((day) => {
     lines.push(`Day ${day.day} — ${day.city}`)
     day.activities
       .filter((a) => a.selected)
-      .forEach((a) => lines.push(`  ${a.time}  ${a.title}${a.price ? ` (${formatBirr(a.price)})` : ""}`))
+      .forEach((a) => lines.push(`  ${a.time}  ${a.title}${a.price ? ` (${money(a.price)})` : ""}`))
     lines.push("")
   })
   lines.push("Plan yours at https://aman.yichalal.ai/planner")
   return lines.join("\n")
 }
 
-function exportItineraryToPrint(itinerary: GeneratedDay[]) {
+function exportItineraryToPrint(itinerary: GeneratedDay[], money: Money) {
   const dayBlocks = itinerary
     .map((day) => {
       const rows = day.activities
@@ -341,7 +343,7 @@ function exportItineraryToPrint(itinerary: GeneratedDay[]) {
             <tr>
               <td style="white-space:nowrap">${escapeHtml(a.time)}</td>
               <td><strong>${escapeHtml(a.title)}</strong><br/><span style="color:#6b7280">${escapeHtml(a.description)}</span></td>
-              <td style="white-space:nowrap;text-align:right">${a.price ? formatBirr(a.price) : ""}</td>
+              <td style="white-space:nowrap;text-align:right">${a.price ? money(a.price) : ""}</td>
             </tr>`,
         )
         .join("")
@@ -400,6 +402,7 @@ function GeneratedItinerary({
   savedTripId: string | null
   onSaved: (tripId: string) => void
 }) {
+  const money = useMoney()
   const router = useRouter()
   const { isAuthenticated } = useAuth()
 
@@ -544,7 +547,7 @@ function GeneratedItinerary({
   }
 
   // ── Share ──────────────────────────────────────────────────────────────────
-  const shareText = () => itineraryAsText(itinerary)
+  const shareText = () => itineraryAsText(itinerary, money)
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(shareText())
@@ -614,7 +617,7 @@ function GeneratedItinerary({
               </button>
             </PopoverContent>
           </Popover>
-          <Button variant="outline" size="sm" onClick={() => exportItineraryToPrint(itinerary)}>
+          <Button variant="outline" size="sm" onClick={() => exportItineraryToPrint(itinerary, money)}>
             <Download className="mr-2 h-4 w-4" />
             Export
           </Button>
@@ -634,7 +637,7 @@ function GeneratedItinerary({
               <p className="text-sm text-muted-foreground">Activities</p>
             </div>
             <div className="text-center">
-              <p className="text-3xl font-bold">{formatBirr(totalPrice)}</p>
+              <p className="text-3xl font-bold">{money(totalPrice)}</p>
               <p className="text-sm text-muted-foreground">Est. Total</p>
             </div>
           </div>
@@ -701,7 +704,7 @@ function GeneratedItinerary({
                         )}
                         {activity.price ? (
                           <Badge variant="secondary" className="gap-1">
-                            {formatBirr(activity.price)}
+                            {money(activity.price)}
                           </Badge>
                         ) : null}
                       </div>

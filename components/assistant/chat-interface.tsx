@@ -1,6 +1,6 @@
 "use client"
 
-import { formatBirr } from "@/lib/utils/money"
+import { useMoney } from "@/lib/hooks/use-money"
 import { useState, useRef, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -85,6 +85,7 @@ function generateMockResponse(query: string): { response: string; hotels: Hotel[
 }
 
 export function ChatInterface() {
+  const money = useMoney()
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState("")
   const [isLoading, setIsLoading] = useState(false)
@@ -206,7 +207,7 @@ export function ChatInterface() {
                                     </div>
                                   </div>
                                   <Badge variant="outline" className={priceInfo.color}>
-                                    {formatBirr(hotel.priceMin)}-{Number(hotel.priceMax).toLocaleString()}
+                                    {money(hotel.priceMin)}-{money(hotel.priceMax)}
                                   </Badge>
                                 </div>
                               </CardContent>

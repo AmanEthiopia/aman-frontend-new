@@ -1,6 +1,6 @@
 "use client"
 
-import { formatBirr } from "@/lib/utils/money"
+import { useMoney } from "@/lib/hooks/use-money"
 import React, { useState, useEffect } from "react"
 import Link from "next/link"
 import Image from "next/image"
@@ -153,6 +153,7 @@ function ModifyHotelBookingDialog({
   onClose: () => void
   onSuccess: () => void
 }) {
+  const money = useMoney()
   const [saving, setSaving] = useState(false)
   const [rooms, setRooms] = useState<Room[]>([])
   const [roomsLoading, setRoomsLoading] = useState(false)
@@ -359,7 +360,7 @@ function ModifyHotelBookingDialog({
                   <div key={room.id} className={`flex items-center justify-between gap-3 rounded-lg border p-3 ${qty > 0 ? "border-primary bg-primary/5" : "border-border"}`}>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{room.name}</p>
-                      <p className="text-xs text-muted-foreground">Up to {cap} guest{cap !== 1 ? "s" : ""} · {formatBirr(price)}/night</p>
+                      <p className="text-xs text-muted-foreground">Up to {cap} guest{cap !== 1 ? "s" : ""} · {money(price)}/night</p>
                     </div>
                     <div className="flex items-center gap-2 flex-shrink-0">
                       <button type="button" onClick={() => setRoomQty(room.id, -1)} disabled={qty === 0}
@@ -395,7 +396,7 @@ function ModifyHotelBookingDialog({
             {estimatedTotal > 0 && (
               <div className="flex items-center justify-between border-t pt-2 text-sm">
                 <span className="text-muted-foreground">{totalNights} night{totalNights !== 1 ? "s" : ""} · {totalRoomCount} room{totalRoomCount !== 1 ? "s" : ""}</span>
-                <span className="font-bold">{formatBirr(estimatedTotal)}</span>
+                <span className="font-bold">{money(estimatedTotal)}</span>
               </div>
             )}
           </div>
@@ -743,6 +744,7 @@ function ModifyPackageBookingDialog({ booking, open, onClose, onSuccess }: {
 }
 
 function HotelBookingCard({ booking, onCancel, onModified }: { booking: HotelBookingListItem; onCancel: () => void; onModified: () => void }) {
+  const money = useMoney()
   const status = statusConfig[booking.status]
   const StatusIcon = status.icon
   const checkIn = new Date(booking.check_in_date)
@@ -830,7 +832,7 @@ function HotelBookingCard({ booking, onCancel, onModified }: { booking: HotelBoo
             <div className="mt-4 flex items-center justify-between border-t pt-4">
               <div>
                 <span className="text-sm text-muted-foreground">Total</span>
-                <p className="text-lg font-bold">ETB {parseFloat(booking.total_price).toLocaleString()}</p>
+                <p className="text-lg font-bold">{money(booking.total_price)}</p>
               </div>
               <div className="flex flex-wrap gap-2">
                 <Link href={`/bookings/hotel/${booking.id}`}>
@@ -883,6 +885,7 @@ function HotelBookingCard({ booking, onCancel, onModified }: { booking: HotelBoo
 }
 
 function RestaurantReservationCard({ booking, onCancel }: { booking: RestaurantReservationListItem; onCancel: () => void }) {
+  const money = useMoney()
   const status = statusConfig[booking.status]
   const StatusIcon = status.icon
   const reservationDate = new Date(booking.reservation_date)
@@ -951,7 +954,7 @@ function RestaurantReservationCard({ booking, onCancel }: { booking: RestaurantR
                 {parseFloat(booking.total_price ?? "0") > 0 ? (
                   <>
                     <span className="text-sm text-muted-foreground">Deposit</span>
-                    <p className="text-lg font-bold">{booking.currency} {parseFloat(booking.total_price!).toLocaleString()}</p>
+                    <p className="text-lg font-bold">{money(booking.total_price!, booking.currency)}</p>
                   </>
                 ) : (
                   <span className="text-sm text-muted-foreground">No deposit required</span>
@@ -980,6 +983,7 @@ function RestaurantReservationCard({ booking, onCancel }: { booking: RestaurantR
 }
 
 function PackageBookingCard({ booking, onCancel, onModified }: { booking: PackageBooking; onCancel: () => void; onModified: () => void }) {
+  const money = useMoney()
   const [showModify, setShowModify] = useState(false)
   const status = statusConfig[booking.status]
   const StatusIcon = status.icon
@@ -1060,7 +1064,7 @@ function PackageBookingCard({ booking, onCancel, onModified }: { booking: Packag
             <div className="mt-4 flex items-center justify-between border-t pt-4">
               <div>
                 <span className="text-sm text-muted-foreground">Total</span>
-                <p className="text-lg font-bold">{booking.currency} {parseFloat(booking.total_price).toLocaleString()}</p>
+                <p className="text-lg font-bold">{money(booking.total_price, booking.currency)}</p>
               </div>
               <div className="flex flex-wrap gap-2">
                 {booking.package?.slug && (
@@ -1114,6 +1118,7 @@ function PackageBookingCard({ booking, onCancel, onModified }: { booking: Packag
 }
 
 function TransportBookingCard({ booking, onCancel, onModified }: { booking: TransportBooking; onCancel: () => void; onModified: () => void }) {
+  const money = useMoney()
   const b = booking as any
   const [showModify, setShowModify] = useState(false)
   const status = statusConfig[booking.status]
@@ -1191,7 +1196,7 @@ function TransportBookingCard({ booking, onCancel, onModified }: { booking: Tran
                 {b.estimated_price ? (
                   <>
                     <span className="text-sm text-muted-foreground">Estimated</span>
-                    <p className="text-lg font-bold">{(b as any).currency ?? "ETB"} {Number(b.estimated_price).toLocaleString()}</p>
+                    <p className="text-lg font-bold">{money(b.estimated_price, (b as any).currency)}</p>
                   </>
                 ) : (
                   <span className="text-sm text-muted-foreground">Price TBD</span>
@@ -1250,6 +1255,7 @@ function TransportBookingCard({ booking, onCancel, onModified }: { booking: Tran
 }
 
 function GuideBookingCard({ booking, onCancel, onModified }: { booking: GuideBooking; onCancel: () => void; onModified: () => void }) {
+  const money = useMoney()
   const bookingDate = new Date(booking.booking_date)
   const isPast = bookingDate < new Date()
   const [showModify, setShowModify] = useState(false)
@@ -1356,7 +1362,7 @@ function GuideBookingCard({ booking, onCancel, onModified }: { booking: GuideBoo
               <div>
                 <span className="text-sm text-muted-foreground">Total</span>
                 <p className="text-lg font-bold">
-                  ETB {parseFloat(booking.total_price).toLocaleString()}
+                  {money(booking.total_price)}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">

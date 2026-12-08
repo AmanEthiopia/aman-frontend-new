@@ -64,7 +64,7 @@ const topics: Topic[] = [
     articles: [
       {
         q: "How and when do I pay?",
-        a: "For most listings you arrange payment with the provider once your booking is confirmed — prices are shown clearly per listing in Ethiopian birr (ETB). Always confirm the amount and method with the provider before you travel, and keep everything inside Alga Alle so we can help if anything goes wrong.",
+        a: "For most listings you arrange payment with the provider once your booking is confirmed — prices are shown clearly per listing in Ethiopian birr, or as an estimate in US dollars if you switch currency at the top of the page. Always confirm the amount and method with the provider before you travel, and keep everything inside Alga Alle so we can help if anything goes wrong.",
       },
       {
         q: "Is it safe to pay?",
@@ -120,7 +120,7 @@ const topics: Topic[] = [
       },
       {
         q: "How do I update my profile or preferences?",
-        a: "Go to Settings to update your name, photo, phone, and language. Your preferences follow you across the site.",
+        a: "Go to Settings to update your name, photo, phone, language, and the currency prices are shown in. Your preferences follow you across the site.",
       },
       {
         q: "How do I switch between traveler and provider?",

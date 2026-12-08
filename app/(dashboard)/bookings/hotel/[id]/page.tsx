@@ -1,5 +1,6 @@
 "use client"
 
+import { useMoney } from "@/lib/hooks/use-money"
 import { useState, useEffect } from "react"
 import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
@@ -48,6 +49,7 @@ const statusConfig: Record<BookingStatus, { label: string; icon: typeof Clock; v
 }
 
 export default function HotelBookingDetailPage() {
+  const money = useMoney()
   const params = useParams()
   const router = useRouter()
   const id = params.id as string
@@ -240,10 +242,10 @@ export default function HotelBookingDetailPage() {
                     </div>
                     <div className="mt-3 flex items-center justify-between border-t pt-3">
                       <div className="text-sm text-muted-foreground">
-                        {booking.currency} {parseFloat(room.price_per_night).toLocaleString()} × {room.num_nights} nights
+                        {money(room.price_per_night, booking.currency)} × {room.num_nights} nights
                       </div>
                       <div className="font-semibold">
-                        {booking.currency} {parseFloat(room.subtotal).toLocaleString()}
+                        {money(room.subtotal, booking.currency)}
                       </div>
                     </div>
                   </div>
@@ -263,13 +265,13 @@ export default function HotelBookingDetailPage() {
           {booking.rooms.map((room) => (
             <div key={room.id} className="flex items-center justify-between text-sm">
               <span className="text-muted-foreground">{room.room_name} × {room.quantity} ({room.num_nights} nights)</span>
-              <span>{booking.currency} {parseFloat(room.subtotal).toLocaleString()}</span>
+              <span>{money(room.subtotal, booking.currency)}</span>
             </div>
           ))}
           <Separator />
           <div className="flex items-center justify-between font-bold">
             <span>Total</span>
-            <span className="text-lg">{booking.currency} {parseFloat(booking.total_price).toLocaleString()}</span>
+            <span className="text-lg">{money(booking.total_price, booking.currency)}</span>
           </div>
         </CardContent>
       </Card>

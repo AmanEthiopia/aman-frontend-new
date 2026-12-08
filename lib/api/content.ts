@@ -285,6 +285,22 @@ export async function getExchangeRates(params?: {
 }
 
 /**
+ * Birr for one US dollar: the newest rate set in the admin, or null if there is
+ * none. Never throws.
+ */
+export async function getUsdRate(): Promise<number | null> {
+  try {
+    const today = new Date().toISOString().slice(0, 10)
+    const rates = (await getExchangeRates({ from_currency: "USD", to_currency: "ETB" }))
+      .filter((r) => r.effective_date <= today && Number(r.rate) > 0)
+      .sort((a, b) => b.effective_date.localeCompare(a.effective_date))
+    return rates.length ? Number(rates[0].rate) : null
+  } catch {
+    return null
+  }
+}
+
+/**
  * Get attraction detail by slug
  */
 export async function getAttractionDetail(slug: string): Promise<Attraction> {

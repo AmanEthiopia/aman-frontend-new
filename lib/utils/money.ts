@@ -1,5 +1,6 @@
 /**
- * Every price on the platform is in Ethiopian birr (ETB).
+ * Every price is stored and paid in Ethiopian birr (ETB). Travelers can choose to
+ * see prices in US dollars instead: see `useMoney`.
  *
  * `normalizeListing` makes responses from a backend that still stores dollars
  * look like those from the current one. It is the same rule as
@@ -8,7 +9,20 @@
  */
 
 // Commercial Bank of Ethiopia selling rate, late November 2026.
-const USD_TO_ETB = 164
+export const USD_TO_ETB = 164
+
+export type Currency = "ETB" | "USD"
+
+/** An amount in the visitor's currency: "ETB 14,760" or "$90". */
+export function formatMoney(value: unknown, from: string | null | undefined, to: Currency, rate: number): string {
+  const amount = Number(value) || 0
+  const birr = from === "USD" ? amount * rate : amount
+  if (to === "ETB") return formatBirr(from === "USD" ? Math.round(birr) : birr)
+  const usd = from === "USD" ? amount : birr / rate
+  // Cents only matter on small amounts, such as a price per km
+  const digits = usd > 0 && usd < 10 ? 2 : 0
+  return `$${usd.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`
+}
 
 /** "ETB 14,760" */
 export function formatBirr(value: unknown): string {

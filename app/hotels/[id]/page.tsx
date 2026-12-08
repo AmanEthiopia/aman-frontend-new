@@ -1,6 +1,6 @@
 "use client"
 
-import { formatBirr } from "@/lib/utils/money"
+import { useMoney } from "@/lib/hooks/use-money"
 import type React from "react"
 import { useEffect, useState, useCallback } from "react"
 import { useParams } from "next/navigation"
@@ -87,6 +87,7 @@ function AmenityIcon({ name }: { name: string }) {
 }
 
 export default function HotelDetailPage() {
+  const money = useMoney()
   const params = useParams()
   const slug = params.id as string
   const [hotel, setHotel] = useState<any>(null)
@@ -495,7 +496,7 @@ export default function HotelDetailPage() {
                                   <div>
                                     {price > 0 ? (
                                       <>
-                                        <span className="text-xl font-bold">{formatBirr(price)}</span>
+                                        <span className="text-xl font-bold">{money(price)}</span>
                                         <span className="ml-1 text-xs text-muted-foreground">/ night</span>
                                       </>
                                     ) : (
@@ -614,13 +615,13 @@ export default function HotelDetailPage() {
                         {hotel.min_price ? (
                           <>
                             <span className="text-sm text-muted-foreground">From</span>
-                            <span className="text-3xl font-bold">{formatBirr(hotel.min_price)}</span>
+                            <span className="text-3xl font-bold">{money(hotel.min_price)}</span>
                             <span className="text-sm text-muted-foreground">/ night</span>
                           </>
                         ) : hotel.priceMin ? (
                           <>
-                            <span className="text-3xl font-bold">{formatBirr(hotel.priceMin)}</span>
-                            <span className="text-muted-foreground">- {formatBirr(hotel.priceMax)}</span>
+                            <span className="text-3xl font-bold">{money(hotel.priceMin)}</span>
+                            <span className="text-muted-foreground">- {money(hotel.priceMax)}</span>
                             <span className="text-sm text-muted-foreground">/ night</span>
                           </>
                         ) : (
@@ -816,7 +817,7 @@ export default function HotelDetailPage() {
                     <div>
                       {price > 0 ? (
                         <>
-                          <span className="text-3xl font-bold">{formatBirr(price)}</span>
+                          <span className="text-3xl font-bold">{money(price)}</span>
                           <span className="ml-1 text-sm text-muted-foreground">/ night</span>
                         </>
                       ) : (

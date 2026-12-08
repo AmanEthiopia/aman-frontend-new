@@ -1,6 +1,7 @@
 "use client"
 
-import { formatBirr } from "@/lib/utils/money"
+import { UsdNote } from "@/components/shared/usd-note"
+import { useMoney } from "@/lib/hooks/use-money"
 import { useParams, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import Link from "next/link"
@@ -49,6 +50,7 @@ function getMediaUrl(path: string | null | undefined): string {
 }
 
 export default function BookGuidePage() {
+  const money = useMoney()
   const params = useParams()
   const router = useRouter()
   const slug = params.id as string
@@ -403,7 +405,7 @@ export default function BookGuidePage() {
                           Submitting...
                         </>
                       ) : (
-                        <>Confirm Booking - {formatBirr(totalPrice)}</>
+                        <>Confirm Booking - {money(totalPrice)}</>
                       )}
                     </Button>
                   </form>
@@ -457,7 +459,7 @@ export default function BookGuidePage() {
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Base Price</span>
-                      <span>{formatBirr(guide?.price)} {PRICING_TYPE_LABELS[guide?.pricing_type || "daily"].toLowerCase()}</span>
+                      <span>{money(guide?.price)} {PRICING_TYPE_LABELS[guide?.pricing_type || "daily"].toLowerCase()}</span>
                     </div>
                     {guide?.pricing_type === "hourly" && (
                       <div className="flex justify-between">
@@ -474,8 +476,9 @@ export default function BookGuidePage() {
                     <Separator />
                     <div className="flex justify-between font-semibold">
                       <span>Total</span>
-                      <span>{formatBirr(totalPrice)}</span>
+                      <span>{money(totalPrice)}</span>
                     </div>
+                    <UsdNote />
                   </div>
                 </CardContent>
               </Card>

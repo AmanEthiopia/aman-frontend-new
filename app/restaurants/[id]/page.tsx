@@ -1,5 +1,6 @@
 "use client"
 
+import { useMoney } from "@/lib/hooks/use-money"
 import { useEffect, useRef, useState } from "react"
 import { useParams } from "next/navigation"
 import Link from "next/link"
@@ -103,6 +104,7 @@ const DAY_LABELS: Record<string, string> = {
 // ─── MenuSection ─────────────────────────────────────────────────────────────
 
 function MenuSection({ slug }: { slug: string }) {
+  const money = useMoney()
   const [menu, setMenu] = useState<MenuCategory[]>([])
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState<string>("")
@@ -225,7 +227,7 @@ function MenuSection({ slug }: { slug: string }) {
                       )}
                     </div>
                     <div className="mt-1 text-right font-semibold text-sm">
-                      {item.currency} {parseFloat(item.price).toLocaleString()}
+                      {money(item.price, item.currency)}
                     </div>
                   </div>
                 </div>

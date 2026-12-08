@@ -1,6 +1,6 @@
 "use client"
 
-import { formatBirr } from "@/lib/utils/money"
+import { useMoney } from "@/lib/hooks/use-money"
 import { useParams, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import Link from "next/link"
@@ -62,6 +62,7 @@ const SERVICE_TYPE_ICONS: Record<GuideServiceType, React.ReactNode> = {
 }
 
 export default function GuideDetailPage() {
+  const money = useMoney()
   const params = useParams()
   const router = useRouter()
   const slug = params.id as string
@@ -316,7 +317,7 @@ export default function GuideDetailPage() {
                 <CardHeader>
                   <CardTitle className="flex items-center justify-between">
                     <span className="text-2xl font-bold">
-                      {formatBirr(guide.price)}
+                      {money(guide.price)}
                       <span className="text-base font-normal text-muted-foreground">
                         /{PRICING_TYPE_LABELS[guide.pricing_type].replace("Per ", "").toLowerCase()}
                       </span>

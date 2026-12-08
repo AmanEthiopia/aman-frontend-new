@@ -1,6 +1,7 @@
 "use client"
 
-import { formatBirr } from "@/lib/utils/money"
+import { UsdNote } from "@/components/shared/usd-note"
+import { useMoney } from "@/lib/hooks/use-money"
 import { useParams, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import Link from "next/link"
@@ -29,6 +30,7 @@ import { getMediaUrl } from "@/lib/utils/media"
 import { formatRating } from "@/lib/utils"
 
 export default function BookDriverPage() {
+  const money = useMoney()
   const params = useParams()
   const router = useRouter()
   const idOrSlug = params.id as string
@@ -90,10 +92,10 @@ export default function BookDriverPage() {
   const rateDisplay = (() => {
     const t = transport as any
     if (!t) return null
-    if (t.price_per_day) return `${formatBirr(t.price_per_day)} / day`
-    if (t.price_per_hour) return `${formatBirr(t.price_per_hour)} / hour`
-    if (t.pricePerTrip) return `${formatBirr(t.pricePerTrip)} / trip`
-    if (t.pricePerDay) return `${formatBirr(t.pricePerDay)} / day`
+    if (t.price_per_day) return `${money(t.price_per_day)} / day`
+    if (t.price_per_hour) return `${money(t.price_per_hour)} / hour`
+    if (t.pricePerTrip) return `${money(t.pricePerTrip)} / trip`
+    if (t.pricePerDay) return `${money(t.pricePerDay)} / day`
     return null
   })()
 
@@ -421,6 +423,7 @@ export default function BookDriverPage() {
                       <p className="mt-2 text-xs text-muted-foreground">
                         Final fare is confirmed by the driver based on your route.
                       </p>
+                      <UsdNote className="mt-2 text-xs text-muted-foreground" />
                     </>
                   )}
                 </CardContent>

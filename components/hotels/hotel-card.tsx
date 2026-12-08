@@ -1,4 +1,4 @@
-import { formatBirr } from "@/lib/utils/money"
+import { useMoney } from "@/lib/hooks/use-money"
 import type React from "react"
 import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
@@ -25,6 +25,7 @@ const priceRangeLabels: Record<string, { label: string; color: string }> = {
 }
 
 export function HotelCard({ hotel }: HotelCardProps) {
+  const money = useMoney()
   const priceInfo = priceRangeLabels[hotel.price_range ?? ""] || priceRangeLabels["mid-range"]
   const displayAmenities = hotel.amenities?.slice(0, 4) || []
 
@@ -97,7 +98,7 @@ export function HotelCard({ hotel }: HotelCardProps) {
           {/* Price */}
           <div className="flex items-baseline gap-1 border-t border-border pt-3">
             <span className="text-lg font-bold text-foreground">
-              {formatBirr(hotel.price_min)} - {formatBirr(hotel.price_max)}
+              {money(hotel.price_min)} - {money(hotel.price_max)}
             </span>
             <span className="text-sm text-muted-foreground">/ night</span>
           </div>

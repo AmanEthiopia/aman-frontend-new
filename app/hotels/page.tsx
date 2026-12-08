@@ -1,6 +1,6 @@
 "use client"
 
-import { formatBirr } from "@/lib/utils/money"
+import { useMoney } from "@/lib/hooks/use-money"
 import { useEffect, useRef, useState, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import { Header } from "@/components/ui/header"
@@ -41,6 +41,7 @@ function HotelsLoading() {
 }
 
 function HotelsContent() {
+  const money = useMoney()
   const searchParams = useSearchParams()
 
   const city = searchParams.get("city") || ""
@@ -190,9 +191,9 @@ function HotelsContent() {
                         priceRange={hotel.price_range || hotel.priceRange}
                         priceDisplay={
                           hotel.min_price
-                            ? `From ${formatBirr(hotel.min_price)} / night`
+                            ? `From ${money(hotel.min_price)} / night`
                             : hotel.priceMin
-                              ? `${formatBirr(hotel.priceMin)} - ${formatBirr(hotel.priceMax)} / night`
+                              ? `${money(hotel.priceMin)} - ${money(hotel.priceMax)} / night`
                               : "Contact for price"
                         }
                         rating={hotel.average_rating ? parseFloat(hotel.average_rating) : hotel.rating || 0}

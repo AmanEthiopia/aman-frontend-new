@@ -1,6 +1,6 @@
 "use client"
 
-import { formatBirr } from "@/lib/utils/money"
+import { useMoney } from "@/lib/hooks/use-money"
 import { useEffect, useRef, useState, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import { Header } from "@/components/ui/header"
@@ -46,6 +46,7 @@ function RestaurantsLoading() {
 }
 
 function RestaurantsContent() {
+  const money = useMoney()
   const searchParams = useSearchParams()
 
   const city = searchParams.get("city") || ""
@@ -181,7 +182,7 @@ function RestaurantsContent() {
                         priceRange={restaurant.price_range || restaurant.priceRange}
                         priceDisplay={
                           restaurant.price_min
-                            ? `${formatBirr(restaurant.price_min)} - ${formatBirr(restaurant.price_max)} / person`
+                            ? `${money(restaurant.price_min)} - ${money(restaurant.price_max)} / person`
                             : "Contact for prices"
                         }
                         rating={

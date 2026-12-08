@@ -1,6 +1,6 @@
 "use client"
 
-import { formatBirr } from "@/lib/utils/money"
+import { useMoney } from "@/lib/hooks/use-money"
 import { useEffect, useState, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import { Header } from "@/components/ui/header"
@@ -55,6 +55,7 @@ function ExperiencesLoading() {
 }
 
 function ExperiencesContent() {
+  const money = useMoney()
   const searchParams = useSearchParams()
   const [experiences, setExperiences] = useState<Package[]>([])
   const [loading, setLoading] = useState(true)
@@ -130,7 +131,7 @@ function ExperiencesContent() {
                         location={pkg.cities?.map(c => c.city.name).join(" → ") || ""}
                         city={pkg.cities?.[0]?.city.name || ""}
                         description={pkg.short_description || pkg.description || ""}
-                        priceDisplay={`${formatBirr(pkg.price_per_person)} / person`}
+                        priceDisplay={`${money(pkg.price_per_person)} / person`}
                         rating={pkg.average_rating ? parseFloat(pkg.average_rating) : 0}
                         reviewCount={pkg.review_count || 0}
                         isFeatured={false}

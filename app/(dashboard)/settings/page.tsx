@@ -43,7 +43,7 @@ const settingsGroups = [
 export default function SettingsPage() {
   const { userProfile, logout, refreshUser } = useAuth()
   const { theme, setTheme } = useTheme()
-  const { language: appLanguage, setLanguage: setAppLanguage } = useApp()
+  const { language: appLanguage, setLanguage: setAppLanguage, currency, setCurrency } = useApp()
   const [mounted, setMounted] = useState(false)
   const [savingNotif, setSavingNotif] = useState(false)
 
@@ -223,6 +223,27 @@ export default function SettingsPage() {
             </Select>
           </div>
 
+          <Separator />
+
+          {/* Currency */}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <CreditCard className="h-5 w-5 text-muted-foreground" />
+              <div>
+                <Label>Currency</Label>
+                <p className="text-xs text-muted-foreground">Show prices in birr or dollars. Bookings are paid in birr.</p>
+              </div>
+            </div>
+            <Select value={currency} onValueChange={(v) => setCurrency(v as "ETB" | "USD")}>
+              <SelectTrigger className="w-32" aria-label="Currency">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="ETB">Birr (ETB)</SelectItem>
+                <SelectItem value="USD">USD ($)</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </CardContent>
       </Card>
 

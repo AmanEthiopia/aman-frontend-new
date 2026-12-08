@@ -1,5 +1,6 @@
 "use client"
 
+import { useMoney } from "@/lib/hooks/use-money"
 import { useState, useEffect } from "react"
 import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
@@ -45,6 +46,7 @@ const statusConfig: Record<BookingStatus, { label: string; icon: typeof Clock; v
 }
 
 export default function RestaurantBookingDetailPage() {
+  const money = useMoney()
   const params = useParams()
   const router = useRouter()
   const id = params.id as string
@@ -188,7 +190,7 @@ export default function RestaurantBookingDetailPage() {
             <div className="mt-4 flex items-center justify-between rounded-lg bg-muted/50 p-3">
               <span className="text-sm text-muted-foreground">Deposit / Total</span>
               <span className="font-bold">
-                {booking.currency} {parseFloat(booking.total_price!).toLocaleString()}
+                {money(booking.total_price!, booking.currency)}
               </span>
             </div>
           )}

@@ -1,6 +1,6 @@
 "use client"
 
-import { formatBirr } from "@/lib/utils/money"
+import { useMoney } from "@/lib/hooks/use-money"
 import { useEffect, useState } from "react"
 import { useParams } from "next/navigation"
 import Link from "next/link"
@@ -241,6 +241,7 @@ function DepartureSelector({ pkg }: { pkg: Package }) {
 }
 
 export default function ExperienceDetailPage() {
+  const money = useMoney()
   const params = useParams()
   const slug = params.id as string
   const [pkg, setPkg] = useState<Package | null>(null)
@@ -315,7 +316,7 @@ export default function ExperienceDetailPage() {
   const isSaved = isItemSaved(`experience-${pkg.id}`)
   const sortedDays = pkg.days?.sort((a, b) => a.day_number - b.day_number) || []
   const primaryPhoto = getMediaUrl(pkg.primary_photo?.photo_url || pkg.photos?.[0]?.photo_url)
-  const priceDisplay = formatBirr(pkg.price_per_person)
+  const priceDisplay = money(pkg.price_per_person)
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -592,7 +593,7 @@ export default function ExperienceDetailPage() {
                     </p>
                     {pkg.child_price && parseFloat(pkg.child_price) > 0 && (
                       <p className="text-sm text-muted-foreground">
-                        Children: {formatBirr(pkg.child_price)}
+                        Children: {money(pkg.child_price)}
                       </p>
                     )}
                   </div>
