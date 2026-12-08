@@ -134,7 +134,7 @@ function ExperiencesContent() {
                         priceDisplay={`${money(pkg.price_per_person)} / person`}
                         rating={pkg.average_rating ? parseFloat(pkg.average_rating) : 0}
                         reviewCount={pkg.review_count || 0}
-                        isFeatured={false}
+                        isFeatured={pkg.is_featured}
                         tags={[
                           CATEGORY_LABELS[pkg.category] || pkg.category,
                           `${pkg.duration_days} days`,

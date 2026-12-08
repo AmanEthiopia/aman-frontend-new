@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button"
 import { ShareButton } from "@/components/shared/share-button"
 import { LocationMap } from "@/components/location/location-map"
 import { Badge } from "@/components/ui/badge"
+import { FeaturedBadge } from "@/components/shared/featured-badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ContactDialog } from "@/components/messaging/contact-dialog"
 import { AddToItineraryButton } from "@/components/itinerary/add-to-itinerary-button"
@@ -112,6 +113,7 @@ export default function TransportDetailPage({ params }: { params: Promise<{ id: 
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
           <div className="absolute bottom-0 left-0 p-6">
             <div className="mb-2 flex flex-wrap gap-2">
+              {transport.is_featured && <FeaturedBadge />}
               {transport.is_verified && (
                 <Badge className="bg-alga text-white">
                   <Shield className="mr-1 h-3 w-3" />

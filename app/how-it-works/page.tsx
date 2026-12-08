@@ -15,6 +15,22 @@ export default function HowItWorksPage() {
       <Header />
       <main className="flex-1">
         <HowItWorksSection />
+        <section id="order" className="border-t border-border py-12">
+          <div className="container mx-auto max-w-3xl px-4">
+            <h2 className="text-2xl font-bold">How we choose what you see first</h2>
+            <ul className="mt-4 list-disc space-y-2 pl-5 text-muted-foreground">
+              <li>
+                <strong className="text-foreground">Featured</strong> listings come first. Their providers paid for that
+                place, and we accept only listings we verified. They always carry the &ldquo;Featured&rdquo; label.
+              </li>
+              <li>
+                After them come verified listings with the best guest ratings. Many good reviews count more than one
+                perfect score. If you&apos;re signed in, cities you saved or booked get a small lift.
+              </li>
+              <li>If you sort by price, rating or distance, payment changes nothing. The AI planner never looks at it.</li>
+            </ul>
+          </div>
+        </section>
         <section className="border-t border-border py-12">
           <div className="container mx-auto flex flex-col items-center gap-5 px-4 text-center">
             <p className="text-muted-foreground">Still have a question, or want to list your own place?</p>

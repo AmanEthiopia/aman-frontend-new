@@ -1,5 +1,5 @@
 import { normalizeListing } from "@/lib/utils/money"
-import { apiFetch, apiGet } from "./client"
+import { apiFetch, apiGet, API_BASE_URL, listHeaders } from "./client"
 import type { Restaurant } from "@/lib/types"
 export type { Restaurant } from "@/lib/types"
 
@@ -30,8 +30,6 @@ export interface RestaurantMenu {
   restaurant_slug: string
   categories: MenuCategory[]
 }
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "https://api.aman.yichalal.ai/api/v1"
 
 export interface RestaurantFilters {
   city?: string // Uses slug
@@ -95,7 +93,7 @@ export async function getRestaurantsPaginated(filters: RestaurantFilters = {}): 
   const url = `${API_BASE_URL}/restaurants/${queryString ? `?${queryString}` : ""}`
 
   try {
-    const res = await fetch(url, { method: "GET", headers: { "Content-Type": "application/json" } })
+    const res = await fetch(url, { method: "GET", headers: await listHeaders() })
     if (!res.ok) return { count: 0, next: null, previous: null, results: [] }
     const raw = normalizeListing(await res.json())
 

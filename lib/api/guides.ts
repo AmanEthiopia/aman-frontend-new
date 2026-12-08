@@ -1,5 +1,5 @@
 import { normalizeListing } from "@/lib/utils/money"
-import { apiFetch, apiPost, apiGet, apiPatch, apiDelete, apiPut } from "./client"
+import { apiFetch, apiPost, apiGet, apiPatch, apiDelete, apiPut, API_BASE_URL } from "./client"
 
 // ============================================================================
 // Types
@@ -65,6 +65,7 @@ export interface Guide {
   review_count?: number
   is_published: boolean
   is_verified?: boolean
+  is_featured?: boolean
   provider_id?: string
   organizer?: GuideOrganizer
   cities: GuideCity[]
@@ -83,7 +84,7 @@ export interface GuidesSearchParams {
   price_min?: number
   price_max?: number
   search?: string
-  sort?: "price_asc" | "price_desc" | "rating_desc" | "newest"
+  sort?: "recommended" | "price_asc" | "price_desc" | "rating_desc" | "newest"
   page?: number
   page_size?: number
 }
@@ -98,8 +99,6 @@ export interface PaginatedGuides {
 // ============================================================================
 // Public API - Browse & View Guides (no auth, plain DRF pagination)
 // ============================================================================
-
-const API_BASE_URL = "https://api.aman.yichalal.ai/api/v1"
 
 /**
  * Search/list guides — public endpoint, returns plain DRF pagination (no envelope)

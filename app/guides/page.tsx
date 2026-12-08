@@ -9,6 +9,7 @@ import { Footer } from "@/components/ui/footer"
 import { FloatingAIAssistant } from "@/components/ai/floating-assistant"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { FeaturedBadge } from "@/components/shared/featured-badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -129,6 +130,7 @@ function GuideCard({ guide }: { guide: Guide }) {
           overlay={
             <>
               <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+                {guide.is_featured && <FeaturedBadge />}
                 {guide.is_verified && (
                   <Badge className="flex items-center gap-1 bg-primary/90 text-primary-foreground shadow-sm">
                     <Shield className="h-3 w-3" />
@@ -238,7 +240,7 @@ function GuidesContent() {
   const [serviceType, setServiceType] = useState<string>(searchParams.get("service_type") || "all")
   const [city, setCity] = useState(searchParams.get("city") || "all")
   const [pricingType, setPricingType] = useState(searchParams.get("pricing_type") || "all")
-  const [sortBy, setSortBy] = useState(searchParams.get("sort") || "newest")
+  const [sortBy, setSortBy] = useState(searchParams.get("sort") || "recommended")
 
   useEffect(() => {
     async function loadData() {
@@ -404,6 +406,7 @@ function GuidesContent() {
               <SelectValue placeholder="Sort By" />
             </SelectTrigger>
             <SelectContent>
+              <SelectItem value="recommended">Recommended</SelectItem>
               <SelectItem value="newest">Newest First</SelectItem>
               <SelectItem value="rating_desc">Top Rated</SelectItem>
               <SelectItem value="price_asc">Price: Low → High</SelectItem>

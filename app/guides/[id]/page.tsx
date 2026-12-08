@@ -9,6 +9,7 @@ import { Footer } from "@/components/ui/footer"
 import { FloatingAIAssistant } from "@/components/ai/floating-assistant"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { FeaturedBadge } from "@/components/shared/featured-badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -200,6 +201,7 @@ export default function GuideDetailPage() {
               {/* Title & Badges */}
               <div className="mb-6">
                 <div className="mb-3 flex flex-wrap items-start gap-2">
+                  {guide.is_featured && <FeaturedBadge />}
                   {guide.is_verified && (
                     <Badge className="flex items-center gap-1 bg-primary">
                       <Shield className="h-3 w-3" />

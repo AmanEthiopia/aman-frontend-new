@@ -17,7 +17,7 @@ import {
   Menu,
   Package,
 } from "lucide-react"
-import { Calendar, MessageSquare, ChevronDown, UtensilsCrossed, Car, Map, User, CalendarDays, ShieldCheck, Hotel } from "@/components/brand/icons"
+import { Calendar, MessageSquare, ChevronDown, UtensilsCrossed, Car, Map, User, CalendarDays, ShieldCheck, Hotel, Crown } from "@/components/brand/icons"
 import { cn } from "@/lib/utils"
 import { getMediaUrl } from "@/lib/utils/media"
 import { AlgaAleMark, AlgaAleWordmark } from "@/components/brand/alga-ale-logo"
@@ -95,6 +95,7 @@ function getSidebarItems(pendingBookings: number, unreadMessages: number): NavIt
     { href: "/provider/reviews", label: "Reviews", icon: Star },
     { href: "/provider/photos", label: "Photos", icon: ImageIcon },
     { href: "/provider/verification", label: "Verification", icon: ShieldCheck },
+    { href: "/provider/featured", label: "Get Featured", icon: Crown },
     { href: "/provider/settings", label: "Settings", icon: Settings },
   ]
 }
@@ -426,7 +427,7 @@ export default function ProviderLayout({ children }: { children: ReactNode }) {
               { href: "/provider/properties", label: "Properties", icon: Building2 },
               { href: "/provider/bookings", label: "Bookings", icon: Calendar, badge: pendingBookings > 0 ? pendingBookings : undefined },
               { href: "/provider/earnings", label: "Earnings", icon: Banknote },
-              { href: "/provider/settings", label: "Settings", icon: Settings },
+    { href: "/provider/settings", label: "Settings", icon: Settings },
             ].map((item) => {
               const Icon = item.icon
               const isActive = pathname === item.href || (item.href !== "/provider" && pathname.startsWith(item.href + "/"))

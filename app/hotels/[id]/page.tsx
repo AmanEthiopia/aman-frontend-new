@@ -9,6 +9,7 @@ import { Header } from "@/components/ui/header"
 import { Footer } from "@/components/ui/footer"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { FeaturedBadge } from "@/components/shared/featured-badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -311,7 +312,7 @@ export default function HotelDetailPage() {
                       Unverified
                     </Badge>
                   )}
-                  {(hotel.is_featured ?? hotel.isFeatured) && <Badge variant="secondary">Featured</Badge>}
+                  {(hotel.is_featured ?? hotel.isFeatured) && <FeaturedBadge />}
                   {hotel.star_rating && (
                     <Badge variant="outline">{hotel.star_rating} Star</Badge>
                   )}

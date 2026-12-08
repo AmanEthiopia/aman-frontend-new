@@ -7,7 +7,7 @@ import { getAuthCookie, setAuthCookie, clearAuthCookies, getRefreshCookie } from
 import { normalizeListing } from "@/lib/utils/money"
 import { flattenErrors, STATUS_MESSAGES } from "@/lib/utils/errors"
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "https://api.aman.yichalal.ai/api/v1"
+export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "https://api.aman.yichalal.ai/api/v1"
 const MEDIA_HOST = API_BASE_URL.replace(/\/api\/v1\/?$/, "")
 
 export function mediaUrl(path?: string | null): string | undefined {
@@ -118,6 +118,12 @@ async function getValidToken(): Promise<string | null> {
     isRefreshing = false
     refreshPromise = null
   }
+}
+
+/** Headers for the public lists: with a session, the server can put suitable listings first. */
+export async function listHeaders(): Promise<Record<string, string>> {
+  const token = await getValidToken()
+  return token ? { Authorization: `Bearer ${token}` } : {}
 }
 
 /**

@@ -1,6 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
+import { RecommendedSection } from "@/components/home/recommended-section"
 import Link from "next/link"
 import { Clock, Building2, Phone, AlertCircle, Star, Mountain } from "lucide-react"
 import { MapPin, Calendar, ArrowRight, Sparkles, UtensilsCrossed, Car, Compass, Shield, Map, Hotel, Cities, Search } from "@/components/brand/icons"
@@ -162,31 +163,24 @@ export default function HomePage() {
   const [featuredAttractions, setFeaturedAttractions] = useState<Attraction[]>([])
 
   useEffect(() => {
-    console.log("[v0] HomePage: Component mounted")
-    console.log("[v0] HomePage: Auth state:", { isAuthenticated, userProfile })
 
     if (isAuthenticated && userProfile) {
-      console.log("[v0] HomePage: User authenticated, loading data")
       loadData()
     } else {
-      console.log("[v0] HomePage: Not authenticated, skipping data load")
       setLoading(false)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []) // Empty array - only run once on mount
 
   async function loadData() {
-    console.log("[v0] HomePage: loadData called")
     setError(null)
 
     try {
       setLoading(true)
 
-      console.log("[v0] HomePage: Fetching bookings...")
       try {
         const allBookings = await getAllMyBookings()
         const bookings = flattenBookings(allBookings)
-        console.log("[v0] HomePage: Bookings received:", bookings.length)
 
         const upcoming = bookings.filter((b: any) => {
           const isConfirmed = b.status === "confirmed"
@@ -195,7 +189,6 @@ export default function HomePage() {
           const isFuture = dateField ? new Date(dateField) > new Date() : false
           return isConfirmed && isFuture
         })
-        console.log("[v0] HomePage: Upcoming bookings:", upcoming.length)
         setUpcomingBookings(upcoming as any)
       } catch (err: any) {
         console.error("[v0] HomePage: Failed to load bookings:", err)
@@ -212,7 +205,6 @@ export default function HomePage() {
         setFeaturedAttractions([])
       }
 
-      console.log("[v0] HomePage: Data loaded successfully")
     } catch (err: any) {
       console.error("[v0] HomePage: Error loading data:", err)
       setError(err.message || "Failed to load dashboard data")
@@ -232,12 +224,10 @@ export default function HomePage() {
   ]
 
   if (!isAuthenticated) {
-    console.log("[v0] HomePage: Not authenticated, redirecting...")
     return null // ProtectedRoute will handle redirect
   }
 
   if (!userProfile) {
-    console.log("[v0] HomePage: No user profile, showing loader")
     return (
       <div className="flex min-h-[400px] items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -245,7 +235,6 @@ export default function HomePage() {
     )
   }
 
-  console.log("[v0] HomePage: Rendering with user:", userProfile.user.first_name)
 
   if (error) {
     return (
@@ -348,6 +337,8 @@ export default function HomePage() {
           />
         )}
       </section>
+
+      <RecommendedSection />
 
       {/* Featured Attractions */}
       <section>

@@ -127,6 +127,7 @@ export interface Package {
   what_to_bring?: string[]
   cancellation_policy?: string
   average_rating?: string
+  is_featured?: boolean
   review_count?: number
   is_published: boolean
   provider_id?: string
@@ -153,7 +154,7 @@ export interface ExperienceFilters {
   price_min?: number
   price_max?: number
   search?: string
-  sort?: "price_asc" | "price_desc" | "rating_desc" | "duration_asc" | "newest"
+  sort?: "recommended" | "price_asc" | "price_desc" | "rating_desc" | "duration_asc" | "newest"
   page?: number
   page_size?: number
 }
@@ -248,7 +249,7 @@ export async function getExperienceBySlug(slug: string): Promise<Package> {
  * Get featured packages
  */
 export async function getFeaturedExperiences(): Promise<Package[]> {
-  return getExperiences({ page_size: 6, sort: "rating_desc" })
+  return getExperiences({ page_size: 6 })
 }
 
 // ============================================================================

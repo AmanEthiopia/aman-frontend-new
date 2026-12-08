@@ -9,6 +9,7 @@ import { Footer } from "@/components/ui/footer"
 import { ShareButton } from "@/components/shared/share-button"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { FeaturedBadge } from "@/components/shared/featured-badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -532,6 +533,7 @@ export default function RestaurantDetailPage() {
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-3xl font-bold">{restaurant.name}</h1>
+                {restaurant.is_featured && <FeaturedBadge />}
                 {restaurant.is_verified && (
                   <Badge className="flex items-center gap-1 bg-primary text-primary-foreground">
                     <Shield className="h-3 w-3" />

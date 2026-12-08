@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { ArrowRight, ShieldCheck } from "@/components/brand/icons"
 import { BedPlaceholder } from "@/components/brand/bed-loader"
+import { FeaturedBadge } from "@/components/shared/featured-badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { searchHotels } from "@/lib/api/hotels"
 import { getMediaUrl } from "@/lib/utils/media"
@@ -54,6 +55,7 @@ function HotelFeatureCard({ hotel }: { hotel: ApiHotel }) {
             Verified
           </span>
         )}
+        {hotel.is_featured && <span className="absolute right-3 top-3"><FeaturedBadge /></span>}
       </span>
       <span className="text-[17px] font-semibold leading-snug">{hotel.name}</span>
       <span className="-mt-1.5 text-[15px] text-muted-foreground">{meta}</span>
@@ -66,17 +68,10 @@ export function FeaturedHotelsSection() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    searchHotels({ page_size: 8 })
+    searchHotels({ page_size: 4 })
       .then((res) => {
-        // Sort: featured first, then verified, then rest
-        const sorted = [...(res.results as unknown as ApiHotel[])].sort((a, b) => {
-          if (a.is_featured && !b.is_featured) return -1
-          if (!a.is_featured && b.is_featured) return 1
-          if (a.is_verified && !b.is_verified) return -1
-          if (!a.is_verified && b.is_verified) return 1
-          return 0
-        })
-        setHotels(sorted.slice(0, 4))
+        // The server orders them: featured, verified, then best rated
+        setHotels((res.results as unknown as ApiHotel[]).slice(0, 4))
       })
       .catch(() => {/* silent — section just stays hidden */})
       .finally(() => setLoading(false))
@@ -89,7 +84,7 @@ export function FeaturedHotelsSection() {
     <section className="flex flex-col gap-7 px-4 pt-20 md:px-[5%] lg:pt-28">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex flex-col gap-2">
-          <h2 className="text-3xl md:text-[40px] md:leading-tight">Featured hotels</h2>
+          <h2 className="text-3xl md:text-[40px] md:leading-tight">Recommended hotels</h2>
           <p className="text-[17px] text-muted-foreground">Places to stay across Ethiopia, from boutique lodges to resorts.</p>
         </div>
         <Link href="/hotels" className="flex items-center gap-2 font-semibold text-primary hover:underline">

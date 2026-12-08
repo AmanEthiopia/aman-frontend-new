@@ -3,6 +3,7 @@
 import Link from "next/link"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
+import { FeaturedBadge } from "@/components/shared/featured-badge"
 import { Star, Clock, Navigation } from "lucide-react"
 import { Shield, MapPin } from "@/components/brand/icons"
 import { formatRating } from "@/lib/utils"
@@ -93,7 +94,7 @@ export function ListingCard({
                     Unverified
                   </Badge>
                 )}
-                {isFeatured && <Badge variant="secondary">Featured</Badge>}
+                {isFeatured && <FeaturedBadge />}
               </div>
               {/* Price Badge */}
               {priceInfo && (

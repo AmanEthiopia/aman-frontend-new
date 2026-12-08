@@ -2,6 +2,7 @@ import { useMoney } from "@/lib/hooks/use-money"
 import type React from "react"
 import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
+import { FeaturedBadge } from "@/components/shared/featured-badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { Shield, MapPin, Wifi, Car, Utensils } from "@/components/brand/icons"
 import type { Hotel, City } from "@/lib/types"
@@ -46,7 +47,7 @@ export function HotelCard({ hotel }: HotelCardProps) {
                     Verified
                   </Badge>
                 )}
-                {hotel.is_featured && <Badge variant="secondary">Featured</Badge>}
+                {hotel.is_featured && <FeaturedBadge />}
               </div>
               <div className={`absolute right-3 top-3 rounded-full px-2.5 py-1 text-xs font-medium ${priceInfo.color}`}>
                 {priceInfo.label}

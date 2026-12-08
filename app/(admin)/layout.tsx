@@ -18,7 +18,7 @@ import {
   BarChart3,
   Gavel,
 } from "lucide-react"
-import { MessageSquare, Shield, Home, ChevronDown, AlertTriangle, MapPin } from "@/components/brand/icons"
+import { Crown, MessageSquare, Shield, Home, ChevronDown, AlertTriangle, MapPin } from "@/components/brand/icons"
 import { cn } from "@/lib/utils"
 import { getMediaUrl } from "@/lib/utils/media"
 import { Button } from "@/components/ui/button"
@@ -53,6 +53,7 @@ const sidebarItems: NavItem[] = [
   { href: "/admin/reviews", label: "Reviews", icon: Star },
   { href: "/admin/reports", label: "Reports", icon: AlertTriangle, badge: 2 },
   { href: "/admin/verifications", label: "Verifications", icon: Shield },
+  { href: "/admin/featured", label: "Featured", icon: Crown },
   { href: "/admin/content", label: "Content", icon: FileText },
   { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
   { href: "/admin/moderation", label: "Moderation", icon: Gavel },
