@@ -7,6 +7,7 @@ import { MapPin, Calendar, Search, UtensilsCrossed, Car, Map, BedDouble, User } 
 import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { PrivateBadge, PrivateGuestNotice } from "@/components/booking/private-stay"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -242,6 +243,8 @@ function BookingDetailModal({
               {booking.guest_phone && <p className="text-sm text-muted-foreground">{booking.guest_phone}</p>}
             </div>
           </div>
+
+          <PrivateGuestNotice key={booking.id} kind={booking.service_type} booking={booking} />
 
           {/* Details grid */}
           <div className="grid grid-cols-2 gap-3 rounded-lg bg-muted/50 p-4 text-sm">
@@ -689,6 +692,7 @@ function BookingRow({
             <div className="space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-semibold">{booking.guest_name}</span>
+                {booking.is_private && <PrivateBadge />}
                 <Badge variant={status.variant} className="text-xs">{status.label}</Badge>
                 {isManual && (
                   <Badge className="text-xs bg-amber-100 text-amber-800 border-amber-200">Walk-in</Badge>
@@ -813,8 +817,8 @@ export default function ProviderBookingsPage() {
       if (serviceFilter !== "all" && b.service_type !== serviceFilter) return false
       if (searchQuery) {
         const q = searchQuery.toLowerCase()
-        if (!b.guest_name.toLowerCase().includes(q) &&
-            !b.guest_email.toLowerCase().includes(q) &&
+        if (!(b.guest_name ?? "").toLowerCase().includes(q) &&
+            !(b.guest_email ?? "").toLowerCase().includes(q) &&
             !b.property_name.toLowerCase().includes(q) &&
             !b.booking_number.toLowerCase().includes(q)) return false
       }

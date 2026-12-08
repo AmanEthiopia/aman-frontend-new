@@ -1,6 +1,6 @@
 import { Header } from "@/components/ui/header"
 import { Footer } from "@/components/ui/footer"
-import { Phone, Users, Eye } from "lucide-react"
+import { Phone, Users, Eye, Lock } from "lucide-react"
 import { Shield, AlertTriangle, MapPin } from "@/components/brand/icons"
 import Link from "next/link"
 
@@ -21,6 +21,12 @@ const guidelines = [
     title: "AI Photo Verification",
     description:
       "Our AI cross-checks provider-submitted photos against independent sources to flag misrepresentation. If photos look inconsistent with reviews or our findings, the listing is held pending re-verification.",
+  },
+  {
+    icon: Lock,
+    title: "Private Stays",
+    description:
+      "Don't want your place and dates known? Choose \"Keep my identity private\" when you book. The provider sees \"Private guest\" and can open your name only around check-in. We record it and tell you each time.",
   },
   {
     icon: MapPin,

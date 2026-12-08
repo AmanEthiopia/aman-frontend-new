@@ -1,5 +1,6 @@
 "use client"
 
+import { useMoney } from "@/lib/hooks/use-money"
 import { Suspense, useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { Header } from "@/components/ui/header"
@@ -43,7 +44,8 @@ function AttractionsLoading() {
   )
 }
 
-function AttractionsContent() {
+function AttractionsContent() {
+  const money = useMoney()
   const searchParams = useSearchParams()
   const [attractions, setAttractions] = useState<Attraction[]>([])
   const [loading, setLoading] = useState(true)
@@ -108,7 +110,7 @@ function AttractionsContent() {
                   location={attraction.address || attraction.city_name || attraction.city || ""}
                   city={attraction.city_name || attraction.city || ""}
                   description={attraction.description || ""}
-                  priceDisplay={attraction.entry_fee ? `Entry: ${attraction.entry_fee}` : "Free"}
+                  priceDisplay={attraction.entry_fee ? `Entry: ${money(attraction.entry_fee)}` : "Free"}
                   rating={attraction.rating || 0}
                   reviewCount={0}
                   isVerified={true}

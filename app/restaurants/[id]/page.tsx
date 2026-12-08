@@ -47,6 +47,7 @@ import {
 } from "lucide-react"
 import { MapPin, Globe, Heart, Wifi, Utensils, Shield } from "@/components/brand/icons"
 import { useApp } from "@/lib/contexts/app-context"
+import { PrivateStayOption, usePrivateStay } from "@/components/booking/private-stay"
 import { AddToItineraryButton } from "@/components/itinerary/add-to-itinerary-button"
 import { ReviewsSection } from "@/components/reviews/reviews-section"
 import { LocationMap } from "@/components/location/location-map"
@@ -252,6 +253,7 @@ function ReservationForm({ restaurant }: { restaurant: Restaurant }) {
   const [guestEmail, setGuestEmail] = useState("")
   const [guestPhone, setGuestPhone] = useState("")
   const [specialRequests, setSpecialRequests] = useState("")
+  const privateStay = usePrivateStay()
   const [submitting, setSubmitting] = useState(false)
   const [confirmed, setConfirmed] = useState<RestaurantReservation | null>(null)
 
@@ -275,6 +277,7 @@ function ReservationForm({ restaurant }: { restaurant: Restaurant }) {
         guest_email: guestEmail,
         guest_phone: guestPhone || undefined,
         special_requests: specialRequests || undefined,
+        is_private: privateStay.value,
       })
       setConfirmed(result.reservation)
       trackBookingRequest("restaurant")
@@ -431,6 +434,7 @@ function ReservationForm({ restaurant }: { restaurant: Restaurant }) {
                 rows={3}
               />
             </div>
+            <PrivateStayOption {...privateStay} />
           </div>
 
           <Button type="submit" className="w-full" disabled={submitting}>

@@ -12,7 +12,6 @@ import {
   CheckCircle2,
   XCircle,
   AlertCircle,
-  Phone,
   Package,
   Users,
   CreditCard,
@@ -51,6 +50,7 @@ import { modifyHotelBooking, getHotelBookingById, cancelDriverBooking, modifyDri
 import { modifyPackageBooking } from "@/lib/api/experiences"
 import { getHotelById, getHotelRooms } from "@/lib/api/hotels"
 import type { Room } from "@/lib/types"
+import { StayPrivacyButton } from "@/components/booking/private-stay"
 import { getMyGuideBookings, cancelGuideBooking, modifyGuideBooking, type GuideBooking, type ModifyGuideBookingPayload, SERVICE_TYPE_LABELS } from "@/lib/api/guides"
 import { ContactDialog } from "@/components/messaging/contact-dialog"
 import { toast } from "sonner"
@@ -861,6 +861,7 @@ function HotelBookingCard({ booking, onCancel, onModified }: { booking: HotelBoo
                     </Button>
                   </ContactDialog>
                 )}
+                <StayPrivacyButton kind="hotel" booking={booking} />
                 {(booking.status === "pending" || booking.status === "confirmed") && !isPast && (
                   <Button variant="ghost" size="sm" onClick={onCancel} className="text-destructive hover:text-destructive">
                     <XCircle className="mr-2 h-4 w-4" />
@@ -967,6 +968,7 @@ function RestaurantReservationCard({ booking, onCancel }: { booking: RestaurantR
                     View Details
                   </Button>
                 </Link>
+                <StayPrivacyButton kind="restaurant" booking={booking} />
                 {(booking.status === "pending" || booking.status === "confirmed") && !isPast && (
                   <Button variant="ghost" size="sm" onClick={onCancel} className="text-destructive hover:text-destructive">
                     <XCircle className="mr-2 h-4 w-4" />
@@ -1094,6 +1096,7 @@ function PackageBookingCard({ booking, onCancel, onModified }: { booking: Packag
                     Modify
                   </Button>
                 )}
+                <StayPrivacyButton kind="trip" booking={booking} />
                 {(booking.status === "pending" || booking.status === "confirmed") && !isPast && (
                   <Button variant="ghost" size="sm" onClick={onCancel} className="text-destructive hover:text-destructive">
                     <XCircle className="mr-2 h-4 w-4" />
@@ -1217,20 +1220,13 @@ function TransportBookingCard({ booking, onCancel, onModified }: { booking: Tran
                     </Button>
                   </ContactDialog>
                 )}
-                {booking.status === "confirmed" && !isPast && b.guest_phone && (
-                  <Button variant="outline" size="sm" asChild>
-                    <a href={`tel:${b.guest_phone}`}>
-                      <Phone className="mr-2 h-4 w-4" />
-                      Call Driver
-                    </a>
-                  </Button>
-                )}
                 {booking.status === "pending" && !isPast && (
                   <Button variant="outline" size="sm" onClick={() => setShowModify(true)}>
                     <Pencil className="mr-2 h-4 w-4" />
                     Modify
                   </Button>
                 )}
+                <StayPrivacyButton kind="driver" booking={booking} />
                 {(booking.status === "pending" || booking.status === "confirmed") && !isPast && (
                   <Button variant="ghost" size="sm" onClick={onCancel} className="text-destructive hover:text-destructive">
                     <XCircle className="mr-2 h-4 w-4" />
@@ -1392,6 +1388,7 @@ function GuideBookingCard({ booking, onCancel, onModified }: { booking: GuideBoo
                     </Button>
                   </ContactDialog>
                 )}
+                <StayPrivacyButton kind="guide" booking={booking} />
                 {(booking.status === "pending" || booking.status === "confirmed") && !isPast && (
                   <Button variant="ghost" size="sm" onClick={onCancel} className="text-destructive hover:text-destructive">
                     <XCircle className="mr-2 h-4 w-4" />

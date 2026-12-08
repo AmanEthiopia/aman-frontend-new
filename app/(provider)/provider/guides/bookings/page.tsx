@@ -4,6 +4,7 @@ import { formatBirr } from "@/lib/utils/money"
 import { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { PrivateGuestNotice } from "@/components/booking/private-stay"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -229,10 +230,12 @@ export default function ProviderGuideBookingsPage() {
                     <div className="rounded-lg bg-muted/50 p-3">
                       <p className="mb-1 font-medium">{booking.guest_name}</p>
                       <div className="flex flex-wrap gap-3 text-sm text-muted-foreground">
-                        <a href={`mailto:${booking.guest_email}`} className="flex items-center gap-1 hover:text-foreground">
-                          <Mail className="h-3.5 w-3.5" />
-                          {booking.guest_email}
-                        </a>
+                        {booking.guest_email && (
+                          <a href={`mailto:${booking.guest_email}`} className="flex items-center gap-1 hover:text-foreground">
+                            <Mail className="h-3.5 w-3.5" />
+                            {booking.guest_email}
+                          </a>
+                        )}
                         {booking.guest_phone && (
                           <a href={`tel:${booking.guest_phone}`} className="flex items-center gap-1 hover:text-foreground">
                             <Phone className="h-3.5 w-3.5" />
@@ -240,6 +243,7 @@ export default function ProviderGuideBookingsPage() {
                           </a>
                         )}
                       </div>
+                      <PrivateGuestNotice kind="guide" booking={booking} />
                       {booking.special_requests && (
                         <div className="mt-2 flex items-start gap-1 text-sm">
                           <MessageSquare className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" />

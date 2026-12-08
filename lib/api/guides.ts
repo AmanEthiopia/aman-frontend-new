@@ -175,6 +175,8 @@ export interface CreateGuideBookingPayload {
   guest_email: string
   guest_phone?: string
   special_requests?: string
+  is_private?: boolean
+  can_open_identity?: boolean
 }
 
 export interface GuideBookingGuide {
@@ -207,6 +209,8 @@ export interface GuideBooking {
   guest_email: string
   guest_phone?: string
   special_requests?: string
+  is_private?: boolean
+  can_open_identity?: boolean
   confirmed_at?: string
   cancelled_at?: string
   cancellation_reason?: string
@@ -250,6 +254,8 @@ export interface ModifyGuideBookingPayload {
   num_adults?: number
   num_children?: number
   special_requests?: string
+  is_private?: boolean
+  can_open_identity?: boolean
 }
 
 export async function modifyGuideBooking(id: string, payload: ModifyGuideBookingPayload): Promise<GuideBooking> {

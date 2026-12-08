@@ -274,6 +274,8 @@ export interface UserProfile {
   notif_email_marketing: boolean
   notif_push_bookings: boolean
   notif_push_messages: boolean
+  /** Missing when the server does not know private stays */
+  private_stays?: boolean
 }
 
 export interface UserRole {

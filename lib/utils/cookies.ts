@@ -3,8 +3,9 @@
  * Works on both server and client in Next.js
  * 
  * Token lifecycle:
- * - Access token: Short-lived (30 days), used for API requests
- * - Refresh token: Long-lived (90 days), used to get new access tokens
+ * - Access token: lasts 1 hour on the server; its cookie stays longer so the
+ *   middleware still sees a signed-in visitor while the client renews it
+ * - Refresh token: lasts 30 days, used to get new access tokens
  * 
  * When access token expires but refresh token is valid:
  * - API client automatically refreshes the token
@@ -18,8 +19,8 @@ const TOKEN_COOKIE = "aman_token"
 const REFRESH_TOKEN_COOKIE = "aman_refresh_token"
 
 // Token expiry times in seconds
-const ACCESS_TOKEN_EXPIRY = 60 * 60 * 24 * 30 // 30 days for access token
-const REFRESH_TOKEN_EXPIRY = 60 * 60 * 24 * 90 // 90 days for refresh token
+const ACCESS_TOKEN_EXPIRY = 60 * 60 * 24 * 30
+const REFRESH_TOKEN_EXPIRY = 60 * 60 * 24 * 30
 
 /**
  * Set authentication token in cookie

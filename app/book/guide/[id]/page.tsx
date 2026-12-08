@@ -36,6 +36,7 @@ import {
   calculateTotalPrice
 } from "@/lib/api/guides"
 import { useAuth } from "@/contexts/auth-context"
+import { PrivateStayOption, usePrivateStay } from "@/components/booking/private-stay"
 import { toast } from "sonner"
 import { trackBookingRequest } from "@/lib/analytics"
 import { formatRating } from "@/lib/utils"
@@ -65,6 +66,7 @@ export default function BookGuidePage() {
   const [existingBookings, setExistingBookings] = useState<any[]>([])
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null)
 
+  const privateStay = usePrivateStay()
   const [formData, setFormData] = useState({
     booking_date: "",
     start_time: "09:00",
@@ -135,6 +137,7 @@ export default function BookGuidePage() {
         guest_email: formData.guest_email,
         guest_phone: formData.guest_phone || undefined,
         special_requests: formData.special_requests || undefined,
+        is_private: privateStay.value,
       }
       const response = await createGuideBooking(payload)
       setSuccess(true)
@@ -389,6 +392,8 @@ export default function BookGuidePage() {
                         rows={3}
                       />
                     </div>
+
+                    <PrivateStayOption {...privateStay} />
 
                     {/* Error Message */}
                     {error && (

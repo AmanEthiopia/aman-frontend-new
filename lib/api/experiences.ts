@@ -266,6 +266,8 @@ export interface PackageBookingRequest {
   guest_email: string
   guest_phone?: string
   special_requests?: string
+  is_private?: boolean
+  can_open_identity?: boolean
 }
 
 export interface PackageBookingResponse {
@@ -327,6 +329,8 @@ export interface PackageBooking {
   guest_email: string
   guest_phone?: string
   special_requests?: string
+  is_private?: boolean
+  can_open_identity?: boolean
   created_at: string
   confirmed_at?: string
   cancelled_at?: string
@@ -348,6 +352,8 @@ export interface ModifyPackageBookingPayload {
   guest_email?: string
   guest_phone?: string
   special_requests?: string
+  is_private?: boolean
+  can_open_identity?: boolean
 }
 
 export async function modifyPackageBooking(id: string, payload: ModifyPackageBookingPayload): Promise<unknown> {

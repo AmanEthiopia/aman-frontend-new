@@ -25,6 +25,7 @@ import {
   type Departure,
 } from "@/lib/api/experiences"
 import { useAuth } from "@/contexts/auth-context"
+import { PrivateStayOption, usePrivateStay } from "@/components/booking/private-stay"
 import { APIError } from "@/lib/api/client"
 import { trackBookingRequest } from "@/lib/analytics"
 import { getMediaUrl } from "@/lib/utils/media"
@@ -70,6 +71,7 @@ export default function BookExperiencePage() {
   // Flexible (no fixed departure) request: traveler proposes a preferred date.
   const [flexibleDate, setFlexibleDate] = useState("")
 
+  const privateStay = usePrivateStay()
   const [formData, setFormData] = useState({
     numAdults: 1,
     numChildren: 0,
@@ -139,6 +141,7 @@ export default function BookExperiencePage() {
         guest_email: formData.guestEmail,
         guest_phone: formData.guestPhone || undefined,
         special_requests: formData.specialRequests || undefined,
+        is_private: privateStay.value,
       })
       setBookingNumber(response.booking.booking_number)
       trackBookingRequest("experience")
@@ -496,6 +499,7 @@ export default function BookExperiencePage() {
                           placeholder="Dietary requirements, accessibility needs, etc."
                         />
                       </Field>
+                      <PrivateStayOption {...privateStay} />
                     </FieldGroup>
                   </CardContent>
                 </Card>

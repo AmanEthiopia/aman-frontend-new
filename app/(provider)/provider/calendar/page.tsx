@@ -118,7 +118,7 @@ export default function ProviderCalendarPage() {
                           )}
                           title={`${b.guest_name} — ${b.property_name}`}
                         >
-                          {b.guest_name?.split(" ")[0]}
+                          {b.guest_name?.startsWith("Private guest") ? b.guest_name : b.guest_name?.split(" ")[0]}
                         </div>
                       ))}
                       {dayBookings.length > 2 && (

@@ -1,5 +1,6 @@
 "use client"
 
+import { useMoney } from "@/lib/hooks/use-money"
 import { useParams } from "next/navigation"
 import { useEffect, useState } from "react"
 import Link from "next/link"
@@ -36,6 +37,7 @@ function getMediaUrl(path: string | null | undefined): string {
 }
 
 export default function CityDetailPage() {
+  const money = useMoney()
   const params = useParams()
   const slug = params.id as string
   
@@ -257,7 +259,7 @@ export default function CityDetailPage() {
                             <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{attraction.description}</p>
                           )}
                           {attraction.entry_fee && (
-                            <p className="mt-2 text-sm font-medium text-primary">{attraction.entry_fee}</p>
+                            <p className="mt-2 text-sm font-medium text-primary">{money(attraction.entry_fee)}</p>
                           )}
                         </div>
                       </Link>

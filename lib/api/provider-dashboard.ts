@@ -36,6 +36,7 @@ export interface DashboardPendingRequest {
   guest_name: string
   guest_email: string
   guest_phone?: string
+  is_private?: boolean
   property_id: string
   property_name: string
   check_in: string

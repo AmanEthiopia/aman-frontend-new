@@ -6,6 +6,7 @@ import { User, Shield, Camera, Globe, MapPin, AlertTriangle } from "@/components
 import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { SignOutEverywhere } from "@/components/settings/sign-out-everywhere"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -810,24 +811,7 @@ export default function ProviderSettingsPage() {
             </CardContent>
           </Card>
 
-          {/* 2FA */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Two-Factor Authentication</CardTitle>
-              <CardDescription>Add an extra layer of security to your account</CardDescription>
-            </CardHeader>
-            <CardContent className="flex items-center justify-between">
-              <div>
-                <p className="font-medium text-sm">Enable 2FA</p>
-                <p className="text-xs text-muted-foreground">
-                  Protect your account with an authenticator app
-                </p>
-              </div>
-              <Button variant="outline" onClick={() => toast.info("Two-factor authentication coming soon")}>
-                Enable
-              </Button>
-            </CardContent>
-          </Card>
+          <SignOutEverywhere />
 
           {/* Danger Zone */}
           <Card className="border-destructive/30">

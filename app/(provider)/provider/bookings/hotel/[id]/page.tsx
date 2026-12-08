@@ -24,6 +24,7 @@ import { Calendar, MapPin, BedDouble, MessageSquare, User } from "@/components/b
 import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { PrivateGuestNotice } from "@/components/booking/private-stay"
 import { Badge } from "@/components/ui/badge"
 import {
   Dialog,
@@ -184,7 +185,7 @@ export default function ProviderHotelBookingDetailPage() {
   const checkIn = new Date(booking.check_in_date)
   const checkOut = new Date(booking.check_out_date)
   const heroPhoto = booking.hotel?.photo_url ?? booking.hotel?.cover_photo_url
-  const contactVisible = booking.status === "confirmed" || booking.status === "completed"
+  const contactVisible = !booking.is_private && (booking.status === "confirmed" || booking.status === "completed")
   const isWalkIn = booking.source === "manual"
   // A pending request whose check-in date has already passed can no longer be acted on.
   const todayStart = new Date(new Date().toDateString())
@@ -317,6 +318,7 @@ export default function ProviderHotelBookingDetailPage() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
+          <PrivateGuestNotice kind="hotel" booking={booking} />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="flex items-center gap-3">
               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted flex-shrink-0">
@@ -339,7 +341,7 @@ export default function ProviderHotelBookingDetailPage() {
                 ) : (
                   <div className="flex items-center gap-1.5">
                     <Lock className="h-3.5 w-3.5 text-muted-foreground" />
-                    <p className="text-sm text-muted-foreground italic">Visible after confirmation</p>
+                    <p className="text-sm text-muted-foreground italic">{booking.is_private ? "Hidden by the guest" : "Visible after confirmation"}</p>
                   </div>
                 )}
               </div>
@@ -357,7 +359,7 @@ export default function ProviderHotelBookingDetailPage() {
                   ) : (
                     <div className="flex items-center gap-1.5">
                       <Lock className="h-3.5 w-3.5 text-muted-foreground" />
-                      <p className="text-sm text-muted-foreground italic">Visible after confirmation</p>
+                      <p className="text-sm text-muted-foreground italic">{booking.is_private ? "Hidden by the guest" : "Visible after confirmation"}</p>
                     </div>
                   )}
                 </div>

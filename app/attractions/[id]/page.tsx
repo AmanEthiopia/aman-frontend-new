@@ -1,5 +1,6 @@
 "use client"
 
+import { useMoney } from "@/lib/hooks/use-money"
 import type React from "react"
 import { useEffect, useState } from "react"
 import { useParams } from "next/navigation"
@@ -27,6 +28,7 @@ import { LocationMap } from "@/components/location/location-map"
 import { ShareButton } from "@/components/shared/share-button"
 
 export default function AttractionDetailPage() {
+  const money = useMoney()
   const params = useParams()
   const slug = params.id as string
   const [attraction, setAttraction] = useState<Attraction | null>(null)
@@ -190,7 +192,7 @@ export default function AttractionDetailPage() {
                       <Banknote className="h-8 w-8 text-primary" />
                       <div>
                         <p className="text-sm text-muted-foreground">Entry Fee</p>
-                        <p className="text-lg font-semibold">{attraction.entry_fee}</p>
+                        <p className="text-lg font-semibold">{money(attraction.entry_fee)}</p>
                       </div>
                     </CardContent>
                   </Card>
@@ -251,7 +253,7 @@ export default function AttractionDetailPage() {
                     <div className="mb-4 rounded-lg bg-muted/60 p-3 text-sm">
                       <p className="font-medium flex items-center gap-1.5">
                         <Banknote className="h-4 w-4 text-primary" />
-                        Entry Fee: {attraction.entry_fee}
+                        Entry Fee: {money(attraction.entry_fee)}
                       </p>
                       <p className="mt-1 text-xs text-muted-foreground">
                         Payment or ticket may be required at the venue.

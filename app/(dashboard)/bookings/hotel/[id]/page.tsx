@@ -23,6 +23,7 @@ import { MapPin, BedDouble, MessageSquare } from "@/components/brand/icons"
 import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { StayPrivacyPanel } from "@/components/booking/private-stay"
 import { Badge } from "@/components/ui/badge"
 import {
   Dialog,
@@ -333,6 +334,17 @@ export default function HotelBookingDetailPage() {
           )}
         </CardContent>
       </Card>
+
+      {booking.is_private !== undefined && (
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base">Privacy</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <StayPrivacyPanel kind="hotel" id={booking.id} />
+          </CardContent>
+        </Card>
+      )}
 
       {/* Cancellation info */}
       {(booking.cancellation_reason || booking.cancelled_at) && (

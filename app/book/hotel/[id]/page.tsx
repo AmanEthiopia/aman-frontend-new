@@ -20,6 +20,7 @@ import { getHotelById, getHotelRooms } from "@/lib/api/hotels"
 import { createHotelBooking, getMyHotelBookings, type GuestInfo, type HotelBooking, type HotelBookingListItem } from "@/lib/api/bookings"
 import { trackBookingRequest } from "@/lib/analytics"
 import { useAuth } from "@/contexts/auth-context"
+import { PrivateStayOption, usePrivateStay } from "@/components/booking/private-stay"
 import type { Hotel, Room } from "@/lib/types"
 import {
   Mail,
@@ -82,6 +83,7 @@ export default function BookHotelPage() {
   // Selected rooms: room_id → quantity
   const [selectedRooms, setSelectedRooms] = useState<Record<string, number>>({})
 
+  const privateStay = usePrivateStay()
   const [formData, setFormData] = useState({
     guestName: "",
     guestEmail: "",
@@ -236,6 +238,7 @@ export default function BookHotelPage() {
         guest_email: formData.guestEmail,
         guest_phone: formData.guestPhone || undefined,
         special_requests: formData.message || undefined,
+        is_private: privateStay.value,
         guests: guests.length > 0 ? guests : undefined,
       })
       setBookingNumber(response.booking?.booking_number ?? null)
@@ -812,6 +815,8 @@ export default function BookHotelPage() {
                           />
                         </div>
                       </div>
+
+                      <PrivateStayOption {...privateStay} />
 
                       {error && (
                         <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">

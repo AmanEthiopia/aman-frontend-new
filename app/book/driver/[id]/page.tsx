@@ -25,6 +25,7 @@ import { createDriverBooking, getMyDriverBookings } from "@/lib/api/bookings"
 import { trackBookingRequest } from "@/lib/analytics"
 import type { Transport } from "@/lib/types"
 import { useAuth } from "@/contexts/auth-context"
+import { PrivateStayOption, usePrivateStay } from "@/components/booking/private-stay"
 import { toast } from "sonner"
 import { getMediaUrl } from "@/lib/utils/media"
 import { formatRating } from "@/lib/utils"
@@ -45,6 +46,7 @@ export default function BookDriverPage() {
   const [existingBookings, setExistingBookings] = useState<any[]>([])
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null)
 
+  const privateStay = usePrivateStay()
   const [formData, setFormData] = useState({
     trip_date: "",
     pickup_time: "09:00",
@@ -115,6 +117,7 @@ export default function BookDriverPage() {
         guest_email: formData.guest_email,
         guest_phone: formData.guest_phone || undefined,
         special_requests: formData.special_requests || undefined,
+        is_private: privateStay.value,
       })
       setBookingNumber(response.booking_number)
       trackBookingRequest("transport")
@@ -351,6 +354,8 @@ export default function BookDriverPage() {
                         rows={3}
                       />
                     </div>
+
+                    <PrivateStayOption {...privateStay} />
 
                     {error && (
                       <div className="rounded-lg bg-destructive/10 p-3 text-destructive">

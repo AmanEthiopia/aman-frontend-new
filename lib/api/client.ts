@@ -58,8 +58,8 @@ async function refreshAccessToken(): Promise<string | null> {
     })
     
     if (!response.ok) {
-      // Refresh token is invalid, clear all auth
-      clearAuthCookies()
+      // Sign out only when the server refuses the token, not when it is busy or restarting
+      if (response.status === 400 || response.status === 401) clearAuthCookies()
       return null
     }
     
@@ -73,8 +73,7 @@ async function refreshAccessToken(): Promise<string | null> {
     
     return null
   } catch (error) {
-    console.error("[v0] Token refresh failed:", error)
-    clearAuthCookies()
+    console.error("Token refresh failed:", error)
     return null
   }
 }
@@ -162,15 +161,15 @@ export async function apiFetch<T = any>(endpoint: string, options: RequestInit =
     const isJson = contentType?.includes("application/json")
 
     // Handle 401 Unauthorized - try to refresh token and retry
-    if (response.status === 401 && retryCount < 1) {
+    // (without a token there is no session to renew: let sign-in errors through)
+    if (response.status === 401 && token && retryCount < 1) {
       const newToken = await refreshAccessToken()
       if (newToken) {
         // Retry the request with the new token
         return apiFetch<T>(endpoint, options, retryCount + 1)
       }
       
-      // Refresh failed, clear auth and throw
-      clearAuthCookies()
+      if (!getRefreshCookie()) clearAuthCookies()
       throw new APIError("Session expired. Please sign in again.", 401)
     }
 
