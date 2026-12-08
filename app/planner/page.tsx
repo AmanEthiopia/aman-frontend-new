@@ -1,5 +1,7 @@
 "use client"
 
+import { escapeHtml } from "@/lib/utils/escape-html"
+import { formatBirr } from "@/lib/utils/money"
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -8,7 +10,7 @@ import {
   Users,
   Building2,
   Clock,
-  DollarSign,
+  Banknote,
   RefreshCcw,
   Download,
   Share2,
@@ -74,9 +76,9 @@ const interests = [
 ]
 
 const travelStyles = [
-  { value: "budget", label: "Budget-Friendly", description: "< $50/day" },
-  { value: "comfort", label: "Comfortable", description: "$50-150/day" },
-  { value: "luxury", label: "Luxury", description: "> $150/day" },
+  { value: "budget", label: "Budget-Friendly", description: "Under ETB 8,000/day" },
+  { value: "comfort", label: "Comfortable", description: "ETB 8,000-25,000/day" },
+  { value: "luxury", label: "Luxury", description: "Over ETB 25,000/day" },
 ]
 
 const activityTypeConfig = {
@@ -237,7 +239,7 @@ function PlannerForm({ onGenerate }: { onGenerate: (payload: ItineraryRequest) =
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <DollarSign className="h-5 w-5" />
+            <Banknote className="h-5 w-5" />
             Budget Style
           </CardTitle>
         </CardHeader>
@@ -322,7 +324,7 @@ function itineraryAsText(itinerary: GeneratedDay[]): string {
     lines.push(`Day ${day.day} — ${day.city}`)
     day.activities
       .filter((a) => a.selected)
-      .forEach((a) => lines.push(`  ${a.time}  ${a.title}${a.price ? ` ($${a.price})` : ""}`))
+      .forEach((a) => lines.push(`  ${a.time}  ${a.title}${a.price ? ` (${formatBirr(a.price)})` : ""}`))
     lines.push("")
   })
   lines.push("Plan yours at https://aman.yichalal.ai/planner")
@@ -337,14 +339,14 @@ function exportItineraryToPrint(itinerary: GeneratedDay[]) {
         .map(
           (a) => `
             <tr>
-              <td style="white-space:nowrap">${a.time}</td>
-              <td><strong>${a.title}</strong><br/><span style="color:#6b7280">${a.description || ""}</span></td>
-              <td style="white-space:nowrap;text-align:right">${a.price ? `$${a.price}` : ""}</td>
+              <td style="white-space:nowrap">${escapeHtml(a.time)}</td>
+              <td><strong>${escapeHtml(a.title)}</strong><br/><span style="color:#6b7280">${escapeHtml(a.description)}</span></td>
+              <td style="white-space:nowrap;text-align:right">${a.price ? formatBirr(a.price) : ""}</td>
             </tr>`,
         )
         .join("")
       return `
-        <h2>Day ${day.day} — ${day.city}</h2>
+        <h2>Day ${escapeHtml(day.day)} — ${escapeHtml(day.city)}</h2>
         <table>${rows || "<tr><td colspan='3' style='color:#9ca3af'>No activities selected</td></tr>"}</table>`
     })
     .join("")
@@ -361,7 +363,7 @@ function exportItineraryToPrint(itinerary: GeneratedDay[]) {
   <h1>My Ethiopia Itinerary</h1>
   <p style="color:#6b7280">${itinerary.length} day${itinerary.length !== 1 ? "s" : ""} · Generated with Alga Alle AI Planner</p>
   ${dayBlocks}
-  <div class="footer">Alga Alle — Trust-first Ethiopian travel · aman.yichalal.ai</div>
+  <div class="footer">Alga Alle — Trust-first Ethiopian travel · algalle.com</div>
 </body></html>`
 
   const win = window.open("", "_blank", "width=900,height=700")
@@ -632,7 +634,7 @@ function GeneratedItinerary({
               <p className="text-sm text-muted-foreground">Activities</p>
             </div>
             <div className="text-center">
-              <p className="text-3xl font-bold">${totalPrice}</p>
+              <p className="text-3xl font-bold">{formatBirr(totalPrice)}</p>
               <p className="text-sm text-muted-foreground">Est. Total</p>
             </div>
           </div>
@@ -699,7 +701,7 @@ function GeneratedItinerary({
                         )}
                         {activity.price ? (
                           <Badge variant="secondary" className="gap-1">
-                            <DollarSign className="h-3 w-3" />${activity.price}
+                            {formatBirr(activity.price)}
                           </Badge>
                         ) : null}
                       </div>

@@ -83,12 +83,13 @@ function addMinutes(time: string, minutes: number): string {
 
 function priceRangeDisplay(range?: string) {
   const map: Record<string, string> = {
-    budget: "$",
-    moderate: "$$",
-    mid_range: "$$",
-    upscale: "$$$",
-    fine_dining: "$$$$",
-    luxury: "$$$$",
+    budget: "Budget",
+    moderate: "Moderate",
+    expensive: "Expensive",
+    mid_range: "Mid-range",
+    upscale: "Upscale",
+    fine_dining: "Fine dining",
+    luxury: "Luxury",
   }
   return map[range ?? ""] ?? range ?? ""
 }

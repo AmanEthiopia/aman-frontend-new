@@ -29,7 +29,7 @@ export function Header() {
     return () => window.removeEventListener("scroll", onScroll)
   }, [])
   const { userProfile, isAuthenticated, logout } = useAuth()
-  const { language, setLanguage, currency, setCurrency } = useApp()
+  const { language, setLanguage } = useApp()
   const userName = [userProfile?.user?.first_name, userProfile?.user?.last_name].filter(Boolean).join(" ") || "User"
   const isProvider = userProfile?.role?.is_provider ?? false
 
@@ -62,14 +62,6 @@ export function Header() {
       <DropdownMenuLabel>Language</DropdownMenuLabel>
       <DropdownMenuItem onClick={() => handleSetLanguage("en")}>English {language === "en" && "✓"}</DropdownMenuItem>
       <DropdownMenuItem onClick={() => handleSetLanguage("am")}>አማርኛ {language === "am" && "✓"}</DropdownMenuItem>
-      <DropdownMenuSeparator />
-      <DropdownMenuLabel>Currency</DropdownMenuLabel>
-      <DropdownMenuItem onClick={() => setCurrency("USD")}>
-        USD ($) {currency === "USD" && "✓"}
-      </DropdownMenuItem>
-      <DropdownMenuItem onClick={() => setCurrency("ETB")}>
-        ETB (Br) {currency === "ETB" && "✓"}
-      </DropdownMenuItem>
     </DropdownMenuContent>
   )
 
@@ -132,13 +124,13 @@ export function Header() {
 
         {/* Right Side Actions */}
         <div className="hidden items-center gap-2 lg:flex">
-          {/* Language/Currency Switcher */}
+          {/* Language switcher */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="sm" className={`gap-1 ${navButton}`}>
                 <Globe className="h-4 w-4" />
                 <span className="text-xs">
-                  {language.toUpperCase()} / {currency}
+                  {language.toUpperCase()}
                 </span>
               </Button>
             </DropdownMenuTrigger>
@@ -248,8 +240,8 @@ export function Header() {
         <div className="flex items-center gap-1 lg:hidden">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <button aria-label="Language and currency" className="rounded-full bg-muted px-3 py-1.5 text-[13px] font-semibold">
-                {language.toUpperCase()} / {currency}
+              <button aria-label="Language" className="rounded-full bg-muted px-3 py-1.5 text-[13px] font-semibold">
+                {language.toUpperCase()}
               </button>
             </DropdownMenuTrigger>
             {localeMenu}

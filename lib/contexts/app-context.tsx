@@ -23,7 +23,7 @@ const demoUsers: Record<string, DemoUser> = {
     role: "guest",
     isVerified: false,
     createdAt: new Date().toISOString(),
-    preferences: { language: "en", currency: "USD", notifications: false },
+    preferences: { language: "en", currency: "ETB", notifications: false },
   },
   traveler: {
     id: "user-demo-traveler",
@@ -34,7 +34,7 @@ const demoUsers: Record<string, DemoUser> = {
     role: "traveler",
     isVerified: true,
     createdAt: "2024-06-15T10:00:00Z",
-    preferences: { language: "en", currency: "USD", notifications: true },
+    preferences: { language: "en", currency: "ETB", notifications: true },
   },
   provider: {
     id: "user-demo-provider",
@@ -58,8 +58,6 @@ interface AppContextType {
   // Preferences
   language: "en" | "am"
   setLanguage: (lang: "en" | "am") => void
-  currency: "USD" | "ETB"
-  setCurrency: (currency: "USD" | "ETB") => void
 
   // UI State
   isAIAssistantOpen: boolean
@@ -76,7 +74,6 @@ const AppContext = createContext<AppContextType | undefined>(undefined)
 export function AppProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<DemoUser>(demoUsers.guest)
   const [language, setLanguage] = useState<"en" | "am">("en")
-  const [currency, setCurrency] = useState<"USD" | "ETB">("USD")
   const [isAIAssistantOpen, setIsAIAssistantOpen] = useState(false)
   const [savedItems, setSavedItems] = useState<string[]>([])
 
@@ -100,8 +97,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
         switchRole,
         language,
         setLanguage,
-        currency,
-        setCurrency,
         isAIAssistantOpen,
         setIsAIAssistantOpen,
         savedItems,

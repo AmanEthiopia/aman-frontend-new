@@ -17,7 +17,7 @@ import { APIError } from "@/lib/api/client"
 import { getMediaUrl } from "@/lib/utils/media"
 import { addRecentlyViewed } from "@/lib/utils/recently-viewed"
 import type { Attraction } from "@/lib/api/content"
-import { Phone, Mail, ArrowLeft, AlertCircle, Clock, DollarSign, Users, Star } from "lucide-react"
+import { Phone, Mail, ArrowLeft, AlertCircle, Clock, Banknote, Users, Star } from "lucide-react"
 import { Globe, Heart } from "@/components/brand/icons"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useApp } from "@/lib/contexts/app-context"
@@ -187,7 +187,7 @@ export default function AttractionDetailPage() {
                 {attraction.entry_fee && (
                   <Card>
                     <CardContent className="flex items-center gap-4 pt-6">
-                      <DollarSign className="h-8 w-8 text-primary" />
+                      <Banknote className="h-8 w-8 text-primary" />
                       <div>
                         <p className="text-sm text-muted-foreground">Entry Fee</p>
                         <p className="text-lg font-semibold">{attraction.entry_fee}</p>
@@ -250,7 +250,7 @@ export default function AttractionDetailPage() {
                   {attraction.entry_fee && (
                     <div className="mb-4 rounded-lg bg-muted/60 p-3 text-sm">
                       <p className="font-medium flex items-center gap-1.5">
-                        <DollarSign className="h-4 w-4 text-primary" />
+                        <Banknote className="h-4 w-4 text-primary" />
                         Entry Fee: {attraction.entry_fee}
                       </p>
                       <p className="mt-1 text-xs text-muted-foreground">

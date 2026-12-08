@@ -1,3 +1,4 @@
+import { normalizeListing } from "@/lib/utils/money"
 import { apiFetch, apiPost, apiGet, apiPatch, apiDelete, apiPut } from "./client"
 
 // ============================================================================
@@ -124,7 +125,7 @@ export async function searchGuides(params: GuidesSearchParams = {}): Promise<Pag
 
     if (!response.ok) throw new Error(`Failed to fetch guides: ${response.statusText}`)
 
-    const data = await response.json()
+    const data = normalizeListing(await response.json())
 
     if (Array.isArray(data)) {
       return { results: data, count: data.length, next: null, previous: null }

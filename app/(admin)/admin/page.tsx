@@ -8,7 +8,7 @@ import {
   Building2,
   Flag,
   Star,
-  DollarSign,
+  Banknote,
   TrendingUp,
   CheckCircle2,
   Clock,
@@ -336,7 +336,7 @@ export default function AdminDashboardPage() {
               </div>
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <DollarSign className="h-4 w-4 text-primary" />
+                  <Banknote className="h-4 w-4 text-primary" />
                   <span className="text-sm">Bookings</span>
                 </div>
                 <span className="font-medium">89</span>
@@ -366,7 +366,7 @@ export default function AdminDashboardPage() {
           <CardContent>
             <div className="space-y-3">
               <div>
-                <p className="text-3xl font-bold">$124,563</p>
+                <p className="text-3xl font-bold">ETB 124,563</p>
                 <p className="flex items-center gap-1 text-sm text-green-600">
                   <TrendingUp className="h-4 w-4" />
                   +18.2% from last month
@@ -375,11 +375,11 @@ export default function AdminDashboardPage() {
               <div className="grid grid-cols-2 gap-4 pt-2">
                 <div>
                   <p className="text-sm text-muted-foreground">Commissions</p>
-                  <p className="font-medium">$18,450</p>
+                  <p className="font-medium">ETB 18,450</p>
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Subscriptions</p>
-                  <p className="font-medium">$8,920</p>
+                  <p className="font-medium">ETB 8,920</p>
                 </div>
               </div>
             </div>

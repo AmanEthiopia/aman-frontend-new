@@ -21,6 +21,8 @@ const columns = [
     title: "Company",
     links: [
       ["About Us", "/about"],
+      ["How It Works", "/how-it-works"],
+      ["Testimonials", "/testimonials"],
       ["Contact", "/contact"],
       ["Partner With Us", "/host"],
       ["Help Center", "/help"],

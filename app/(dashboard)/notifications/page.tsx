@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react"
 import { useRouter } from "next/navigation"
-import { Bell, Star, CheckCircle2, DollarSign, AlertCircle, Check, Trash2 } from "lucide-react"
+import { Bell, Star, CheckCircle2, Banknote, AlertCircle, Check, Trash2 } from "lucide-react"
 import { Calendar, MessageSquare } from "@/components/brand/icons"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -40,7 +40,7 @@ function getNotificationIcon(type: NotificationType) {
     case "review_response":
       return <Star className="h-5 w-5 text-amber-500" />
     case "payment_received":
-      return <DollarSign className="h-5 w-5 text-primary" />
+      return <Banknote className="h-5 w-5 text-primary" />
     case "verification_complete":
       return <CheckCircle2 className="h-5 w-5 text-primary" />
     default:

@@ -7,7 +7,7 @@ import {
   TrendingUp,
   TrendingDown,
   Users,
-  DollarSign,
+  Banknote,
   Star,
   Clock,
   CheckCircle2,
@@ -376,7 +376,7 @@ export default function ProviderDashboard() {
           title="This Month's Revenue"
           value={`${currency} ${(stats?.this_month_revenue?.value ?? 0).toLocaleString()}`}
           changePct={stats?.this_month_revenue?.vs_last_month_pct}
-          icon={DollarSign}
+          icon={Banknote}
         />
         <StatCard
           title="Average Rating"

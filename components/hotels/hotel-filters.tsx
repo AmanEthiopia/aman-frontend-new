@@ -95,9 +95,9 @@ export function HotelFilters({ cities }: HotelFiltersProps) {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All Prices</SelectItem>
-              <SelectItem value="budget">Budget ($0-$50)</SelectItem>
-              <SelectItem value="mid-range">Mid-Range ($50-$150)</SelectItem>
-              <SelectItem value="luxury">Luxury ($150+)</SelectItem>
+              <SelectItem value="budget">Budget (under ETB 8,000)</SelectItem>
+              <SelectItem value="mid-range">Mid-Range (ETB 8,000-25,000)</SelectItem>
+              <SelectItem value="luxury">Luxury (over ETB 25,000)</SelectItem>
             </SelectContent>
           </Select>
         </div>

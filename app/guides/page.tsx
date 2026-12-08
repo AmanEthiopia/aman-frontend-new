@@ -1,5 +1,6 @@
 "use client"
 
+import { formatBirr } from "@/lib/utils/money"
 import { useEffect, useState, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import Link from "next/link"
@@ -140,7 +141,7 @@ function GuideCard({ guide }: { guide: Guide }) {
                 className="absolute right-3 top-3 h-8 w-8 rounded-full bg-background/80 hover:bg-background"
               />
               <div className="absolute bottom-3 right-3 rounded-full bg-background/95 px-3 py-1.5 text-sm font-bold shadow-md">
-                ${toNumber(guide.price).toFixed(0)}
+                {formatBirr(guide.price)}
                 <span className="text-xs font-normal text-muted-foreground">
                   /{PRICING_TYPE_LABELS[guide.pricing_type].replace("Per ", "").toLowerCase()}
                 </span>

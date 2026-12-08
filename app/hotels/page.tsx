@@ -1,5 +1,6 @@
 "use client"
 
+import { formatBirr } from "@/lib/utils/money"
 import { useEffect, useRef, useState, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import { Header } from "@/components/ui/header"
@@ -189,9 +190,9 @@ function HotelsContent() {
                         priceRange={hotel.price_range || hotel.priceRange}
                         priceDisplay={
                           hotel.min_price
-                            ? `From $${hotel.min_price} / night`
+                            ? `From ${formatBirr(hotel.min_price)} / night`
                             : hotel.priceMin
-                              ? `$${hotel.priceMin} - $${hotel.priceMax} / night`
+                              ? `${formatBirr(hotel.priceMin)} - ${formatBirr(hotel.priceMax)} / night`
                               : "Contact for price"
                         }
                         rating={hotel.average_rating ? parseFloat(hotel.average_rating) : hotel.rating || 0}

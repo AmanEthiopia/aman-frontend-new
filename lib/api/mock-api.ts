@@ -208,7 +208,7 @@ export async function sendAIQuery(
   const mockResponses: Record<string, string> = {
     default: `Based on your interest, I'd recommend exploring our verified hotels in Addis Ababa. The Capital Hotel & Spa offers excellent value near the airport, while the Sheraton Addis provides luxury amenities for a special stay.`,
     safety: `This area is well-regarded by travelers. The hotel has 24/7 security, is located in a well-lit area, and has received positive safety reviews from foreign visitors.`,
-    budget: `For your budget, I'd suggest Jupiter Hotel in Kazanchis ($35-65/night) or Blue Nile Hotel in Bahir Dar ($60-120/night). Both are verified and offer great value.`,
+    budget: `For your budget, I'd suggest Jupiter Hotel in Kazanchis (ETB 5,700-10,700/night) or Blue Nile Hotel in Bahir Dar (ETB 9,800-19,700/night). Both are verified and offer great value.`,
     luxury: `For a luxury experience, consider Sheraton Addis or Kuriftu Resort in Bahir Dar. Both offer premium amenities, spa services, and exceptional dining.`,
   }
 

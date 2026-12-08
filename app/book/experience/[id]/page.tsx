@@ -1,5 +1,6 @@
 "use client"
 
+import { formatBirr } from "@/lib/utils/money"
 import { useEffect, useState } from "react"
 import { useParams, useSearchParams } from "next/navigation"
 import Link from "next/link"
@@ -38,16 +39,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-
-function formatCurrency(amount: string | number, currency = "ETB"): string {
-  const num = typeof amount === "string" ? parseFloat(amount) : amount
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  }).format(num)
-}
 
 function formatDate(dateStr: string) {
   return new Date(dateStr).toLocaleDateString("en-US", {
@@ -128,7 +119,6 @@ export default function BookExperiencePage() {
   const adultTotal = pricePerPerson * formData.numAdults
   const childTotal = childPrice * formData.numChildren
   const totalPrice = adultTotal + childTotal
-  const currency = pkg?.price_currency || "ETB"
 
   const maxSeats = departure?.available_seats ?? Infinity
   const totalPax = formData.numAdults + formData.numChildren
@@ -405,7 +395,7 @@ export default function BookExperiencePage() {
                             </Button>
                           </div>
                           <p className="mt-1 text-xs text-muted-foreground">
-                            {formatCurrency(pricePerPerson, currency)} per adult
+                            {formatBirr(pricePerPerson)} per adult
                           </p>
                         </Field>
 
@@ -436,7 +426,7 @@ export default function BookExperiencePage() {
                             </Button>
                           </div>
                           <p className="mt-1 text-xs text-muted-foreground">
-                            {formatCurrency(childPrice, currency)} per child
+                            {formatBirr(childPrice)} per child
                           </p>
                         </Field>
                       </div>
@@ -532,7 +522,7 @@ export default function BookExperiencePage() {
                       Processing...
                     </>
                   ) : (
-                    `Confirm Booking — ${formatCurrency(totalPrice, currency)}`
+                    `Confirm Booking — ${formatBirr(totalPrice)}`
                   )}
                 </Button>
 
@@ -598,18 +588,18 @@ export default function BookExperiencePage() {
                   {/* Price Breakdown */}
                   <div className="mt-6 space-y-2 border-t pt-4">
                     <div className="flex justify-between text-sm">
-                      <span>Adults ({formData.numAdults} × {formatCurrency(pricePerPerson, currency)})</span>
-                      <span>{formatCurrency(adultTotal, currency)}</span>
+                      <span>Adults ({formData.numAdults} × {formatBirr(pricePerPerson)})</span>
+                      <span>{formatBirr(adultTotal)}</span>
                     </div>
                     {formData.numChildren > 0 && (
                       <div className="flex justify-between text-sm">
-                        <span>Children ({formData.numChildren} × {formatCurrency(childPrice, currency)})</span>
-                        <span>{formatCurrency(childTotal, currency)}</span>
+                        <span>Children ({formData.numChildren} × {formatBirr(childPrice)})</span>
+                        <span>{formatBirr(childTotal)}</span>
                       </div>
                     )}
                     <div className="flex justify-between border-t pt-2 text-lg font-bold">
                       <span>Total</span>
-                      <span>{formatCurrency(totalPrice, currency)}</span>
+                      <span>{formatBirr(totalPrice)}</span>
                     </div>
                   </div>
 

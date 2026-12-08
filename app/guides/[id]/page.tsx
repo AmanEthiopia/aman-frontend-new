@@ -1,5 +1,6 @@
 "use client"
 
+import { formatBirr } from "@/lib/utils/money"
 import { useParams, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import Link from "next/link"
@@ -19,7 +20,7 @@ import {
   Mountain,
   Mic,
   CheckCircle,
-  DollarSign,
+  Banknote,
   Award,
   ChevronLeft,
   ChevronRight,
@@ -315,7 +316,7 @@ export default function GuideDetailPage() {
                 <CardHeader>
                   <CardTitle className="flex items-center justify-between">
                     <span className="text-2xl font-bold">
-                      ${toNumber(guide.price).toFixed(0)}
+                      {formatBirr(guide.price)}
                       <span className="text-base font-normal text-muted-foreground">
                         /{PRICING_TYPE_LABELS[guide.pricing_type].replace("Per ", "").toLowerCase()}
                       </span>

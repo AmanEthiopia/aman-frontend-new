@@ -1,5 +1,6 @@
 "use client"
 
+import { formatBirr } from "@/lib/utils/money"
 import { useState, useRef, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -20,7 +21,7 @@ interface Message {
 }
 
 const suggestedQueries = [
-  "Best hotel near Bole Airport under $100",
+  "Best hotel near Bole Airport under ETB 15,000",
   "Safe luxury hotel for foreigners in Addis",
   "Budget-friendly stay in Bahir Dar",
   "Hotel with pool and spa in Addis Ababa",
@@ -205,7 +206,7 @@ export function ChatInterface() {
                                     </div>
                                   </div>
                                   <Badge variant="outline" className={priceInfo.color}>
-                                    ${hotel.priceMin}-${hotel.priceMax}
+                                    {formatBirr(hotel.priceMin)}-{Number(hotel.priceMax).toLocaleString()}
                                   </Badge>
                                 </div>
                               </CardContent>

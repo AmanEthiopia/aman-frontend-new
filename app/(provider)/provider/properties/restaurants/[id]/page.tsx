@@ -464,14 +464,6 @@ function MenuManagementSection({ restaurantId }: { restaurantId: string }) {
                   placeholder="0.00"
                 />
               </div>
-              <div>
-                <Label>Currency</Label>
-                <Input
-                  value={form.currency}
-                  onChange={(e) => setForm((f) => ({ ...f, currency: e.target.value }))}
-                  placeholder="ETB"
-                />
-              </div>
             </div>
             <div>
               <Label>Dietary Tags</Label>

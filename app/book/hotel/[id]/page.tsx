@@ -1,5 +1,6 @@
 "use client"
 
+import { formatBirr } from "@/lib/utils/money"
 import type React from "react"
 import { useState, useEffect, useCallback } from "react"
 import { useParams, useRouter, useSearchParams } from "next/navigation"
@@ -191,7 +192,7 @@ export default function BookHotelPage() {
     if (totalNights === 0) return 0
     return roomsPayload.reduce((sum, { room_id, quantity }) => {
       const room = rooms.find((r) => r.id === room_id)
-      return sum + (room?.price_per_night ?? 0) * quantity * totalNights
+      return sum + Number(room?.base_price ?? room?.price_per_night ?? 0) * quantity * totalNights
     }, 0)
   })()
 
@@ -371,7 +372,7 @@ export default function BookHotelPage() {
                       <p key={room_id}><strong>{room.name}:</strong> {quantity} room{quantity !== 1 ? "s" : ""}</p>
                     ) : null
                   })}
-                  {estimatedTotal > 0 && <p><strong>Estimated Total:</strong> ${estimatedTotal.toLocaleString()}</p>}
+                  {estimatedTotal > 0 && <p><strong>Estimated Total:</strong> {formatBirr(estimatedTotal)}</p>}
                 </CardContent>
               </Card>
 
@@ -549,10 +550,10 @@ export default function BookHotelPage() {
                                   const p = room.base_price !== undefined ? parseFloat(String(room.base_price)) : (room.price_per_night ?? 0)
                                   return (
                                     <span className="font-semibold text-foreground">
-                                      ${p}/night
+                                      {formatBirr(p)}/night
                                       {qty > 0 && totalNights > 0 && (
                                         <span className="ml-1 font-normal text-muted-foreground">
-                                          = ${(p * qty * totalNights).toLocaleString()} total
+                                          = {formatBirr(p * qty * totalNights)} total
                                         </span>
                                       )}
                                     </span>
@@ -829,7 +830,7 @@ export default function BookHotelPage() {
                           <>
                             <Calendar className="mr-2 h-4 w-4" />
                             Submit Booking Request
-                            {estimatedTotal > 0 && ` — $${estimatedTotal.toLocaleString()}`}
+                            {estimatedTotal > 0 && ` — ${formatBirr(estimatedTotal)}`}
                           </>
                         )}
                       </Button>
@@ -892,7 +893,7 @@ export default function BookHotelPage() {
                                 <span className="text-muted-foreground">{room.name} × {quantity}</span>
                                 {totalNights > 0 && (
                                   <span className="font-medium">
-                                    ${((room.base_price !== undefined ? parseFloat(String(room.base_price)) : (room.price_per_night ?? 0)) * quantity * totalNights).toLocaleString()}
+                                    {formatBirr((room.base_price !== undefined ? parseFloat(String(room.base_price)) : (room.price_per_night ?? 0)) * quantity * totalNights)}
                                   </span>
                                 )}
                               </div>
@@ -901,7 +902,7 @@ export default function BookHotelPage() {
                           {totalNights > 0 && (
                             <div className="flex justify-between text-sm text-muted-foreground pt-1 border-t border-border">
                               <span>{totalNights} night{totalNights !== 1 ? "s" : ""}</span>
-                              <span className="font-bold text-foreground">${estimatedTotal.toLocaleString()}</span>
+                              <span className="font-bold text-foreground">{formatBirr(estimatedTotal)}</span>
                             </div>
                           )}
                         </div>

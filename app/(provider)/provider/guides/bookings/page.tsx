@@ -1,5 +1,6 @@
 "use client"
 
+import { formatBirr } from "@/lib/utils/money"
 import { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -251,7 +252,7 @@ export default function ProviderGuideBookingsPage() {
                   {/* Price & Actions */}
                   <div className="flex flex-col items-end gap-3">
                     <div className="text-right">
-                      <p className="text-2xl font-bold">${formatPrice(booking.total_price)}</p>
+                      <p className="text-2xl font-bold">{formatBirr(booking.total_price)}</p>
                       <p className="text-sm text-muted-foreground">{booking.currency}</p>
                     </div>
 

@@ -1,5 +1,6 @@
 "use client"
 
+import { formatBirr } from "@/lib/utils/money"
 import { useState, useEffect, use } from "react"
 import { getMediaUrl } from "@/lib/utils/media"
 import { useRouter } from "next/navigation"
@@ -10,7 +11,7 @@ import {
   Trash2,
   Users,
   Clock,
-  DollarSign,
+  Banknote,
   CheckCircle2,
   XCircle,
   Eye,
@@ -311,14 +312,14 @@ export default function TripDetailPage({ params }: { params: Promise<{ id: strin
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <DollarSign className="h-5 w-5" />
+                <Banknote className="h-5 w-5" />
                 Pricing
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Per person</span>
-                <span className="text-lg font-bold">${trip.price_per_person}</span>
+                <span className="text-lg font-bold">{formatBirr(trip.price_per_person)}</span>
               </div>
               {trip.group_discount_percentage != null && trip.group_discount_percentage > 0 && (
                 <div className="flex items-center justify-between">

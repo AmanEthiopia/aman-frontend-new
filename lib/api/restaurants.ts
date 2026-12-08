@@ -1,3 +1,4 @@
+import { normalizeListing } from "@/lib/utils/money"
 import { apiFetch, apiGet } from "./client"
 import type { Restaurant } from "@/lib/types"
 export type { Restaurant } from "@/lib/types"
@@ -96,7 +97,7 @@ export async function getRestaurantsPaginated(filters: RestaurantFilters = {}): 
   try {
     const res = await fetch(url, { method: "GET", headers: { "Content-Type": "application/json" } })
     if (!res.ok) return { count: 0, next: null, previous: null, results: [] }
-    const raw = await res.json()
+    const raw = normalizeListing(await res.json())
 
     // { success: true, data: [...], meta: { pagination: {...} } }
     if (raw.meta?.pagination) {

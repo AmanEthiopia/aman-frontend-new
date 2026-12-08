@@ -178,18 +178,6 @@
   box-shadow: 0 1px 0 0 var(--border);
 }
 
-/* Testimonials infinite scroll carousel */
-@keyframes scroll-testimonials {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-.testimonials-track {
-  animation: scroll-testimonials 36s linear infinite;
-}
-.testimonials-track:hover {
-  animation-play-state: paused;
-}
-
 /* Bed motion — one curve, one timing for every wait (components/brand/bed-loader.tsx) */
 .bed-loop { overflow: visible; }
 .bed-loop .bed-mattress { transform-box: fill-box; transform-origin: left center; animation: bed-grow 1.2s cubic-bezier(.65, 0, .35, 1) infinite alternate; }

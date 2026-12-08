@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react"
 import { useRouter } from "next/navigation"
-import { Bell, Star, DollarSign, CheckCircle2, AlertCircle, Check, Trash2 } from "lucide-react"
+import { Bell, Star, Banknote, CheckCircle2, AlertCircle, Check, Trash2 } from "lucide-react"
 import { Calendar, MessageSquare } from "@/components/brand/icons"
 import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
@@ -46,7 +46,7 @@ function getNotificationConfig(type: NotificationType) {
   if (REVIEW_TYPES.includes(type))
     return { icon: Star, color: "text-amber-600", bg: "bg-amber-100 dark:bg-amber-950" }
   if (type === "payment_received")
-    return { icon: DollarSign, color: "text-primary", bg: "bg-accent" }
+    return { icon: Banknote, color: "text-primary", bg: "bg-accent" }
   if (type === "verification_complete")
     return { icon: CheckCircle2, color: "text-primary", bg: "bg-primary/10" }
   return { icon: AlertCircle, color: "text-muted-foreground", bg: "bg-muted" }

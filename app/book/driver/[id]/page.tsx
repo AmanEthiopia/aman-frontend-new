@@ -1,5 +1,6 @@
 "use client"
 
+import { formatBirr } from "@/lib/utils/money"
 import { useParams, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import Link from "next/link"
@@ -89,10 +90,10 @@ export default function BookDriverPage() {
   const rateDisplay = (() => {
     const t = transport as any
     if (!t) return null
-    if (t.price_per_day) return `$${t.price_per_day} / day`
-    if (t.price_per_hour) return `$${t.price_per_hour} / hour`
-    if (t.pricePerTrip) return `$${t.pricePerTrip} / trip`
-    if (t.pricePerDay) return `$${t.pricePerDay} / day`
+    if (t.price_per_day) return `${formatBirr(t.price_per_day)} / day`
+    if (t.price_per_hour) return `${formatBirr(t.price_per_hour)} / hour`
+    if (t.pricePerTrip) return `${formatBirr(t.pricePerTrip)} / trip`
+    if (t.pricePerDay) return `${formatBirr(t.pricePerDay)} / day`
     return null
   })()
 

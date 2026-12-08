@@ -1,5 +1,6 @@
 "use client"
 
+import { formatBirr } from "@/lib/utils/money"
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
@@ -192,7 +193,7 @@ export default function ProviderGuidesPage() {
                   </div>
                   <div className="absolute bottom-3 right-3">
                     <Badge variant="outline" className="bg-background/80">
-                      ${toNumber(guide.price).toFixed(0)}/{PRICING_TYPE_LABELS[guide.pricing_type].replace("Per ", "").toLowerCase()}
+                      {formatBirr(guide.price)}/{PRICING_TYPE_LABELS[guide.pricing_type].replace("Per ", "").toLowerCase()}
                     </Badge>
                   </div>
                 </div>

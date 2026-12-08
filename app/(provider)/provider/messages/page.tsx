@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import { MoreHorizontal, Send, Paperclip, AlertCircle, Flag, Info, Users } from "lucide-react"
-import { Search, Hotel, Utensils, Compass, Calendar, MessageSquare, Map } from "@/components/brand/icons"
+import { Search, Hotel, Utensils, Compass, Calendar, MessageSquare, Map, Car } from "@/components/brand/icons"
 import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
@@ -40,6 +40,9 @@ const TYPE_ICONS: Record<RelatedToType, typeof Hotel> = {
   booking: Calendar,
   general: MessageSquare,
   guide: Map,
+  driver: Car,
+  transport: Car,
+  trip: Compass,
 }
 
 const quickReplies = [

@@ -6,7 +6,7 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import {
   LayoutDashboard,
-  DollarSign,
+  Banknote,
   Star,
   ImageIcon,
   Settings,
@@ -91,7 +91,7 @@ function getSidebarItems(pendingBookings: number, unreadMessages: number): NavIt
     { href: "/provider/calendar", label: "Calendar", icon: Calendar },
     { href: "/provider/messages", label: "Messages", icon: MessageSquare, badge: unreadMessages > 0 ? unreadMessages : undefined },
     { href: "/provider/notifications", label: "Notifications", icon: Bell },
-    { href: "/provider/earnings", label: "Earnings", icon: DollarSign },
+    { href: "/provider/earnings", label: "Earnings", icon: Banknote },
     { href: "/provider/reviews", label: "Reviews", icon: Star },
     { href: "/provider/photos", label: "Photos", icon: ImageIcon },
     { href: "/provider/verification", label: "Verification", icon: ShieldCheck },
@@ -425,7 +425,7 @@ export default function ProviderLayout({ children }: { children: ReactNode }) {
               { href: "/provider", label: "Dashboard", icon: LayoutDashboard },
               { href: "/provider/properties", label: "Properties", icon: Building2 },
               { href: "/provider/bookings", label: "Bookings", icon: Calendar, badge: pendingBookings > 0 ? pendingBookings : undefined },
-              { href: "/provider/earnings", label: "Earnings", icon: DollarSign },
+              { href: "/provider/earnings", label: "Earnings", icon: Banknote },
               { href: "/provider/settings", label: "Settings", icon: Settings },
             ].map((item) => {
               const Icon = item.icon

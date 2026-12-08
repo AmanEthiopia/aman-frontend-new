@@ -2,9 +2,6 @@
 const BACKEND_URL = process.env.BACKEND_PROXY_URL || "https://api.aman.yichalal.ai"
 
 const nextConfig = {
-  typescript: {
-    ignoreBuildErrors: true,
-  },
   turbopack: {
     root: import.meta.dirname,
   },
@@ -31,6 +28,18 @@ const nextConfig = {
         pathname: "/media/**",
       },
     ],
+  },
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "X-Frame-Options", value: "SAMEORIGIN" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
+    ]
   },
   async rewrites() {
     return [

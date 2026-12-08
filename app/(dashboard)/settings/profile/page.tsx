@@ -37,13 +37,6 @@ const LANGUAGES = [
   { value: "am", label: "Amharic (አማርኛ)" },
 ]
 
-const CURRENCIES = [
-  { value: "USD", label: "USD ($)" },
-  { value: "ETB", label: "ETB (Br)" },
-  { value: "EUR", label: "EUR (€)" },
-  { value: "GBP", label: "GBP (£)" },
-]
-
 const GENDERS = [
   { value: "male", label: "Male" },
   { value: "female", label: "Female" },
@@ -87,7 +80,7 @@ const DIETARY_RESTRICTIONS = [
 export default function ProfileEditPage() {
   const router = useRouter()
   const { userProfile, refreshUser } = useAuth()
-  const { setLanguage: setAppLanguage, setCurrency: setAppCurrency } = useApp()
+  const { setLanguage: setAppLanguage } = useApp()
   const fileInputRef = useRef<HTMLInputElement>(null)
   
   const [isLoading, setIsLoading] = useState(false)
@@ -114,7 +107,6 @@ export default function ProfileEditPage() {
     gender: "",
     nationality: "",
     preferred_language: "en",
-    preferred_currency: "ETB",
     travel_style: "",
     interests: [] as string[],
     dietary_restrictions: [] as string[],
@@ -134,7 +126,6 @@ export default function ProfileEditPage() {
         gender: profile?.gender || "",
         nationality: profile?.nationality || "",
         preferred_language: profile?.preferred_language || "en",
-        preferred_currency: profile?.preferred_currency || "ETB",
         travel_style: profile?.travel_style || "",
         interests: profile?.interests || [],
         dietary_restrictions: profile?.dietary_restrictions || [],
@@ -216,12 +207,9 @@ export default function ProfileEditPage() {
       
       await updateMyProfile(changedFields)
       
-      // Apply language and currency changes immediately to the app context
+      // Apply a language change immediately to the app context
       if (changedFields.preferred_language) {
         setAppLanguage(changedFields.preferred_language as "en" | "am")
-      }
-      if (changedFields.preferred_currency) {
-        setAppCurrency(changedFields.preferred_currency as "USD" | "ETB")
       }
       
       await refreshUser()
@@ -564,22 +552,6 @@ export default function ProfileEditPage() {
                   <SelectContent>
                     {LANGUAGES.map((l) => (
                       <SelectItem key={l.value} value={l.value}>{l.label}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="preferred_currency">Currency</Label>
-                <Select 
-                  value={formData.preferred_currency} 
-                  onValueChange={(v) => handleChange("preferred_currency", v)}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {CURRENCIES.map((c) => (
-                      <SelectItem key={c.value} value={c.value}>{c.label}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>

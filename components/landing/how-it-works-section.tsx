@@ -7,7 +7,7 @@ const steps = [
     icon: Search,
     step: "01",
     title: "Discover",
-    description: "Browse verified hotels, restaurants, transport, and experiences across Ethiopia.",
+    description: "Browse hotels, restaurants, transport, guides and experiences across Ethiopia, with prices in birr.",
     href: "/hotels",
   },
   {
@@ -21,15 +21,15 @@ const steps = [
     icon: CalendarCheck,
     step: "03",
     title: "Request Booking",
-    description: "Submit booking requests with your dates and preferences directly to providers.",
+    description: "Send your dates straight to the provider. They confirm, and you arrange payment with them.",
     href: "/experiences",
   },
   {
     icon: ThumbsUp,
     step: "04",
     title: "Travel with Trust",
-    description: "Enjoy your trip with 24/7 support and verified, reliable services.",
-    href: "/about",
+    description: "Message your provider any time, call our 24/7 line if something goes wrong, and leave a review after.",
+    href: "/safety",
   },
 ]
 
@@ -41,7 +41,7 @@ export function HowItWorksSection() {
           <span className="mb-4 inline-block rounded-full bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary">
             Simple Process
           </span>
-          <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">How It Works</h2>
+          <h1 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">How It Works</h1>
           <p className="text-lg text-muted-foreground">
             Finding and booking your ideal stay in Ethiopia is easy with Alga Alle
           </p>
@@ -64,7 +64,7 @@ export function HowItWorksSection() {
                     {item.step}
                   </span>
                 </div>
-                <h3 className="mb-2 text-lg font-semibold group-hover:text-primary transition-colors">{item.title}</h3>
+                <h2 className="mb-2 text-lg font-semibold group-hover:text-primary transition-colors">{item.title}</h2>
                 <p className="text-sm text-muted-foreground">{item.description}</p>
               </Link>
             </div>

@@ -8,7 +8,7 @@ import {
   ArrowLeft,
   Check,
   Clock,
-  DollarSign,
+  Banknote,
   Users,
   ImageIcon,
   Plus,
@@ -806,10 +806,10 @@ function RestaurantForm({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="budget">Budget ($)</SelectItem>
-                  <SelectItem value="moderate">Moderate ($$)</SelectItem>
-                  <SelectItem value="expensive">Expensive ($$$)</SelectItem>
-                  <SelectItem value="fine_dining">Fine Dining ($$$$)</SelectItem>
+                  <SelectItem value="budget">Budget</SelectItem>
+                  <SelectItem value="moderate">Moderate</SelectItem>
+                  <SelectItem value="expensive">Expensive</SelectItem>
+                  <SelectItem value="fine_dining">Fine Dining</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -1304,14 +1304,14 @@ function DriverForm({
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <DollarSign className="h-5 w-5" />
+            <Banknote className="h-5 w-5" />
             Pricing (ETB)
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-2">
-              <Label htmlFor="price_km">Price per KM</Label>
+              <Label htmlFor="price_km">Price per KM (ETB)</Label>
               <Input
                 id="price_km"
                 type="number"
@@ -1321,7 +1321,7 @@ function DriverForm({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="price_hour">Price per Hour</Label>
+              <Label htmlFor="price_hour">Price per Hour (ETB)</Label>
               <Input
                 id="price_hour"
                 type="number"
@@ -1331,7 +1331,7 @@ function DriverForm({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="price_day">Price per Day</Label>
+              <Label htmlFor="price_day">Price per Day (ETB)</Label>
               <Input
                 id="price_day"
                 type="number"
@@ -2184,7 +2184,7 @@ function TourGuideForm({
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <DollarSign className="h-5 w-5" />
+            <Banknote className="h-5 w-5" />
             Pricing & Availability
           </CardTitle>
         </CardHeader>
@@ -2503,7 +2503,7 @@ function TranslatorForm({
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <DollarSign className="h-5 w-5" />
+            <Banknote className="h-5 w-5" />
             Pricing & Availability
           </CardTitle>
         </CardHeader>

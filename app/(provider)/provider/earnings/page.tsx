@@ -1,10 +1,11 @@
 "use client"
 
+import { escapeHtml } from "@/lib/utils/escape-html"
 import type React from "react"
 import { useState, useEffect, useCallback, useMemo } from "react"
 import {
   TrendingUp,
-  DollarSign,
+  Banknote,
   Clock,
   RefreshCcw,
   ArrowUpRight,
@@ -112,7 +113,7 @@ function TransactionRow({ tx, currency }: { tx: EarningsTransaction; currency: s
       <div className="flex items-center gap-4 min-w-0">
         <div className={`rounded-full p-2 shrink-0 ${isCredit ? "bg-accent" : "bg-amber-100 dark:bg-amber-950"}`}>
           {isCredit ? (
-            <DollarSign className="h-4 w-4 text-primary" />
+            <Banknote className="h-4 w-4 text-primary" />
           ) : (
             <Receipt className="h-4 w-4 text-amber-600" />
           )}
@@ -157,7 +158,7 @@ function exportToPDF(
   currency: string,
   periodLabel: string,
 ) {
-  const fmt = (n: number) => `${currency} ${n.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`
+  const fmt = (n: number) => `${escapeHtml(currency)} ${n.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`
   const fmtDate = (d: string) => new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
   const metrics = data.metrics
   const pct = data.commission_pct ?? 10
@@ -169,8 +170,8 @@ function exportToPDF(
     <tr>
       <td>${fmtDate(t.date)}</td>
       <td>${t.type === "service_fee" ? "Commission" : "Booking"}</td>
-      <td>${t.description}</td>
-      <td>${t.property_name}</td>
+      <td>${escapeHtml(t.description)}</td>
+      <td>${escapeHtml(t.property_name)}</td>
       <td style="text-align:right; color:${t.is_credit ? "#16a34a" : "#9ca3af"}">
         ${t.is_credit ? "+" : "−"}${fmt(t.amount)}
       </td>

@@ -1,3 +1,4 @@
+import { normalizeListing } from "@/lib/utils/money"
 import { apiFetch, apiPost, apiPatch, apiDelete } from "./client"
 import type { Hotel, Room, RoomUnit } from "@/lib/types"
 export type { Hotel, Room, RoomUnit } from "@/lib/types"
@@ -63,7 +64,7 @@ export async function searchHotels(params: HotelSearchParams = {}): Promise<Hote
       throw new Error(`Failed to fetch hotels: ${response.statusText}`)
     }
 
-    const data = await response.json()
+    const data = normalizeListing(await response.json())
     
     // Handle different response formats
     // Format 1: { success: true, data: { results: [...], count: N } }

@@ -4,7 +4,7 @@ import { apiGet, apiPost } from "./client"
 // Types
 // ============================================================================
 
-export type RelatedToType = "hotel" | "restaurant" | "experience" | "booking" | "general" | "guide"
+export type RelatedToType = "hotel" | "restaurant" | "experience" | "booking" | "general" | "guide" | "driver" | "transport" | "trip"
 
 export interface MessageSender {
   id: string
@@ -201,6 +201,9 @@ export function getRelatedTypeLabel(type: RelatedToType): string {
     booking: "Booking",
     general: "General",
     guide: "Tour Guide",
+    driver: "Driver",
+    transport: "Transport",
+    trip: "Trip",
   }
   return labels[type] || type
 }
@@ -213,6 +216,9 @@ export function getRelatedTypeIcon(type: RelatedToType): string {
     booking: "Calendar",
     general: "MessageSquare",
     guide: "Map",
+    driver: "Car",
+    transport: "Car",
+    trip: "Compass",
   }
   return icons[type] || "MessageSquare"
 }

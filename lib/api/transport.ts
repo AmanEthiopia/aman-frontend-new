@@ -1,3 +1,4 @@
+import { normalizeListing } from "@/lib/utils/money"
 import { apiFetch } from "./client"
 import type { Transport } from "@/lib/types"
 
@@ -37,7 +38,7 @@ export async function getTransportsPaginated(filters: TransportFilters = {}): Pr
   try {
     const res = await fetch(url, { method: "GET", headers: { "Content-Type": "application/json" } })
     if (!res.ok) return { count: 0, next: null, previous: null, results: [] }
-    const raw = await res.json()
+    const raw = normalizeListing(await res.json())
 
     if (raw.meta?.pagination) {
       const p = raw.meta.pagination

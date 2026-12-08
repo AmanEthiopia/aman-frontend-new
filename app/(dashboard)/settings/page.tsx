@@ -43,7 +43,7 @@ const settingsGroups = [
 export default function SettingsPage() {
   const { userProfile, logout, refreshUser } = useAuth()
   const { theme, setTheme } = useTheme()
-  const { language: appLanguage, setLanguage: setAppLanguage, currency: appCurrency, setCurrency: setAppCurrency } = useApp()
+  const { language: appLanguage, setLanguage: setAppLanguage } = useApp()
   const [mounted, setMounted] = useState(false)
   const [savingNotif, setSavingNotif] = useState(false)
 
@@ -83,8 +83,6 @@ export default function SettingsPage() {
       syncedPrefsRef.current = true
       const lang = profile.preferred_language
       if (lang === "en" || lang === "am") setAppLanguage(lang as "en" | "am")
-      const curr = profile.preferred_currency
-      if (curr === "USD" || curr === "ETB") setAppCurrency(curr as "USD" | "ETB")
       const expectedTheme = profile.dark_mode ? "dark" : "light"
       if (theme !== expectedTheme) setTheme(expectedTheme)
     }
@@ -110,16 +108,6 @@ export default function SettingsPage() {
       // silent
     }
   }, [setAppLanguage])
-
-  const handleCurrencyChange = useCallback(async (newCurrency: "USD" | "ETB") => {
-    setAppCurrency(newCurrency)
-    toast.success(`Currency changed to ${newCurrency}`)
-    try {
-      await updateMyProfile({ preferred_currency: newCurrency })
-    } catch {
-      // silent
-    }
-  }, [setAppCurrency])
 
   const handleNotifChange = async (field: keyof typeof notif, checked: boolean) => {
     const updated = { ...notif, [field]: checked }
@@ -235,27 +223,6 @@ export default function SettingsPage() {
             </Select>
           </div>
 
-          <Separator />
-
-          {/* Currency */}
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <CreditCard className="h-5 w-5 text-muted-foreground" />
-              <div>
-                <Label>Currency</Label>
-                <p className="text-xs text-muted-foreground">Display prices in</p>
-              </div>
-            </div>
-            <Select value={appCurrency} onValueChange={handleCurrencyChange}>
-              <SelectTrigger className="w-32">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="USD">USD ($)</SelectItem>
-                <SelectItem value="ETB">ETB (Br)</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
         </CardContent>
       </Card>
 

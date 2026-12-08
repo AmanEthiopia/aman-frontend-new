@@ -124,7 +124,7 @@ export default function TermsOfServicePage() {
                     <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
                     <span>
                       Prices displayed on the platform are inclusive of all applicable fees unless stated
-                      otherwise. Exchange rates for ETB/USD are indicative and may vary at payment.
+                      otherwise. All prices are in Ethiopian birr (ETB).
                     </span>
                   </li>
                 </ul>

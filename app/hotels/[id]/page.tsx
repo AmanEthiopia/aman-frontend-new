@@ -1,5 +1,6 @@
 "use client"
 
+import { formatBirr } from "@/lib/utils/money"
 import type React from "react"
 import { useEffect, useState, useCallback } from "react"
 import { useParams } from "next/navigation"
@@ -494,7 +495,7 @@ export default function HotelDetailPage() {
                                   <div>
                                     {price > 0 ? (
                                       <>
-                                        <span className="text-xl font-bold">${price.toLocaleString()}</span>
+                                        <span className="text-xl font-bold">{formatBirr(price)}</span>
                                         <span className="ml-1 text-xs text-muted-foreground">/ night</span>
                                       </>
                                     ) : (
@@ -613,13 +614,13 @@ export default function HotelDetailPage() {
                         {hotel.min_price ? (
                           <>
                             <span className="text-sm text-muted-foreground">From</span>
-                            <span className="text-3xl font-bold">${hotel.min_price}</span>
+                            <span className="text-3xl font-bold">{formatBirr(hotel.min_price)}</span>
                             <span className="text-sm text-muted-foreground">/ night</span>
                           </>
                         ) : hotel.priceMin ? (
                           <>
-                            <span className="text-3xl font-bold">${hotel.priceMin}</span>
-                            <span className="text-muted-foreground">- ${hotel.priceMax}</span>
+                            <span className="text-3xl font-bold">{formatBirr(hotel.priceMin)}</span>
+                            <span className="text-muted-foreground">- {formatBirr(hotel.priceMax)}</span>
                             <span className="text-sm text-muted-foreground">/ night</span>
                           </>
                         ) : (
@@ -815,7 +816,7 @@ export default function HotelDetailPage() {
                     <div>
                       {price > 0 ? (
                         <>
-                          <span className="text-3xl font-bold">${price.toLocaleString()}</span>
+                          <span className="text-3xl font-bold">{formatBirr(price)}</span>
                           <span className="ml-1 text-sm text-muted-foreground">/ night</span>
                         </>
                       ) : (

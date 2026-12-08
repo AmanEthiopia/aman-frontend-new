@@ -1,5 +1,6 @@
 "use client"
 
+import { formatBirr } from "@/lib/utils/money"
 import { useParams, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import Link from "next/link"
@@ -36,7 +37,7 @@ import {
 import { useAuth } from "@/contexts/auth-context"
 import { toast } from "sonner"
 import { trackBookingRequest } from "@/lib/analytics"
-import { formatRating, formatPrice } from "@/lib/utils"
+import { formatRating } from "@/lib/utils"
 
 const API_BASE = "https://api.aman.yichalal.ai"
 
@@ -402,7 +403,7 @@ export default function BookGuidePage() {
                           Submitting...
                         </>
                       ) : (
-                        <>Confirm Booking - ${formatPrice(totalPrice)}</>
+                        <>Confirm Booking - {formatBirr(totalPrice)}</>
                       )}
                     </Button>
                   </form>
@@ -456,7 +457,7 @@ export default function BookGuidePage() {
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Base Price</span>
-                      <span>${formatPrice(guide?.price)} {PRICING_TYPE_LABELS[guide?.pricing_type || "daily"].toLowerCase()}</span>
+                      <span>{formatBirr(guide?.price)} {PRICING_TYPE_LABELS[guide?.pricing_type || "daily"].toLowerCase()}</span>
                     </div>
                     {guide?.pricing_type === "hourly" && (
                       <div className="flex justify-between">
@@ -473,7 +474,7 @@ export default function BookGuidePage() {
                     <Separator />
                     <div className="flex justify-between font-semibold">
                       <span>Total</span>
-                      <span>${formatPrice(totalPrice)}</span>
+                      <span>{formatBirr(totalPrice)}</span>
                     </div>
                   </div>
                 </CardContent>

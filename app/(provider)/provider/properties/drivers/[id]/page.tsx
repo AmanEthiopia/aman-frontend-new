@@ -1,5 +1,6 @@
 "use client"
 
+import { formatBirr } from "@/lib/utils/money"
 import { useState, useEffect, use } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
@@ -8,7 +9,7 @@ import {
   Edit,
   Trash2,
   Users,
-  DollarSign,
+  Banknote,
   CheckCircle2,
   XCircle,
   Eye,
@@ -324,7 +325,7 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <DollarSign className="h-5 w-5" />
+                <Banknote className="h-5 w-5" />
                 Pricing
               </CardTitle>
             </CardHeader>
@@ -332,19 +333,19 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
               {driver.price_per_km != null && (
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-muted-foreground">Per km</span>
-                  <span className="font-semibold">${driver.price_per_km}</span>
+                  <span className="font-semibold">{formatBirr(driver.price_per_km)}</span>
                 </div>
               )}
               {driver.price_per_hour != null && (
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-muted-foreground">Per hour</span>
-                  <span className="font-semibold">${driver.price_per_hour}</span>
+                  <span className="font-semibold">{formatBirr(driver.price_per_hour)}</span>
                 </div>
               )}
               {driver.price_per_day != null && (
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-muted-foreground">Per day</span>
-                  <span className="font-semibold">${driver.price_per_day}</span>
+                  <span className="font-semibold">{formatBirr(driver.price_per_day)}</span>
                 </div>
               )}
               {driver.price_per_km == null && driver.price_per_hour == null && driver.price_per_day == null && (

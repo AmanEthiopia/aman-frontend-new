@@ -4,6 +4,7 @@
  */
 
 import { getAuthCookie, setAuthCookie, clearAuthCookies, getRefreshCookie } from "@/lib/utils/cookies"
+import { normalizeListing } from "@/lib/utils/money"
 import { flattenErrors, STATUS_MESSAGES } from "@/lib/utils/errors"
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "https://api.aman.yichalal.ai/api/v1"
@@ -195,7 +196,7 @@ export async function apiFetch<T = any>(endpoint: string, options: RequestInit =
       return {} as T
     }
 
-    const envelope: APIResponse<T> = await response.json()
+    const envelope: APIResponse<T> = normalizeListing(await response.json())
 
     // Check success flag
     if (envelope.success === false) {

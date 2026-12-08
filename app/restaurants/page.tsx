@@ -1,5 +1,6 @@
 "use client"
 
+import { formatBirr } from "@/lib/utils/money"
 import { useEffect, useRef, useState, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import { Header } from "@/components/ui/header"
@@ -180,7 +181,7 @@ function RestaurantsContent() {
                         priceRange={restaurant.price_range || restaurant.priceRange}
                         priceDisplay={
                           restaurant.price_min
-                            ? `$${restaurant.price_min} - $${restaurant.price_max} / person`
+                            ? `${formatBirr(restaurant.price_min)} - ${formatBirr(restaurant.price_max)} / person`
                             : "Contact for prices"
                         }
                         rating={

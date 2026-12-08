@@ -1,3 +1,4 @@
+import { formatBirr } from "@/lib/utils/money"
 import type React from "react"
 import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
@@ -96,7 +97,7 @@ export function HotelCard({ hotel }: HotelCardProps) {
           {/* Price */}
           <div className="flex items-baseline gap-1 border-t border-border pt-3">
             <span className="text-lg font-bold text-foreground">
-              ${hotel.price_min || 0} - ${hotel.price_max || 0}
+              {formatBirr(hotel.price_min)} - {formatBirr(hotel.price_max)}
             </span>
             <span className="text-sm text-muted-foreground">/ night</span>
           </div>

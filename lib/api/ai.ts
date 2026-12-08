@@ -1,3 +1,4 @@
+import { usdToBirr } from "@/lib/utils/money"
 import { apiPost } from "./client"
 
 // ── Chat assistant ────────────────────────────────────────────────────────────
@@ -62,5 +63,13 @@ export interface ItineraryRequest {
 export async function generateItinerary(
   payload: ItineraryRequest,
 ): Promise<{ itinerary: ItineraryDay[]; destination: string; days: number }> {
-  return apiPost<{ itinerary: ItineraryDay[]; destination: string; days: number }>("/ai/plan/", payload)
+  const plan = await apiPost<{ itinerary: ItineraryDay[]; destination: string; days: number; currency?: string }>("/ai/plan/", payload)
+  // Older backends send no currency and answer in dollars, unless the traveler
+  // asked for birr in the notes. No single activity costs $2,000, so larger
+  // amounts mean the whole plan is already in birr.
+  const activities = plan.itinerary.flatMap((day) => day.activities)
+  if (plan.currency !== "ETB" && Math.max(0, ...activities.map((a) => a.price ?? 0)) < 2000) {
+    for (const a of activities) if (a.price) a.price = usdToBirr(a.price)
+  }
+  return plan
 }

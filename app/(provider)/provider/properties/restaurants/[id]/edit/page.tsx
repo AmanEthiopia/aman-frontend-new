@@ -60,7 +60,7 @@ const EMPTY_MENU_ITEM: CreateMenuItemPayload = {
   category: "",
   description: "",
   price: 0,
-  currency: "USD",
+  currency: "ETB",
   is_available: true,
   is_popular: false,
   dietary_tags: [],
@@ -346,22 +346,9 @@ function MenuItemModal({
             <Label>Description</Label>
             <Textarea value={form.description} onChange={(e) => update("description", e.target.value)} rows={2} />
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-2">
-              <Label>Price *</Label>
+          <div className="space-y-2">
+            <Label>Price (ETB) *</Label>
               <Input type="number" min={0} step="0.01" value={form.price || ""} onChange={(e) => update("price", Number(e.target.value))} required />
-            </div>
-            <div className="space-y-2">
-              <Label>Currency</Label>
-              <Select value={form.currency} onValueChange={(v) => update("currency", v)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="USD">USD</SelectItem>
-                  <SelectItem value="ETB">ETB</SelectItem>
-                  <SelectItem value="EUR">EUR</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
           </div>
           <div className="flex gap-6">
             <div className="flex items-center gap-2">
@@ -791,10 +778,10 @@ export default function EditRestaurantPage({ params }: { params: Promise<{ id: s
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="budget">Budget ($)</SelectItem>
-                    <SelectItem value="moderate">Moderate ($$)</SelectItem>
-                    <SelectItem value="expensive">Expensive ($$$)</SelectItem>
-                    <SelectItem value="fine_dining">Fine Dining ($$$$)</SelectItem>
+                    <SelectItem value="budget">Budget</SelectItem>
+                    <SelectItem value="moderate">Moderate</SelectItem>
+                    <SelectItem value="expensive">Expensive</SelectItem>
+                    <SelectItem value="fine_dining">Fine Dining</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

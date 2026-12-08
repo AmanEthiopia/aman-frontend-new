@@ -231,7 +231,7 @@ export default function NewGuidePage() {
                   <div className="space-y-2">
                     <Label htmlFor="price">Price *</Label>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">ETB</span>
                       <Input
                         id="price"
                         type="number"
@@ -240,7 +240,7 @@ export default function NewGuidePage() {
                         placeholder="0.00"
                         value={formData.price}
                         onChange={(e) => handleChange("price", e.target.value)}
-                        className="pl-7"
+                        className="pl-12"
                         required
                       />
                     </div>

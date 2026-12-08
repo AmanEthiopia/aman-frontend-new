@@ -1,5 +1,6 @@
 "use client"
 
+import { formatBirr } from "@/lib/utils/money"
 import { useEffect, useState, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import { Header } from "@/components/ui/header"
@@ -119,10 +120,10 @@ function TransportContent() {
                         description={item.description || ""}
                         priceRange={item.priceRange || item.price_range}
                         priceDisplay={
-                          item.price_per_day ? `$${item.price_per_day} / day` :
-                          item.price_per_hour ? `$${item.price_per_hour} / hour` :
-                          item.pricePerTrip ? `$${item.pricePerTrip} / trip` :
-                          item.pricePerDay ? `$${item.pricePerDay} / day` :
+                          item.price_per_day ? `${formatBirr(item.price_per_day)} / day` :
+                          item.price_per_hour ? `${formatBirr(item.price_per_hour)} / hour` :
+                          item.pricePerTrip ? `${formatBirr(item.pricePerTrip)} / trip` :
+                          item.pricePerDay ? `${formatBirr(item.pricePerDay)} / day` :
                           "Contact for price"
                         }
                         rating={item.average_rating ? parseFloat(item.average_rating) : item.rating || 0}

@@ -1,5 +1,6 @@
 "use client"
 
+import { formatBirr } from "@/lib/utils/money"
 import { useState, useEffect, use, useRef } from "react"
 import { getMediaUrl } from "@/lib/utils/media"
 import { useRouter } from "next/navigation"
@@ -18,7 +19,7 @@ import {
   EyeOff,
   CheckCircle2,
   XCircle,
-  DollarSign,
+  Banknote,
   AlertCircle,
   Upload,
   ImagePlus,
@@ -576,7 +577,6 @@ function AddRoomModal({
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [customAmenityInput, setCustomAmenityInput] = useState("")
   const [amenities, setAmenities] = useState<string[]>([])
-  const [priceUsd, setPriceUsd] = useState<number | "">("")
   const [priceEtb, setPriceEtb] = useState<number | "">("")
   const [formData, setFormData] = useState<Omit<CreateRoomPayload, "amenities" | "price_per_night" | "price_etb">>({
     name: "",
@@ -613,7 +613,6 @@ function AddRoomModal({
   const handleClose = () => {
     setFormData({ name: "", description: "", room_type: "standard", max_guests: 2, bed_type: "Queen", quantity: 1 })
     setAmenities([])
-    setPriceUsd("")
     setPriceEtb("")
     setCustomAmenityInput("")
     onClose()
@@ -621,15 +620,13 @@ function AddRoomModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!priceUsd && !priceEtb) {
-      toast.error("Please enter at least one price (ETB or USD)")
+    if (!priceEtb) {
+      toast.error("Please enter a price per night")
       return
     }
     setIsSubmitting(true)
     try {
-      const payload: CreateRoomPayload = { ...formData, amenities }
-      if (priceUsd !== "" && Number(priceUsd) > 0) payload.price_per_night = Number(priceUsd)
-      if (priceEtb !== "" && Number(priceEtb) > 0) payload.price_etb = Number(priceEtb)
+      const payload: CreateRoomPayload = { ...formData, amenities, price_per_night: Number(priceEtb), price_etb: Number(priceEtb) }
       await providerAPI.createRoom(hotelId, payload)
       toast.success("Room added successfully")
       onSuccess()
@@ -696,45 +693,19 @@ function AddRoomModal({
 
           {/* Pricing */}
           <div className="space-y-2">
-            <Label>Price per Night</Label>
-            <p className="text-xs text-muted-foreground">Enter price in ETB, USD, or both — no conversion needed</p>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="add_price_etb" className="text-sm font-normal text-muted-foreground">
-                  ETB (Ethiopian Birr)
-                </Label>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-medium text-muted-foreground select-none">ETB</span>
-                  <Input
-                    id="add_price_etb"
-                    type="number"
-                    min={0}
-                    step="0.01"
-                    className="pl-14"
-                    value={priceEtb}
-                    onChange={(e) => setPriceEtb(e.target.value === "" ? "" : Number(e.target.value))}
-                    placeholder="e.g., 5000"
-                  />
-                </div>
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="add_price_usd" className="text-sm font-normal text-muted-foreground">
-                  USD (US Dollar)
-                </Label>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-medium text-muted-foreground select-none">$</span>
-                  <Input
-                    id="add_price_usd"
-                    type="number"
-                    min={0}
-                    step="0.01"
-                    className="pl-8"
-                    value={priceUsd}
-                    onChange={(e) => setPriceUsd(e.target.value === "" ? "" : Number(e.target.value))}
-                    placeholder="e.g., 120"
-                  />
-                </div>
-              </div>
+            <Label htmlFor="add_price_etb">Price per Night</Label>
+            <div className="relative">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-medium text-muted-foreground select-none">ETB</span>
+              <Input
+                id="add_price_etb"
+                type="number"
+                min={0}
+                step="0.01"
+                className="pl-14"
+                value={priceEtb}
+                onChange={(e) => setPriceEtb(e.target.value === "" ? "" : Number(e.target.value))}
+                placeholder="e.g., 5000"
+              />
             </div>
           </div>
 
@@ -904,12 +875,7 @@ function RoomCard({
                 </span>
                 {(room.base_price || room.price_per_night) ? (
                   <span className="font-medium text-primary">
-                    ${Number(room.base_price ?? room.price_per_night).toLocaleString()}/night
-                  </span>
-                ) : null}
-                {room.price_etb ? (
-                  <span className="font-medium text-primary">
-                    {Number(room.price_etb).toLocaleString()} ETB/night
+                    {formatBirr(room.base_price ?? room.price_per_night)}/night
                   </span>
                 ) : null}
               </div>

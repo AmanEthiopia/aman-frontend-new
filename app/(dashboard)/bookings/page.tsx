@@ -1,5 +1,6 @@
 "use client"
 
+import { formatBirr } from "@/lib/utils/money"
 import React, { useState, useEffect } from "react"
 import Link from "next/link"
 import Image from "next/image"
@@ -358,7 +359,7 @@ function ModifyHotelBookingDialog({
                   <div key={room.id} className={`flex items-center justify-between gap-3 rounded-lg border p-3 ${qty > 0 ? "border-primary bg-primary/5" : "border-border"}`}>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{room.name}</p>
-                      <p className="text-xs text-muted-foreground">Up to {cap} guest{cap !== 1 ? "s" : ""} · ${price}/night</p>
+                      <p className="text-xs text-muted-foreground">Up to {cap} guest{cap !== 1 ? "s" : ""} · {formatBirr(price)}/night</p>
                     </div>
                     <div className="flex items-center gap-2 flex-shrink-0">
                       <button type="button" onClick={() => setRoomQty(room.id, -1)} disabled={qty === 0}
@@ -394,7 +395,7 @@ function ModifyHotelBookingDialog({
             {estimatedTotal > 0 && (
               <div className="flex items-center justify-between border-t pt-2 text-sm">
                 <span className="text-muted-foreground">{totalNights} night{totalNights !== 1 ? "s" : ""} · {totalRoomCount} room{totalRoomCount !== 1 ? "s" : ""}</span>
-                <span className="font-bold">${estimatedTotal.toLocaleString()}</span>
+                <span className="font-bold">{formatBirr(estimatedTotal)}</span>
               </div>
             )}
           </div>

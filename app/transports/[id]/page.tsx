@@ -1,5 +1,6 @@
 "use client"
 
+import { formatBirr } from "@/lib/utils/money"
 import { useEffect, useState, use } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
@@ -318,25 +319,25 @@ export default function TransportDetailPage({ params }: { params: Promise<{ id: 
                   {transport.price_per_km != null && (
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Per km</span>
-                      <span className="font-semibold">${transport.price_per_km}</span>
+                      <span className="font-semibold">{formatBirr(transport.price_per_km)}</span>
                     </div>
                   )}
                   {transport.price_per_hour != null && (
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Per hour</span>
-                      <span className="font-semibold">${transport.price_per_hour}</span>
+                      <span className="font-semibold">{formatBirr(transport.price_per_hour)}</span>
                     </div>
                   )}
                   {transport.price_per_day != null && (
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Per day</span>
-                      <span className="font-semibold">${transport.price_per_day}</span>
+                      <span className="font-semibold">{formatBirr(transport.price_per_day)}</span>
                     </div>
                   )}
                   {transport.pricePerTrip != null && (
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Per trip</span>
-                      <span className="font-semibold">${transport.pricePerTrip}</span>
+                      <span className="font-semibold">{formatBirr(transport.pricePerTrip)}</span>
                     </div>
                   )}
                   {transport.price_per_km == null &&

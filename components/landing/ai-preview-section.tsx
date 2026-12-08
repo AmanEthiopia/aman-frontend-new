@@ -7,7 +7,7 @@ import Link from "next/link"
 import { useApp } from "@/lib/contexts/app-context"
 
 const examplePrompts = [
-  "Plan 3 days in Addis under $100/day",
+  "Plan 3 days in Addis under ETB 15,000/day",
   "Best hotels for families in Gondar",
   "Suggest a cultural experience in Lalibela",
   "Safe area to stay near Bole Airport",

@@ -1,5 +1,6 @@
 "use client"
 
+import { formatBirr } from "@/lib/utils/money"
 import { useEffect, useState, useCallback, useRef } from "react"
 import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
@@ -1278,7 +1279,7 @@ export default function EditPackagePage() {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Price per Person</p>
-                  <p className="font-medium">{pkg.price_per_person} {pkg.price_currency}</p>
+                  <p className="font-medium">{formatBirr(pkg.price_per_person)}</p>
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">Max Group Size</p>

@@ -5,7 +5,7 @@ import { Search, ShieldCheck, Sparkles, User } from "@/components/brand/icons"
 // they are verified, so nothing here may claim every listing has been visited.
 const points = [
   { icon: ShieldCheck, title: "A badge that means something", text: "Our team reviews listings one by one. The Verified badge only appears once a place has passed." },
-  { icon: Search, title: "Transparent pricing", text: "Providers set clear prices in birr or dollars, and you pay them directly." },
+  { icon: Search, title: "Transparent pricing", text: "Providers set clear prices in birr, and you pay them directly." },
   { icon: Sparkles, title: "AI-powered planning", text: "Trip plans built around your budget, from the places listed here." },
   { icon: User, title: "Local expertise", text: "Area guides and safety notes for the cities you’re heading to." },
 ]
