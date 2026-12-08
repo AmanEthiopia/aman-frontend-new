@@ -1,5 +1,6 @@
 import { Header } from "@/components/ui/header"
 import { Footer } from "@/components/ui/footer"
+import { PrivateServiceLink } from "@/components/booking/private-stay"
 import Link from "next/link"
 
 export const metadata = {
@@ -40,8 +41,8 @@ export default function PrivacyPolicyPage() {
                 </p>
                 <p className="mt-2">
                   For questions about this policy, contact us at{" "}
-                  <a href="mailto:privacy@algaale.com" className="text-primary hover:underline">
-                    privacy@algaale.com
+                  <a href="mailto:privacy@algalle.com" className="text-primary hover:underline">
+                    privacy@algalle.com
                   </a>
                   .
                 </p>
@@ -155,11 +156,18 @@ export default function PrivacyPolicyPage() {
                   <li className="flex gap-2"><span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" /><span>The provider sees “Private guest” instead of your name, email and phone, and never your companions’ names.</span></li>
                   <li className="flex gap-2"><span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" /><span>For a confirmed booking, the provider can open your name to check you in, from the day before arrival to the day after departure. We record each time and notify you, and you see the list on your booking.</span></li>
                   <li className="flex gap-2"><span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" /><span>Your name is hidden in your reviews and in messages with providers, and no booking detail goes to Telegram.</span></li>
-                  <li className="flex gap-2"><span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" /><span>We erase your name and contact details from the booking 30 days after the stay, or 7 days after a booking is cancelled or declined.</span></li>
+                  <li className="flex gap-2"><span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" /><span>After the stay, the provider can’t open your name any more. It stays in our own booking records.</span></li>
                 </ul>
                 <p className="mt-2">
                   A few authorised technical staff can still reach our database to run the service, and the law may
                   require a hotel to register its guests or require us to disclose data.
+                </p>
+                <p className="mt-2">
+                  If you pay a provider by telebirr or bank transfer, the payment usually shows them your name.
+                </p>
+                <p className="mt-2">
+                  Our team can also arrange the whole stay for you.{" "}
+                  <PrivateServiceLink>Ask for a private stay</PrivateServiceLink>. Only our team reads your request.
                 </p>
               </div>
 
@@ -167,11 +175,11 @@ export default function PrivacyPolicyPage() {
                 <h2 className="mb-3 text-xl font-semibold text-foreground">5. Data Retention</h2>
                 <p>
                   We retain your account data for as long as your account is active, or as required by applicable
-                  law. Booking records are retained for 5 years for financial compliance; for private stays, without
-                  your name and contact details. You may request deletion
-                  of your account at any time by emailing{" "}
-                  <a href="mailto:privacy@algaale.com" className="text-primary hover:underline">
-                    privacy@algaale.com
+                  law. We keep booking records, with the guest&apos;s name and contact details, for at least 5 years for
+                  financial compliance. This includes private stays, and it continues after you delete your account.
+                  You can delete your account in Settings, or by emailing{" "}
+                  <a href="mailto:privacy@algalle.com" className="text-primary hover:underline">
+                    privacy@algalle.com
                   </a>
                   .
                 </p>
@@ -186,14 +194,14 @@ export default function PrivacyPolicyPage() {
                 <ul className="mt-2 space-y-2">
                   <li className="flex gap-2"><span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" /><span>Access the personal data we hold about you.</span></li>
                   <li className="flex gap-2"><span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" /><span>Request correction of inaccurate data.</span></li>
-                  <li className="flex gap-2"><span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" /><span>Request deletion of your data ("right to be forgotten").</span></li>
+                  <li className="flex gap-2"><span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" /><span>Request deletion of data we don’t have to keep, such as your profile, reviews and messages.</span></li>
                   <li className="flex gap-2"><span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" /><span>Object to or restrict how we process your data.</span></li>
                   <li className="flex gap-2"><span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" /><span>Receive a portable copy of your data.</span></li>
                 </ul>
                 <p className="mt-2">
                   Submit requests to{" "}
-                  <a href="mailto:privacy@algaale.com" className="text-primary hover:underline">
-                    privacy@algaale.com
+                  <a href="mailto:privacy@algalle.com" className="text-primary hover:underline">
+                    privacy@algalle.com
                   </a>
                   . We respond within 30 days.
                 </p>

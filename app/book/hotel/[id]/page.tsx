@@ -846,7 +846,7 @@ export default function BookHotelPage() {
                         </div>
                       </div>
 
-                      <PayAheadOption {...payAhead} />
+                      <PayAheadOption {...payAhead} isPrivate={privateStay.value} />
                       <PrivateStayOption {...privateStay} />
 
                       {error && (

@@ -44,7 +44,7 @@ const guidelines = [
     icon: AlertTriangle,
     title: "Report Issues Immediately",
     description:
-      "If a provider behaves in a way that feels unsafe, illegal, or grossly inconsistent with their listing, report it via the platform's Report button or email safety@algaale.com. Your report helps protect future travelers.",
+      "If a provider behaves in a way that feels unsafe, illegal, or grossly inconsistent with their listing, report it via the platform's Report button or email safety@algalle.com. Your report helps protect future travelers.",
   },
   {
     icon: Phone,
@@ -151,8 +151,8 @@ export default function SafetyGuidelinesPage() {
                     <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
                     <span>
                       Report any safety concerns promptly via{" "}
-                      <a href="mailto:safety@algaale.com" className="text-primary hover:underline">
-                        safety@algaale.com
+                      <a href="mailto:safety@algalle.com" className="text-primary hover:underline">
+                        safety@algalle.com
                       </a>
                       .
                     </span>
@@ -164,8 +164,8 @@ export default function SafetyGuidelinesPage() {
               <div className="mt-8 rounded-lg border border-border bg-card p-5">
                 <p className="text-sm text-muted-foreground">
                   Non-emergency safety questions or provider reports:{" "}
-                  <a href="mailto:safety@algaale.com" className="text-primary hover:underline">
-                    safety@algaale.com
+                  <a href="mailto:safety@algalle.com" className="text-primary hover:underline">
+                    safety@algalle.com
                   </a>
                   {" "}·{" "}
                   24/7 phone:{" "}

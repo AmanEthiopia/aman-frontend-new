@@ -203,7 +203,7 @@ export default function RestaurantBookingDetailPage() {
               <PriceLines price={booking.price_breakdown} />
             </div>
           )}
-          <GuestStayPanel id={booking.id} />
+          <GuestStayPanel booking={booking} />
           <div className="mt-4 empty:hidden">
             <BookingPdf kind="restaurant" booking={booking} />
           </div>

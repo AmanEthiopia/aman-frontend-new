@@ -370,7 +370,7 @@ export default function BookDriverPage() {
                       />
                     </div>
 
-                    <PayAheadOption {...payAhead} />
+                    <PayAheadOption {...payAhead} isPrivate={privateStay.value} />
                     <PrivateStayOption {...privateStay} />
 
                     {error && (

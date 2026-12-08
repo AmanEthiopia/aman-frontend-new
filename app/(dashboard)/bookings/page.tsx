@@ -843,7 +843,7 @@ function HotelBookingCard({ booking, onCancel, onModified }: { booking: HotelBoo
               )}
             </div>
 
-            <GuestStayPanel id={booking.id} />
+            <GuestStayPanel booking={booking} />
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
               <div>
@@ -968,7 +968,7 @@ function RestaurantReservationCard({ booking, onCancel }: { booking: RestaurantR
               )}
             </div>
 
-            <GuestStayPanel id={booking.id} />
+            <GuestStayPanel booking={booking} />
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
               <div>
@@ -1085,7 +1085,7 @@ function PackageBookingCard({ booking, onCancel, onModified }: { booking: Packag
               )}
             </div>
 
-            <GuestStayPanel id={booking.id} />
+            <GuestStayPanel booking={booking} />
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
               <div>
@@ -1220,7 +1220,7 @@ function TransportBookingCard({ booking, onCancel, onModified }: { booking: Tran
               )}
             </div>
 
-            <GuestStayPanel id={booking.id} />
+            <GuestStayPanel booking={booking} />
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
               <div>
@@ -1386,7 +1386,7 @@ function GuideBookingCard({ booking, onCancel, onModified }: { booking: GuideBoo
               )}
             </div>
 
-            <GuestStayPanel id={booking.id} />
+            <GuestStayPanel booking={booking} />
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
               <div>

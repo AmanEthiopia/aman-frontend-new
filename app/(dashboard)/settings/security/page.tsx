@@ -4,6 +4,7 @@ import { useState } from "react"
 import Link from "next/link"
 import { ArrowLeft, Key, Lock } from "lucide-react"
 import { toast } from "sonner"
+import { PrivateServiceOffer } from "@/components/booking/private-stay"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
@@ -67,8 +68,10 @@ export default function SecuritySettingsPage() {
               <li>Providers see &ldquo;Private guest&rdquo; instead of your name, email and phone.</li>
               <li>They can open your name only for a confirmed booking, around check-in. We record it and tell you.</li>
               <li>Your name is hidden in your reviews and messages.</li>
-              <li>We erase your details from the booking 30 days after the stay.</li>
+              <li>After the stay, providers can&apos;t open your name any more. It stays in our own records.</li>
+              <li>Paying ahead by telebirr or bank transfer usually shows the provider your name.</li>
             </ul>
+            <PrivateServiceOffer />
           </CardContent>
         </Card>
       )}

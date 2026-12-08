@@ -824,7 +824,7 @@ export default function ProviderSettingsPage() {
                 <div>
                   <p className="font-medium text-destructive text-sm">Delete Account</p>
                   <p className="text-xs text-muted-foreground">
-                    Permanently delete your account and all listings
+                    Delete your account and take your listings offline
                   </p>
                 </div>
                 <Button
@@ -849,7 +849,7 @@ export default function ProviderSettingsPage() {
               Delete Account
             </DialogTitle>
             <DialogDescription>
-              This action cannot be undone. Your account, all listings, and associated data will be permanently deleted.
+              You can&apos;t undo this. Your listings go offline and your account is deleted. We keep the records of past bookings. You can&apos;t do this while guests have upcoming bookings with you.
               Enter your password to confirm.
             </DialogDescription>
           </DialogHeader>

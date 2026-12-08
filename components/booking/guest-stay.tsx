@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { PayAheadPrivacyWarning } from "@/components/booking/private-stay"
 import type { Offer } from "@/lib/api/pricing"
 import type { StayKind } from "@/lib/api/privacy"
 import { answerStay, getConfirmationLink, getMyStays, sendAheadReference, type GuestStay } from "@/lib/api/stays"
@@ -24,7 +25,7 @@ export function usePayAhead(offers: Offer[] | null | undefined) {
   return { offer, value: (!!offer && chosen) || undefined, setChosen }
 }
 
-export function PayAheadOption({ offer, value, setChosen }: ReturnType<typeof usePayAhead>) {
+export function PayAheadOption({ offer, value, setChosen, isPrivate }: ReturnType<typeof usePayAhead> & { isPrivate?: boolean }) {
   if (!offer) return null
   return (
     <div className="flex items-start gap-3 rounded-lg border bg-muted/40 p-4">
@@ -41,6 +42,7 @@ export function PayAheadOption({ offer, value, setChosen }: ReturnType<typeof us
           You pay the provider directly, by telebirr or bank transfer. You see where to pay under My bookings, once the
           provider has confirmed. If you pay on arrival instead, you pay the price without this discount.
         </p>
+        {value && isPrivate && <PayAheadPrivacyWarning />}
       </div>
     </div>
   )
@@ -104,9 +106,9 @@ export function BookingPdf({ kind, booking }: { kind: StayKind; booking: { id: s
 }
 
 /** What the guest can do for a confirmed booking: pay ahead, find the code, tell us whether they went. */
-export function GuestStayPanel({ id }: { id: string }) {
+export function GuestStayPanel({ booking }: { booking: { id: string; is_private?: boolean } }) {
   const { stays, change } = useContext(Stays)
-  const stay = stays?.find((s) => s.booking_id === id)
+  const stay = stays?.find((s) => s.booking_id === booking.id)
   if (!stay) return null
 
   const ahead = stay.pay_ahead
@@ -118,7 +120,7 @@ export function GuestStayPanel({ id }: { id: string }) {
           {stay.listing_name} received your payment of {formatBirr(ahead.amount)}.
         </p>
       ) : (
-        <PayNow stay={stay} ahead={ahead} onChange={change} />
+        <PayNow stay={stay} ahead={ahead} isPrivate={booking.is_private} onChange={change} />
       ))}
       {stay.can_answer && <Question stay={stay} onChange={change} />}
       {stay.came && stay.outcome === "no_show" && (
@@ -142,7 +144,7 @@ interface PanelProps {
   onChange: (stay: GuestStay) => void
 }
 
-function PayNow({ stay, ahead, onChange }: PanelProps & { ahead: NonNullable<GuestStay["pay_ahead"]> }) {
+function PayNow({ stay, ahead, isPrivate, onChange }: PanelProps & { ahead: NonNullable<GuestStay["pay_ahead"]>; isPrivate?: boolean }) {
   const id = useId()
   const [reference, setReference] = useState(ahead.reference)
   const [busy, setBusy] = useState(false)
@@ -166,6 +168,7 @@ function PayNow({ stay, ahead, onChange }: PanelProps & { ahead: NonNullable<Gue
         <p className="font-semibold">Pay {formatBirr(ahead.amount)} before {formatDay(ahead.before)}</p>
         <p className="text-muted-foreground">On arrival you pay {formatBirr(ahead.on_arrival)}.</p>
       </div>
+      {isPrivate && !ahead.reference && <PayAheadPrivacyWarning />}
       <p className="whitespace-pre-line break-words rounded-md bg-background p-3">{ahead.details}</p>
       <p className="text-muted-foreground">
         Write {stay.number} in the note of your payment. The money goes to the provider, so Alga Alle can&apos;t refund it.

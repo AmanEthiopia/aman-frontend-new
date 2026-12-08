@@ -13,6 +13,42 @@ import { useAuth } from "@/contexts/auth-context"
 import { getStayPrivacy, openGuestIdentity, setStayPrivate } from "@/lib/api/privacy"
 import type { GuestIdentity, StayKind, StayPrivacy } from "@/lib/api/privacy"
 
+// ─── Premium: our team arranges the stay ──────────────────────────────────────
+
+/** Opens in a new tab, so a half-filled booking form isn't lost. */
+export function PrivateServiceLink({ children }: { children: React.ReactNode }) {
+  return (
+    <a
+      href="/business?service=private-stay#contact"
+      target="_blank"
+      rel="noopener"
+      className="font-medium text-primary underline underline-offset-4"
+    >
+      {children}
+    </a>
+  )
+}
+
+export function PrivateServiceOffer() {
+  return (
+    <p className="text-sm">
+      Need more?{" "}
+      <PrivateServiceLink>Ask the Alga Alle team to keep your whole stay private</PrivateServiceLink>. It&apos;s a
+      premium service.
+    </p>
+  )
+}
+
+/** The provider learns the name of whoever sends them money. */
+export function PayAheadPrivacyWarning() {
+  return (
+    <p className="rounded-md border border-yellow-300 bg-yellow-50 p-3 text-sm text-yellow-900">
+      A telebirr or bank transfer usually shows the provider your name. To stay private, pay on arrival or{" "}
+      <PrivateServiceLink>ask our team to arrange your stay</PrivateServiceLink>.
+    </p>
+  )
+}
+
 // ─── Booking forms ────────────────────────────────────────────────────────────
 
 /**
@@ -47,6 +83,7 @@ export function PrivateStayOption({ always, value, setChosen }: ReturnType<typeo
           only around check-in, and we tell you when they do.
           {always && " This is on for all your bookings, in your privacy settings."}
         </p>
+        {value && <PrivateServiceOffer />}
       </div>
     </div>
   )
@@ -89,19 +126,15 @@ export function StayPrivacyPanel({ kind, id }: { kind: StayKind; id: string }) {
 
   return (
     <div className="space-y-4 text-sm">
-      {privacy.identity_removed_at ? (
-        <p>We erased your name and contact details from this booking on {formatDay(privacy.identity_removed_at)}.</p>
-      ) : (
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <Label htmlFor={`private-${id}`}>Keep my identity private</Label>
-            <p className="mt-1 text-muted-foreground">
-              The provider sees &ldquo;Private guest&rdquo; instead of your name, email and phone.
-            </p>
-          </div>
-          <Switch id={`private-${id}`} checked={privacy.is_private} disabled={saving} onCheckedChange={change} />
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <Label htmlFor={`private-${id}`}>Keep my identity private</Label>
+          <p className="mt-1 text-muted-foreground">
+            The provider sees &ldquo;Private guest&rdquo; instead of your name, email and phone.
+          </p>
         </div>
-      )}
+        <Switch id={`private-${id}`} checked={privacy.is_private} disabled={saving} onCheckedChange={change} />
+      </div>
       <div>
         <p className="font-medium">Who opened your name</p>
         {privacy.opened.length === 0 ? (
@@ -153,7 +186,7 @@ export function PrivateGuestNotice({
   booking,
 }: {
   kind: StayKind
-  booking: { id: string; is_private?: boolean; can_open_identity?: boolean; identity_removed_at?: string | null }
+  booking: { id: string; is_private?: boolean; can_open_identity?: boolean }
 }) {
   const [guest, setGuest] = useState<GuestIdentity | null>(null)
   const [asking, setAsking] = useState(false)
@@ -205,8 +238,4 @@ export function PrivateGuestNotice({
       )}
     </div>
   )
-}
-
-function formatDay(date: string) {
-  return new Date(date).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })
 }

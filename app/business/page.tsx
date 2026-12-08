@@ -18,6 +18,7 @@ import {
   TrendingUp,
   Briefcase,
   ExternalLink,
+  Lock,
 } from "lucide-react"
 import { Globe, Shield, ArrowRight, AlertTriangle, MessageCircle } from "@/components/brand/icons"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -28,7 +29,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Loader2, AlertCircle } from "lucide-react"
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { submitInquiry } from "@/lib/api/inquiries"
 import { friendlyError } from "@/lib/utils/errors"
 
@@ -100,6 +101,12 @@ const enterpriseFeatures = [
   },
 ]
 
+const privateStaySteps = [
+  { title: "Tell us what you need", description: "Send the form below. Only our team reads your request." },
+  { title: "Get a plan and a price", description: "We contact you and agree who may know what, before anything is booked." },
+  { title: "We arrange the stay", description: "We book and settle the details with the provider, so you don't have to share them yourself." },
+]
+
 const testimonials = [
   {
     name: "African Development Bank",
@@ -143,15 +150,22 @@ export default function BusinessPage() {
   const [submitted, setSubmitted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
+  const [privateStay, setPrivateStay] = useState(false)
   const [form, setForm] = useState({
     name: "",
     email: "",
     organization: "",
     org_type: "",
+    phone: "",
     travelers: "",
     message: "",
     company_website: "", // honeypot
   })
+
+  // Booking pages and settings link straight to the private stay form
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("service") === "private-stay") setPrivateStay(true)
+  }, [])
 
   const setField = (key: keyof typeof form) => (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -160,12 +174,16 @@ export default function BusinessPage() {
   const handleSubmit = async () => {
     setFormError(null)
     if (!form.name.trim() || !form.email.trim()) {
-      setFormError("Please enter your name and work email.")
+      setFormError("Please enter your name and email.")
+      return
+    }
+    if (privateStay && !form.message.trim()) {
+      setFormError("Please tell us what you need.")
       return
     }
     setSubmitting(true)
     try {
-      await submitInquiry({ ...form, inquiry_type: "business" })
+      await submitInquiry({ ...form, inquiry_type: privateStay ? "private_stay" : "business" })
       setSubmitted(true)
     } catch (err) {
       setFormError(friendlyError(err, "We couldn't send your inquiry. Please try again or email us directly."))
@@ -258,6 +276,40 @@ export default function BusinessPage() {
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </a>
+            </div>
+          </div>
+        </section>
+
+        {/* Premium: private stays arranged by our team */}
+        <section id="private-stays" className="bg-forest py-20 text-white">
+          <div className="container mx-auto max-w-5xl px-4">
+            <div className="mb-12 text-center">
+              <Badge className="mb-4 bg-white/15 text-white">Premium service</Badge>
+              <h2 className="text-3xl font-bold">Private stays, arranged by our team</h2>
+              <p className="mx-auto mt-3 max-w-2xl text-white/80">
+                For diplomats, executives and anyone who doesn&apos;t want their place and dates known. Ask the Alga Alle
+                team to arrange your stay and look after your privacy from start to finish.
+              </p>
+            </div>
+            <ol className="grid gap-6 md:grid-cols-3">
+              {privateStaySteps.map((step, i) => (
+                <li key={step.title} className="rounded-xl border border-white/15 bg-white/5 p-6">
+                  <span className="text-sm font-semibold text-white/70">Step {i + 1}</span>
+                  <h3 className="mt-1 font-semibold">{step.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-white/80">{step.description}</p>
+                </li>
+              ))}
+            </ol>
+            <div className="mt-10 text-center">
+              <Button size="lg" className="bg-white px-8 font-semibold text-primary hover:bg-white/90" asChild>
+                <a href="#contact" onClick={() => setPrivateStay(true)}>
+                  <Lock className="mr-2 h-5 w-5" />
+                  Request a private stay
+                </a>
+              </Button>
+              <p className="mx-auto mt-4 max-w-2xl text-sm text-white/70">
+                A hotel may have to register its guests by law. We tell you about this before you decide.
+              </p>
             </div>
           </div>
         </section>
@@ -394,17 +446,23 @@ export default function BusinessPage() {
           <div className="container mx-auto max-w-2xl px-4">
             <Card>
               <CardHeader className="text-center">
-                <CardTitle>Submit an Inquiry</CardTitle>
+                <CardTitle>{privateStay ? "Request a private stay" : "Submit an Inquiry"}</CardTitle>
                 <CardDescription>
-                  Tell us about your organization's needs and we'll prepare a tailored briefing.
+                  {privateStay
+                    ? "We contact you with a plan and a price before anything is booked."
+                    : "Tell us about your organization's needs and we'll prepare a tailored briefing."}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 {submitted ? (
                   <div className="py-8 text-center">
                     <CheckCircle2 className="mx-auto mb-3 h-10 w-10 text-primary" />
-                    <p className="font-semibold text-lg">Thank you — inquiry received!</p>
-                    <p className="mt-1 text-sm text-muted-foreground">Our team will respond within 24 hours.</p>
+                    <p className="font-semibold text-lg">{privateStay ? "We have your request" : "Thank you — inquiry received!"}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">
+                      {privateStay
+                        ? "We contact you with a plan and a price. Nothing is booked until you agree."
+                        : "Our team will respond within 24 hours."}
+                    </p>
                   </div>
                 ) : (
                   <>
@@ -424,48 +482,71 @@ export default function BusinessPage() {
                       onChange={setField("company_website")}
                       className="hidden"
                     />
+                    <div className="space-y-2">
+                      <Label htmlFor="service">What is it about?</Label>
+                      <select
+                        id="service"
+                        value={privateStay ? "private" : "business"}
+                        onChange={(e) => setPrivateStay(e.target.value === "private")}
+                        className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
+                      >
+                        <option value="business">Business services</option>
+                        <option value="private">A private stay (premium)</option>
+                      </select>
+                    </div>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div className="space-y-2">
                         <Label htmlFor="name">Your Name</Label>
                         <Input id="name" placeholder="John Smith" value={form.name} onChange={setField("name")} />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="email">Work Email</Label>
+                        <Label htmlFor="email">{privateStay ? "Email" : "Work Email"}</Label>
                         <Input id="email" type="email" placeholder="john@organization.org" value={form.email} onChange={setField("email")} />
                       </div>
                     </div>
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div className="space-y-2">
-                        <Label htmlFor="org">Organization</Label>
+                        <Label htmlFor="org">Organization{privateStay && " (optional)"}</Label>
                         <Input id="org" placeholder="Organization name" value={form.organization} onChange={setField("organization")} />
                       </div>
+                      {privateStay ? (
+                        <div className="space-y-2">
+                          <Label htmlFor="phone">Phone (optional)</Label>
+                          <Input id="phone" type="tel" maxLength={40} placeholder="+251 911 000 000" value={form.phone} onChange={setField("phone")} />
+                        </div>
+                      ) : (
+                        <div className="space-y-2">
+                          <Label htmlFor="type">Organization Type</Label>
+                          <select id="type" value={form.org_type} onChange={setField("org_type")} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring">
+                            <option value="">Select type...</option>
+                            <option value="corporate">Corporate / Business</option>
+                            <option value="diplomatic">Diplomatic Mission</option>
+                            <option value="ngo">NGO / Non-Profit</option>
+                            <option value="government">Government Agency</option>
+                            <option value="other">Other</option>
+                          </select>
+                        </div>
+                      )}
+                    </div>
+                    {!privateStay && (
                       <div className="space-y-2">
-                        <Label htmlFor="type">Organization Type</Label>
-                        <select id="type" value={form.org_type} onChange={setField("org_type")} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring">
-                          <option value="">Select type...</option>
-                          <option value="corporate">Corporate / Business</option>
-                          <option value="diplomatic">Diplomatic Mission</option>
-                          <option value="ngo">NGO / Non-Profit</option>
-                          <option value="government">Government Agency</option>
-                          <option value="other">Other</option>
+                        <Label htmlFor="travelers">Estimated Monthly Travelers</Label>
+                        <select id="travelers" value={form.travelers} onChange={setField("travelers")} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring">
+                          <option value="">Select range...</option>
+                          <option value="1-10">1–10 travelers</option>
+                          <option value="11-50">11–50 travelers</option>
+                          <option value="51-200">51–200 travelers</option>
+                          <option value="200+">200+ travelers</option>
                         </select>
                       </div>
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="travelers">Estimated Monthly Travelers</Label>
-                      <select id="travelers" value={form.travelers} onChange={setField("travelers")} className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring">
-                        <option value="">Select range...</option>
-                        <option value="1-10">1–10 travelers</option>
-                        <option value="11-50">11–50 travelers</option>
-                        <option value="51-200">51–200 travelers</option>
-                        <option value="200+">200+ travelers</option>
-                      </select>
-                    </div>
+                    )}
                     <div className="space-y-2">
                       <Label htmlFor="message">Tell us about your needs</Label>
                       <Textarea
                         id="message"
-                        placeholder="Describe your travel requirements, expansion goals, destinations, and any specific needs..."
+                        placeholder={privateStay
+                          ? "Where and when, how many people, and what must stay private"
+                          : "Describe your travel requirements, expansion goals, destinations, and any specific needs..."}
                         className="min-h-[100px]"
                         value={form.message}
                         onChange={setField("message")}
@@ -480,10 +561,12 @@ export default function BusinessPage() {
                       {submitting ? (
                         <><Loader2 className="mr-2 h-5 w-5 animate-spin" /> Sending…</>
                       ) : (
-                        <><Mail className="mr-2 h-5 w-5" /> Submit Inquiry</>
+                        <>{privateStay ? <Lock className="mr-2 h-5 w-5" /> : <Mail className="mr-2 h-5 w-5" />} {privateStay ? "Send request" : "Submit Inquiry"}</>
                       )}
                     </Button>
-                    <p className="text-center text-sm text-muted-foreground">Our team will respond within 24 hours</p>
+                    <p className="text-center text-sm text-muted-foreground">
+                      {privateStay ? "Only our team reads this." : "Our team will respond within 24 hours"}
+                    </p>
                   </>
                 )}
               </CardContent>

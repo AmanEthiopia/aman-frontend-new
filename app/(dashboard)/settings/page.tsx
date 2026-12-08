@@ -355,7 +355,7 @@ export default function SettingsPage() {
             <div>
               <p className="font-medium text-destructive text-sm">Delete Account</p>
               <p className="text-xs text-muted-foreground">
-                Permanently delete your account and all your data
+                Delete your account. We keep the records of your bookings.
               </p>
             </div>
             <Button
@@ -378,7 +378,7 @@ export default function SettingsPage() {
               Delete Account
             </DialogTitle>
             <DialogDescription>
-              This action cannot be undone. Your account and all associated data will be permanently deleted.
+              You can&apos;t undo this. Your profile, reviews, messages and saved places are deleted. We keep the records of your bookings. Cancel upcoming bookings first.
               Enter your password to confirm.
             </DialogDescription>
           </DialogHeader>

@@ -197,8 +197,8 @@ export default function TermsOfServicePage() {
               <div className="rounded-lg border border-border bg-card p-4">
                 <p>
                   Questions about these terms?{" "}
-                  <a href="mailto:legal@algaale.com" className="text-primary hover:underline">
-                    legal@algaale.com
+                  <a href="mailto:legal@algalle.com" className="text-primary hover:underline">
+                    legal@algalle.com
                   </a>
                 </p>
               </div>

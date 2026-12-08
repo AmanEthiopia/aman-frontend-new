@@ -417,7 +417,7 @@ export default function BookGuidePage() {
                       />
                     </div>
 
-                    <PayAheadOption {...payAhead} />
+                    <PayAheadOption {...payAhead} isPrivate={privateStay.value} />
                     <PrivateStayOption {...privateStay} />
 
                     {/* Error Message */}

@@ -522,7 +522,7 @@ export default function BookExperiencePage() {
                           placeholder="Dietary requirements, accessibility needs, etc."
                         />
                       </Field>
-                      <PayAheadOption {...payAhead} />
+                      <PayAheadOption {...payAhead} isPrivate={privateStay.value} />
                       <PrivateStayOption {...privateStay} />
                     </FieldGroup>
                   </CardContent>

@@ -198,7 +198,7 @@ export default function HotelBookingDetailPage() {
               </span>
             </div>
           )}
-          <GuestStayPanel id={booking.id} />
+          <GuestStayPanel booking={booking} />
           <div className="mt-4 empty:hidden">
             <BookingPdf kind="hotel" booking={booking} />
           </div>
