@@ -1,22 +1,20 @@
 "use client"
 
-import { useEffect, useId, useState, type FormEvent } from "react"
+import { useId, useState, type FormEvent } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import type { DateRange } from "react-day-picker"
-import { ArrowRight, Calendar as CalendarIcon, MapPin, Search, ShieldCheck, Sparkles, User } from "@/components/brand/icons"
-import { CITY_IDENTITIES, CityArt, getCityIdentity } from "@/components/brand/city-identity"
+import { Calendar as CalendarIcon, MapPin, Search, ShieldCheck, Sparkles, User } from "@/components/brand/icons"
 import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { CityPoster } from "@/components/landing/city-poster"
 import { HERO_SEARCH_TABS } from "@/components/landing/hero-search-tabs"
-import { getCities } from "@/lib/api/content"
 import { FEATURES } from "@/lib/config/features"
 import { useApp } from "@/lib/contexts/app-context"
 import { cn } from "@/lib/utils"
 
 const DEFAULT_PARTY = 2
 const tabs = HERO_SEARCH_TABS.filter((t) => !t.flag || FEATURES[t.flag])
-const poster = CITY_IDENTITIES[1] // Lalibela
 
 const toISO = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`
@@ -35,18 +33,7 @@ export function HeroSection() {
   const [range, setRange] = useState<DateRange | undefined>()
   const [when, setWhen] = useState("")
   const [party, setParty] = useState(DEFAULT_PARTY)
-  // The backend's slug for the poster city may differ from the brand key
-  const [posterHref, setPosterHref] = useState("/cities")
   const tab = tabs[tabIndex] ?? tabs[0]
-
-  useEffect(() => {
-    getCities()
-      .then((cities) => {
-        const match = cities.find((c) => getCityIdentity(c.slug)?.key === poster.key)
-        if (match) setPosterHref(`/cities/${match.slug}`)
-      })
-      .catch(() => {})
-  }, [])
 
   const submitSearch = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -172,17 +159,7 @@ export function HeroSection() {
         </div>
       </div>
 
-      <Link href={posterHref} className="flex min-w-0 flex-col overflow-hidden rounded-3xl text-white lg:flex-1">
-        <CityArt identity={poster} markSize={170} className="min-h-[260px] flex-1 lg:min-h-[340px]" />
-        <span className="flex flex-col gap-1.5 px-7 py-6" style={{ backgroundColor: poster.panel }}>
-          <span lang="am" className="text-[40px] font-extrabold leading-tight">{poster.amharic}</span>
-          <span className="leading-normal">{poster.line}</span>
-          <span className="mt-1 flex items-center gap-2 text-[15px] font-semibold">
-            Stays in {poster.name}
-            <ArrowRight className="size-4" />
-          </span>
-        </span>
-      </Link>
+      <CityPoster className="lg:flex-1" />
     </section>
   )
 }
