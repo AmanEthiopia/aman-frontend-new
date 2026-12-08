@@ -192,6 +192,7 @@ function RestaurantsContent() {
                         }
                         reviewCount={restaurant.review_count || restaurant.reviewCount || 0}
                         isVerified={restaurant.is_verified ?? restaurant.isVerified ?? false}
+                        offers={restaurant.offers}
                         isFeatured={restaurant.is_featured ?? restaurant.isFeatured ?? false}
                         tags={restaurant.cuisine_types || restaurant.cuisineTypes || []}
                         safetyScore={restaurant.safetyScore}

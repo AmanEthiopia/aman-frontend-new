@@ -2,7 +2,7 @@
 
 import { escapeHtml } from "@/lib/utils/escape-html"
 import type React from "react"
-import { useState, useEffect, useCallback, useMemo } from "react"
+import { useState, useEffect, useCallback } from "react"
 import {
   TrendingUp,
   Banknote,
@@ -16,8 +16,6 @@ import {
   Wallet,
   Landmark,
   PiggyBank,
-  CalendarClock,
-  Info,
 } from "lucide-react"
 import { Calendar } from "@/components/brand/icons"
 import { Loader2 } from "@/components/brand/bed-loader"
@@ -29,6 +27,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { toast } from "sonner"
+import { CommissionCard } from "@/components/provider/commission-card"
 import {
   getNewProviderEarnings,
   type ProviderEarningsData,
@@ -161,9 +160,8 @@ function exportToPDF(
   const fmt = (n: number) => `${escapeHtml(currency)} ${n.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`
   const fmtDate = (d: string) => new Date(d).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })
   const metrics = data.metrics
-  const pct = data.commission_pct ?? 10
   const gross = (metrics.gross_revenue ?? metrics.total_revenue)?.value ?? 0
-  const commission = metrics.commission_owed?.value ?? Math.round(gross * (pct / 100) * 100) / 100
+  const commission = metrics.commission_owed?.value ?? 0
   const net = metrics.net_earnings?.value ?? Math.round((gross - commission) * 100) / 100
 
   const rows = transactions.map((t) => `
@@ -214,7 +212,7 @@ function exportToPDF(
       <div class="metric-value">${fmt(gross)}</div>
     </div>
     <div class="metric">
-      <div class="metric-label">Commission to Alga Alle (${pct}%)</div>
+      <div class="metric-label">Commission to Alga Alle</div>
       <div class="metric-value">${fmt(commission)}</div>
     </div>
     <div class="metric">
@@ -263,8 +261,6 @@ function exportToPDF(
 // Page
 // ============================================================================
 
-type PayoutSchedule = "weekly" | "biweekly" | "monthly"
-
 export default function ProviderEarningsPage() {
   const [period, setPeriod] = useState<EarningsPeriod>("this_month")
   const [txType, setTxType] = useState<EarningsType>("all")
@@ -273,7 +269,6 @@ export default function ProviderEarningsPage() {
   const [refreshing, setRefreshing] = useState(false)
   const [dateFrom, setDateFrom] = useState("")
   const [dateTo, setDateTo] = useState("")
-  const [payoutSchedule, setPayoutSchedule] = useState<PayoutSchedule>("monthly")
 
   const load = useCallback(async (showRefreshing = false) => {
     if (period === "custom" && (!dateFrom || !dateTo)) return
@@ -314,27 +309,13 @@ export default function ProviderEarningsPage() {
   const metrics = data?.metrics
   const transactions = data?.transactions ?? []
   const currency = metrics?.total_revenue?.currency ?? "ETB"
-  const commissionPct = data?.commission_pct ?? 10
 
   // Money flow: guests pay the provider gross; provider owes Alga Alle commission.
-  // Prefer backend-computed values, fall back to deriving from gross for safety.
   const grossMetric = metrics?.gross_revenue ?? metrics?.total_revenue
   const grossValue = grossMetric?.value ?? 0
-  const commissionValue =
-    metrics?.commission_owed?.value ?? Math.round(grossValue * (commissionPct / 100) * 100) / 100
+  const commissionValue = metrics?.commission_owed?.value ?? 0
   const netValue =
     metrics?.net_earnings?.value ?? Math.round((grossValue - commissionValue) * 100) / 100
-
-  const nextPayoutDate = useMemo(() => {
-    const d = new Date()
-    if (payoutSchedule === "weekly") d.setDate(d.getDate() + 7)
-    else if (payoutSchedule === "biweekly") d.setDate(d.getDate() + 14)
-    else {
-      d.setMonth(d.getMonth() + 1)
-      d.setDate(1)
-    }
-    return d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" })
-  }, [payoutSchedule])
 
   const filtered = txType === "all"
     ? transactions
@@ -348,7 +329,7 @@ export default function ProviderEarningsPage() {
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
           <h1 className="text-2xl font-bold">Earnings</h1>
-          <p className="text-muted-foreground">Guests pay you directly — track your revenue and the commission you owe Alga Alle</p>
+          <p className="text-muted-foreground">Guests pay you directly. Here is what came in and what you owe Alga Alle.</p>
         </div>
         <div className="flex gap-2 flex-wrap items-end">
           <Button variant="ghost" size="icon" onClick={() => load(true)} disabled={refreshing || (period === "custom" && (!dateFrom || !dateTo))}>
@@ -440,7 +421,7 @@ export default function ProviderEarningsPage() {
           loading={loading}
         />
         <MetricCard
-          title={`Commission to Alga Alle (${commissionPct}%)`}
+          title="Commission to Alga Alle"
           value={loading ? "—" : `${currency} ${commissionValue.toLocaleString()}`}
           changePct={metrics?.commission_owed?.vs_last_period_pct}
           icon={Landmark}
@@ -462,54 +443,7 @@ export default function ProviderEarningsPage() {
         />
       </div>
 
-      {/* Commission payout to Alga Alle */}
-      <Card className="border-primary/30 bg-primary/[0.03]">
-        <CardContent className="py-5">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-            <div className="flex items-start gap-3">
-              <div className="rounded-full bg-primary/10 p-2.5 shrink-0">
-                <CalendarClock className="h-5 w-5 text-primary" />
-              </div>
-              <div>
-                <p className="font-semibold">Commission payout to Alga Alle</p>
-                <p className="text-sm text-muted-foreground max-w-xl">
-                  Guests pay you directly for every booking. You remit Alga Alle&apos;s {commissionPct}% commission on a
-                  schedule that suits you — we&apos;ll send a reminder and statement each cycle.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-center gap-4 shrink-0">
-              <div className="text-right">
-                <p className="text-xs text-muted-foreground">Commission due this period</p>
-                <p className="text-2xl font-bold text-primary">
-                  {loading ? "—" : `${currency} ${commissionValue.toLocaleString()}`}
-                </p>
-              </div>
-              <div className="space-y-1">
-                <Label className="text-xs text-muted-foreground">Payout schedule</Label>
-                <Select value={payoutSchedule} onValueChange={(v) => setPayoutSchedule(v as PayoutSchedule)}>
-                  <SelectTrigger className="w-36">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="weekly">Weekly</SelectItem>
-                    <SelectItem value="biweekly">Every 2 weeks</SelectItem>
-                    <SelectItem value="monthly">Monthly</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          </div>
-          <div className="mt-4 flex items-start gap-2 rounded-md bg-background/60 p-3 text-xs text-muted-foreground">
-            <Info className="h-3.5 w-3.5 mt-0.5 shrink-0" />
-            <span>
-              Your next {payoutSchedule === "monthly" ? "monthly" : payoutSchedule === "biweekly" ? "bi-weekly" : "weekly"} commission
-              statement is due on <span className="font-medium text-foreground">{nextPayoutDate}</span>. Net earnings shown above are
-              what you keep after this commission.
-            </span>
-          </div>
-        </CardContent>
-      </Card>
+      <CommissionCard />
 
       {/* Operational metrics */}
       <div className="grid gap-4 sm:grid-cols-2">

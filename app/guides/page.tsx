@@ -1,5 +1,6 @@
 "use client"
 
+import { OfferBadges, Price } from "@/components/shared/price"
 import { useMoney } from "@/lib/hooks/use-money"
 import { useEffect, useState, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
@@ -144,7 +145,7 @@ function GuideCard({ guide }: { guide: Guide }) {
                 className="absolute right-3 top-3 h-8 w-8 rounded-full bg-background/80 hover:bg-background"
               />
               <div className="absolute bottom-3 right-3 rounded-full bg-background/95 px-3 py-1.5 text-sm font-bold shadow-md">
-                {money(guide.price)}
+                <Price amount={guide.price} offers={guide.offers} />
                 <span className="text-xs font-normal text-muted-foreground">
                   /{PRICING_TYPE_LABELS[guide.pricing_type].replace("Per ", "").toLowerCase()}
                 </span>
@@ -161,6 +162,7 @@ function GuideCard({ guide }: { guide: Guide }) {
             </div>
           )}
 
+          <OfferBadges offers={guide.offers} className="mb-2" />
           <h3 className="mb-1 line-clamp-1 font-semibold leading-snug group-hover:text-primary transition-colors">
             {guide.title}
           </h3>

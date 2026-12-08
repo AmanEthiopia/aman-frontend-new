@@ -1,5 +1,6 @@
 "use client"
 
+import { OfferList, Price } from "@/components/shared/price"
 import { useMoney } from "@/lib/hooks/use-money"
 import type React from "react"
 import { useEffect, useState, useCallback } from "react"
@@ -497,8 +498,13 @@ export default function HotelDetailPage() {
                                   <div>
                                     {price > 0 ? (
                                       <>
-                                        <span className="text-xl font-bold">{money(price)}</span>
+                                        <Price amount={price} offers={hotel.offers} day={checkIn} className="text-xl font-bold" />
                                         <span className="ml-1 text-xs text-muted-foreground">/ night</span>
+                                        {hotel.offers && Number(room.weekend_price) > 0 && Number(room.weekend_price) !== price && (
+                                          <p className="text-xs text-muted-foreground">
+                                            <Price amount={room.weekend_price} offers={hotel.offers} day={checkIn} /> on Friday and Saturday nights
+                                          </p>
+                                        )}
                                       </>
                                     ) : (
                                       <span className="text-sm text-muted-foreground">Contact for price</span>
@@ -612,11 +618,11 @@ export default function HotelDetailPage() {
                 <Card className="shadow-lg">
                   <CardContent className="p-6">
                     <div className="mb-4 border-b border-border pb-4">
-                      <div className="flex items-baseline gap-1">
+                      <div className="flex flex-wrap items-baseline gap-1">
                         {hotel.min_price ? (
                           <>
                             <span className="text-sm text-muted-foreground">From</span>
-                            <span className="text-3xl font-bold">{money(hotel.min_price)}</span>
+                            <Price amount={hotel.min_price} offers={hotel.offers} day={checkIn} className="text-3xl font-bold" />
                             <span className="text-sm text-muted-foreground">/ night</span>
                           </>
                         ) : hotel.priceMin ? (
@@ -629,6 +635,7 @@ export default function HotelDetailPage() {
                           <span className="text-lg font-medium">Contact for pricing</span>
                         )}
                       </div>
+                      <OfferList offers={hotel.offers} className="mt-3" />
                     </div>
 
                     {/* Quick date selector in sidebar */}
@@ -818,8 +825,13 @@ export default function HotelDetailPage() {
                     <div>
                       {price > 0 ? (
                         <>
-                          <span className="text-3xl font-bold">{money(price)}</span>
+                          <Price amount={price} offers={hotel.offers} day={checkIn} className="text-3xl font-bold" />
                           <span className="ml-1 text-sm text-muted-foreground">/ night</span>
+                          {hotel.offers && Number(room.weekend_price) > 0 && Number(room.weekend_price) !== price && (
+                            <p className="text-xs text-muted-foreground">
+                              <Price amount={room.weekend_price} offers={hotel.offers} day={checkIn} /> on Friday and Saturday nights
+                            </p>
+                          )}
                         </>
                       ) : (
                         <span className="text-muted-foreground">Contact for price</span>

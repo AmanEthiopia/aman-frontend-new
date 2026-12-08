@@ -4,6 +4,7 @@ import { formatBirr } from "@/lib/utils/money"
 import { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { HostedStayPanel, HostedStays } from "@/components/booking/hosted-stay"
 import { PrivateGuestNotice } from "@/components/booking/private-stay"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -47,6 +48,7 @@ const STATUS_COLORS: Record<GuideBookingStatus, string> = {
   cancelled: "bg-gray-100 text-gray-800",
   completed: "bg-accent text-accent-foreground",
   expired: "bg-amber-100 text-amber-800",
+  no_show: "bg-red-100 text-red-800",
 }
 
 export default function ProviderGuideBookingsPage() {
@@ -123,6 +125,7 @@ export default function ProviderGuideBookingsPage() {
   }
 
   return (
+    <HostedStays reloadKey={bookings}>
     <div className="space-y-6">
       {/* Header */}
       <div>
@@ -194,7 +197,7 @@ export default function ProviderGuideBookingsPage() {
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge className={STATUS_COLORS[booking.status]}>
-                        {booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
+                        {booking.status.charAt(0).toUpperCase() + booking.status.slice(1).replace("_", " ")}
                       </Badge>
                       <span className="font-mono text-sm text-muted-foreground">
                         {booking.booking_number}
@@ -244,6 +247,9 @@ export default function ProviderGuideBookingsPage() {
                         )}
                       </div>
                       <PrivateGuestNotice kind="guide" booking={booking} />
+                      <div className="mt-3 empty:hidden">
+                        <HostedStayPanel id={booking.id} />
+                      </div>
                       {booking.special_requests && (
                         <div className="mt-2 flex items-start gap-1 text-sm">
                           <MessageSquare className="mt-0.5 h-3.5 w-3.5 flex-shrink-0" />
@@ -356,5 +362,6 @@ export default function ProviderGuideBookingsPage() {
         </DialogContent>
       </Dialog>
     </div>
+    </HostedStays>
   )
 }

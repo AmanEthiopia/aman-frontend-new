@@ -176,6 +176,7 @@ export interface CreateRoomPayload {
   room_type: "standard" | "deluxe" | "suite" | "executive" | "family"
   price_per_night?: number  // ETB
   price_etb?: number        // same value; sent for backends that stored the two separately
+  weekend_price?: number | null  // Friday and Saturday nights
   max_guests: number
   bed_type: string
   amenities?: string[]

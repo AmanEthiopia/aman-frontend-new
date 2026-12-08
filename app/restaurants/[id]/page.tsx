@@ -1,5 +1,7 @@
 "use client"
 
+import { OfferList, PriceLines } from "@/components/shared/price"
+import { useQuote } from "@/lib/hooks/use-quote"
 import { useMoney } from "@/lib/hooks/use-money"
 import { useEffect, useRef, useState } from "react"
 import { useParams } from "next/navigation"
@@ -23,6 +25,7 @@ import { trackBookingRequest } from "@/lib/analytics"
 import { ContactDialog } from "@/components/messaging/contact-dialog"
 import { getRestaurantMenu } from "@/lib/api/restaurants"
 import type { MenuCategory } from "@/lib/api/restaurants"
+import { ConfirmationButton } from "@/components/booking/guest-stay"
 import { createRestaurantReservation } from "@/lib/api/bookings"
 import type { RestaurantReservation } from "@/lib/api/bookings"
 import { getMediaUrl } from "@/lib/utils/media"
@@ -245,6 +248,7 @@ function MenuSection({ slug }: { slug: string }) {
 // ─── ReservationForm ──────────────────────────────────────────────────────────
 
 function ReservationForm({ restaurant }: { restaurant: Restaurant }) {
+  const money = useMoney()
   const today = new Date().toISOString().split("T")[0]
   const [date, setDate] = useState(today)
   const [time, setTime] = useState("19:00")
@@ -257,6 +261,9 @@ function ReservationForm({ restaurant }: { restaurant: Restaurant }) {
   const privateStay = usePrivateStay()
   const [submitting, setSubmitting] = useState(false)
   const [confirmed, setConfirmed] = useState<RestaurantReservation | null>(null)
+
+  const quote = useQuote({ kind: "restaurant", listing_id: restaurant.id, date, adults: partySize })
+  const deposit = quote.price?.total ?? 0
 
   const endTime = addMinutes(time, duration)
 
@@ -279,12 +286,14 @@ function ReservationForm({ restaurant }: { restaurant: Restaurant }) {
         guest_phone: guestPhone || undefined,
         special_requests: specialRequests || undefined,
         is_private: privateStay.value,
+        expected_total: quote.price?.total,
       })
       setConfirmed(result.reservation)
       trackBookingRequest("restaurant")
       toast.success("Reservation submitted!")
     } catch (err) {
       toast.error(err instanceof APIError ? err.message : "Failed to submit reservation")
+      quote.refresh()
     } finally {
       setSubmitting(false)
     }
@@ -321,6 +330,7 @@ function ReservationForm({ restaurant }: { restaurant: Restaurant }) {
           <p className="mt-4 text-xs text-muted-foreground">
             The restaurant will confirm your reservation. Check your bookings page for updates.
           </p>
+          <ConfirmationButton kind="restaurant" id={confirmed.id} size="sm" className="mt-3 w-full" />
           <Link href="/bookings">
             <Button variant="outline" size="sm" className="mt-3 w-full">
               View My Bookings
@@ -438,7 +448,19 @@ function ReservationForm({ restaurant }: { restaurant: Restaurant }) {
             <PrivateStayOption {...privateStay} />
           </div>
 
-          <Button type="submit" className="w-full" disabled={submitting}>
+          {quote.price && (deposit > 0 || quote.price.lines.length > 0) && (
+            <div className="space-y-2 border-t pt-4">
+              {deposit > 0 && (
+                <div className="flex justify-between gap-3 text-sm">
+                  <span className="text-muted-foreground">Deposit</span>
+                  <span className="font-semibold">{money(deposit)}</span>
+                </div>
+              )}
+              <PriceLines price={quote.price} />
+            </div>
+          )}
+
+          <Button type="submit" className="w-full" disabled={submitting || quote.loading}>
             {submitting ? "Submitting..." : "Request Reservation"}
           </Button>
         </form>
@@ -751,6 +773,7 @@ export default function RestaurantDetailPage() {
 
             {/* Right sidebar */}
             <div className="space-y-6">
+              <OfferList offers={restaurant.offers} onBill />
               {/* Reservation form — shown unless explicitly disabled */}
               {restaurant.accepts_reservations !== false && (
                 <ReservationForm restaurant={restaurant} />

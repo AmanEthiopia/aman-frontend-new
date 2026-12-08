@@ -1,3 +1,4 @@
+import type { Offer } from "./pricing"
 import { apiFetch, apiPost, apiGet, apiPatch, apiDelete } from "./client"
 
 // ============================================================================
@@ -127,6 +128,7 @@ export interface Package {
   what_to_bring?: string[]
   cancellation_policy?: string
   average_rating?: string
+  offers?: Offer[]
   is_featured?: boolean
   review_count?: number
   is_published: boolean
@@ -257,6 +259,8 @@ export async function getFeaturedExperiences(): Promise<Package[]> {
 // ============================================================================
 
 export interface PackageBookingRequest {
+  expected_total?: number
+  pay_ahead?: boolean
   package_id: string
   /** Provide a scheduled departure, OR a preferred start_date for a flexible request. */
   departure_id?: string

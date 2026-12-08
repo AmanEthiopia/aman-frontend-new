@@ -1,5 +1,8 @@
 "use client"
 
+import { PriceLines, SavedNote } from "@/components/shared/price"
+import { useQuote } from "@/lib/hooks/use-quote"
+import { keepDiscounts } from "@/lib/utils/offers"
 import { useMoney } from "@/lib/hooks/use-money"
 import React, { useState, useEffect } from "react"
 import Link from "next/link"
@@ -50,6 +53,7 @@ import { modifyHotelBooking, getHotelBookingById, cancelDriverBooking, modifyDri
 import { modifyPackageBooking } from "@/lib/api/experiences"
 import { getHotelById, getHotelRooms } from "@/lib/api/hotels"
 import type { Room } from "@/lib/types"
+import { BookingPdf, GuestStayPanel, GuestStays } from "@/components/booking/guest-stay"
 import { StayPrivacyButton } from "@/components/booking/private-stay"
 import { getMyGuideBookings, cancelGuideBooking, modifyGuideBooking, type GuideBooking, type ModifyGuideBookingPayload, SERVICE_TYPE_LABELS } from "@/lib/api/guides"
 import { ContactDialog } from "@/components/messaging/contact-dialog"
@@ -241,7 +245,14 @@ function ModifyHotelBookingDialog({
   }, 0)
   const tooManyRooms = totalRoomCount > 0 && totalRoomCount > totalGuests
   const capacityWarning = totalCapacity > 0 && totalGuests > totalCapacity
-  const estimatedTotal = roomsPayload.reduce((s, { room_id, quantity }) => {
+  const hotelId = booking.hotel_id ?? (rooms[0] as any)?.hotel_id ?? (rooms[0] as any)?.hotel
+  const quote = useQuote(
+    open && hotelId && totalNights > 0 && roomsPayload.length > 0
+      ? { kind: "hotel", listing_id: hotelId, date: form.check_in_date, check_out: form.check_out_date, rooms: roomsPayload }
+      : null,
+  )
+  const newPrice = quote.price && keepDiscounts(quote.price, booking.price_breakdown)
+  const normalTotal = roomsPayload.reduce((s, { room_id, quantity }) => {
     const room = rooms.find((r) => r.id === room_id)
     const price = room ? (room.base_price !== undefined ? parseFloat(String(room.base_price)) : (room.price_per_night ?? 0)) : 0
     return s + price * quantity * totalNights
@@ -393,10 +404,13 @@ function ModifyHotelBookingDialog({
                 <p>Your {totalGuests} guest(s) exceed the selected room(s)' capacity ({totalCapacity}). Add another room first.</p>
               </div>
             )}
-            {estimatedTotal > 0 && (
-              <div className="flex items-center justify-between border-t pt-2 text-sm">
-                <span className="text-muted-foreground">{totalNights} night{totalNights !== 1 ? "s" : ""} · {totalRoomCount} room{totalRoomCount !== 1 ? "s" : ""}</span>
-                <span className="font-bold">{money(estimatedTotal)}</span>
+            {normalTotal > 0 && (
+              <div className="space-y-2 border-t pt-2">
+                <PriceLines price={newPrice} />
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">{totalNights} night{totalNights !== 1 ? "s" : ""} · {totalRoomCount} room{totalRoomCount !== 1 ? "s" : ""}</span>
+                  <span className="font-bold">{quote.loading ? "…" : money(newPrice?.total ?? normalTotal)}</span>
+                </div>
               </div>
             )}
           </div>
@@ -829,10 +843,13 @@ function HotelBookingCard({ booking, onCancel, onModified }: { booking: HotelBoo
               )}
             </div>
 
-            <div className="mt-4 flex items-center justify-between border-t pt-4">
+            <GuestStayPanel id={booking.id} />
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
               <div>
                 <span className="text-sm text-muted-foreground">Total</span>
                 <p className="text-lg font-bold">{money(booking.total_price)}</p>
+                <SavedNote price={booking.price_breakdown} />
               </div>
               <div className="flex flex-wrap gap-2">
                 <Link href={`/bookings/hotel/${booking.id}`}>
@@ -861,6 +878,7 @@ function HotelBookingCard({ booking, onCancel, onModified }: { booking: HotelBoo
                     </Button>
                   </ContactDialog>
                 )}
+                <BookingPdf kind="hotel" booking={booking} />
                 <StayPrivacyButton kind="hotel" booking={booking} />
                 {(booking.status === "pending" || booking.status === "confirmed") && !isPast && (
                   <Button variant="ghost" size="sm" onClick={onCancel} className="text-destructive hover:text-destructive">
@@ -950,7 +968,9 @@ function RestaurantReservationCard({ booking, onCancel }: { booking: RestaurantR
               )}
             </div>
 
-            <div className="mt-4 flex items-center justify-between border-t pt-4">
+            <GuestStayPanel id={booking.id} />
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
               <div>
                 {parseFloat(booking.total_price ?? "0") > 0 ? (
                   <>
@@ -960,14 +980,16 @@ function RestaurantReservationCard({ booking, onCancel }: { booking: RestaurantR
                 ) : (
                   <span className="text-sm text-muted-foreground">No deposit required</span>
                 )}
+                <SavedNote price={booking.price_breakdown} />
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Link href={`/bookings/restaurant/${booking.id}`}>
                   <Button variant="outline" size="sm">
                     <Utensils className="mr-2 h-4 w-4" />
                     View Details
                   </Button>
                 </Link>
+                <BookingPdf kind="restaurant" booking={booking} />
                 <StayPrivacyButton kind="restaurant" booking={booking} />
                 {(booking.status === "pending" || booking.status === "confirmed") && !isPast && (
                   <Button variant="ghost" size="sm" onClick={onCancel} className="text-destructive hover:text-destructive">
@@ -1063,10 +1085,13 @@ function PackageBookingCard({ booking, onCancel, onModified }: { booking: Packag
               )}
             </div>
 
-            <div className="mt-4 flex items-center justify-between border-t pt-4">
+            <GuestStayPanel id={booking.id} />
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
               <div>
                 <span className="text-sm text-muted-foreground">Total</span>
                 <p className="text-lg font-bold">{money(booking.total_price, booking.currency)}</p>
+                <SavedNote price={booking.price_breakdown} />
               </div>
               <div className="flex flex-wrap gap-2">
                 {booking.package?.slug && (
@@ -1096,6 +1121,7 @@ function PackageBookingCard({ booking, onCancel, onModified }: { booking: Packag
                     Modify
                   </Button>
                 )}
+                <BookingPdf kind="trip" booking={booking} />
                 <StayPrivacyButton kind="trip" booking={booking} />
                 {(booking.status === "pending" || booking.status === "confirmed") && !isPast && (
                   <Button variant="ghost" size="sm" onClick={onCancel} className="text-destructive hover:text-destructive">
@@ -1194,7 +1220,9 @@ function TransportBookingCard({ booking, onCancel, onModified }: { booking: Tran
               )}
             </div>
 
-            <div className="mt-4 flex items-center justify-between border-t pt-4">
+            <GuestStayPanel id={booking.id} />
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
               <div>
                 {b.estimated_price ? (
                   <>
@@ -1204,6 +1232,7 @@ function TransportBookingCard({ booking, onCancel, onModified }: { booking: Tran
                 ) : (
                   <span className="text-sm text-muted-foreground">Price TBD</span>
                 )}
+                <SavedNote price={b.price_breakdown} />
               </div>
               <div className="flex flex-wrap gap-2">
                 {b.provider_id && (
@@ -1226,6 +1255,7 @@ function TransportBookingCard({ booking, onCancel, onModified }: { booking: Tran
                     Modify
                   </Button>
                 )}
+                <BookingPdf kind="driver" booking={booking} />
                 <StayPrivacyButton kind="driver" booking={booking} />
                 {(booking.status === "pending" || booking.status === "confirmed") && !isPast && (
                   <Button variant="ghost" size="sm" onClick={onCancel} className="text-destructive hover:text-destructive">
@@ -1263,6 +1293,7 @@ function GuideBookingCard({ booking, onCancel, onModified }: { booking: GuideBoo
     cancelled: "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400",
     completed: "bg-accent text-accent-foreground",
     expired: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400",
+    no_show: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
   }
   const statusIcons: Record<string, typeof Clock> = {
     pending: Clock,
@@ -1271,6 +1302,7 @@ function GuideBookingCard({ booking, onCancel, onModified }: { booking: GuideBoo
     cancelled: Ban,
     completed: CheckCircle2,
     expired: AlertCircle,
+    no_show: AlertCircle,
   }
   const StatusIcon = statusIcons[booking.status] || Clock
 
@@ -1308,7 +1340,7 @@ function GuideBookingCard({ booking, onCancel, onModified }: { booking: GuideBoo
                 </div>
                 <Badge className={`gap-1 border-0 ${statusColors[booking.status] || statusColors.pending}`}>
                   <StatusIcon className="h-3 w-3" />
-                  {booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
+                  {booking.status.charAt(0).toUpperCase() + booking.status.slice(1).replace("_", " ")}
                 </Badge>
               </div>
 
@@ -1354,12 +1386,15 @@ function GuideBookingCard({ booking, onCancel, onModified }: { booking: GuideBoo
               )}
             </div>
 
-            <div className="mt-4 flex items-center justify-between border-t pt-4">
+            <GuestStayPanel id={booking.id} />
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
               <div>
                 <span className="text-sm text-muted-foreground">Total</span>
                 <p className="text-lg font-bold">
                   {money(booking.total_price)}
                 </p>
+                <SavedNote price={booking.price_breakdown} />
               </div>
               <div className="flex flex-wrap gap-2">
                 <Link href={`/guides/${booking.guide.slug}`}>
@@ -1388,6 +1423,7 @@ function GuideBookingCard({ booking, onCancel, onModified }: { booking: GuideBoo
                     </Button>
                   </ContactDialog>
                 )}
+                <BookingPdf kind="guide" booking={booking} />
                 <StayPrivacyButton kind="guide" booking={booking} />
                 {(booking.status === "pending" || booking.status === "confirmed") && !isPast && (
                   <Button variant="ghost" size="sm" onClick={onCancel} className="text-destructive hover:text-destructive">
@@ -1513,8 +1549,8 @@ export default function BookingsPage() {
       toast.success("Guide booking cancelled")
       setGuideCancelDialog({ open: false, booking: null })
       setGuideCancelReason("")
-    } catch {
-      toast.error("Failed to cancel booking. Please try again.")
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to cancel booking. Please try again.")
     } finally {
       setIsCancellingGuide(false)
     }
@@ -1548,8 +1584,7 @@ export default function BookingsPage() {
       setCancelReason("")
       mutate()
     } catch (err) {
-      console.error("[v0] Failed to cancel booking:", err)
-      toast.error("Failed to cancel booking. Please try again.")
+      toast.error(err instanceof Error ? err.message : "Failed to cancel booking. Please try again.")
     }
   }
 
@@ -1588,7 +1623,7 @@ export default function BookingsPage() {
   
   const pastBookings = filteredBookings.filter((b: Booking) => {
     const endDate = getBookingEndDate(b)
-    return b.status === "completed" || b.status === "cancelled" || b.status === "rejected" || 
+    return b.status === "completed" || b.status === "cancelled" || b.status === "rejected" || b.status === "no_show" || b.status === "expired" ||
            (b.status === "confirmed" && endDate < now)
   })
 
@@ -1602,6 +1637,7 @@ export default function BookingsPage() {
   }
 
   return (
+    <GuestStays reloadKey={bookings}>
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
@@ -1641,7 +1677,7 @@ export default function BookingsPage() {
       </div>
 
       <Tabs defaultValue="upcoming" className="space-y-6">
-        <TabsList>
+        <TabsList className="max-w-full justify-start overflow-x-auto">
           <TabsTrigger value="upcoming" className="gap-2">
             Upcoming
             {upcomingBookings.length > 0 && (
@@ -1814,5 +1850,6 @@ export default function BookingsPage() {
         </DialogContent>
       </Dialog>
     </div>
+    </GuestStays>
   )
 }

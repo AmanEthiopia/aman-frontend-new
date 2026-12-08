@@ -43,6 +43,7 @@ interface RoomFormData {
   description: string
   room_type: "standard" | "deluxe" | "suite" | "executive" | "family"
   price_etb: number | ""
+  weekend_price: number | ""
   max_guests: number
   bed_type: string
   amenities: string[]
@@ -68,6 +69,7 @@ export default function EditRoomPage({
     description: "",
     room_type: "standard",
     price_etb: "",
+    weekend_price: "",
     max_guests: 2,
     bed_type: "Queen",
     amenities: [],
@@ -90,6 +92,7 @@ export default function EditRoomPage({
         description: data.description || "",
         room_type: data.room_type || "standard",
         price_etb: price > 0 ? price : "",
+        weekend_price: Number(data.weekend_price) || "",
         max_guests: data.max_adults ?? data.max_guests ?? 2,
         bed_type: data.bed_type || "Queen",
         amenities: (data.amenities || []).map(amenityLabel),
@@ -149,6 +152,7 @@ export default function EditRoomPage({
       }
       payload.price_per_night = Number(formData.price_etb)
       payload.price_etb = Number(formData.price_etb)
+      payload.weekend_price = Number(formData.weekend_price) || null
       await providerAPI.updateRoom(hotelId, roomId, payload)
       toast.success("Room updated successfully")
       router.push(`/provider/properties/hotels/${hotelId}`)
@@ -268,6 +272,29 @@ export default function EditRoomPage({
                   placeholder="e.g., 5000"
                 />
               </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="weekend_price">Friday and Saturday nights (optional)</Label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-medium text-muted-foreground select-none">
+                  ETB
+                </span>
+                <Input
+                  id="weekend_price"
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  className="pl-14"
+                  value={formData.weekend_price}
+                  onChange={(e) =>
+                    updateField("weekend_price", e.target.value === "" ? "" : Number(e.target.value))
+                  }
+                />
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Leave empty to charge the same every night. For holidays, seasons and discounts, go to{" "}
+                <Link href="/provider/prices" className="text-primary hover:underline">Prices &amp; Discounts</Link>.
+              </p>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">

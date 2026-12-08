@@ -1,5 +1,7 @@
 "use client"
 
+import { OfferBadges } from "@/components/shared/price"
+import type { Offer } from "@/lib/api/pricing"
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Star } from "lucide-react"
@@ -19,6 +21,7 @@ interface Pick {
   rating: number
   reviews: number
   featured: boolean
+  offers?: Offer[]
 }
 
 // The server already orders each list for this traveler: featured, then best rated,
@@ -47,6 +50,7 @@ async function loadPicks(): Promise<Pick[]> {
           rating: Number(x.average_rating) || 0,
           reviews: Number(x.review_count) || 0,
           featured: !!x.is_featured,
+          offers: x.offers,
         }))
       } catch {
         return []
@@ -96,6 +100,7 @@ export function RecommendedSection() {
                     </span>
                   )}
                 </p>
+                <OfferBadges offers={pick.offers} className="mt-2" />
               </CardContent>
             </Card>
           </Link>

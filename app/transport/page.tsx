@@ -1,5 +1,6 @@
 "use client"
 
+import { Price } from "@/components/shared/price"
 import { useMoney } from "@/lib/hooks/use-money"
 import { useEffect, useState, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
@@ -121,14 +122,15 @@ function TransportContent() {
                         description={item.description || ""}
                         priceRange={item.priceRange || item.price_range}
                         priceDisplay={
-                          item.price_per_day ? `${money(item.price_per_day)} / day` :
-                          item.price_per_hour ? `${money(item.price_per_hour)} / hour` :
+                          item.price_per_day ? <><Price amount={item.price_per_day} offers={item.offers} /> / day</> :
+                          item.price_per_hour ? <><Price amount={item.price_per_hour} offers={item.offers} /> / hour</> :
                           item.pricePerTrip ? `${money(item.pricePerTrip)} / trip` :
                           item.pricePerDay ? `${money(item.pricePerDay)} / day` :
                           "Contact for price"
                         }
                         rating={item.average_rating ? parseFloat(item.average_rating) : item.rating || 0}
                         reviewCount={item.review_count || item.reviewCount || 0}
+                        offers={item.offers}
                         isVerified={item.is_verified ?? item.isVerified ?? true}
                         isFeatured={item.is_featured ?? item.isFeatured ?? false}
                         tags={[item.vehicle_type || item.type, ...(item.languages || []).slice(0, 2)].filter(Boolean)}

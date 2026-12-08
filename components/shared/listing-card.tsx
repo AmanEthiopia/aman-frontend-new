@@ -1,6 +1,9 @@
 "use client"
 
+import type { ReactNode } from "react"
 import Link from "next/link"
+import { OfferBadges } from "@/components/shared/price"
+import type { Offer } from "@/lib/api/pricing"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { FeaturedBadge } from "@/components/shared/featured-badge"
@@ -22,7 +25,9 @@ interface ListingCardProps {
   city: string
   description: string
   priceRange?: string // accepts any API value: budget, mid_range, fine_dining, upscale, etc.
-  priceDisplay: string
+  priceDisplay: ReactNode
+  /** Discounts that are on now get a label */
+  offers?: Offer[]
   rating: number
   reviewCount: number
   /** Leave out for kinds the API has no verification status for: no badge is shown. */
@@ -55,6 +60,7 @@ export function ListingCard({
   description,
   priceRange,
   priceDisplay,
+  offers,
   rating,
   reviewCount,
   isVerified,
@@ -166,8 +172,9 @@ export function ListingCard({
         )}
 
         {/* Price */}
-        <div className="flex items-baseline gap-1 border-t border-border pt-3">
-          <span className="text-lg font-bold text-foreground">{priceDisplay}</span>
+        <div className="space-y-2 border-t border-border pt-3">
+          <OfferBadges offers={offers} />
+          <p className="text-lg font-bold text-foreground">{priceDisplay}</p>
         </div>
       </CardContent>
     </Card>

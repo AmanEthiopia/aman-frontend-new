@@ -1,5 +1,6 @@
 "use client"
 
+import { Price } from "@/components/shared/price"
 import { useMoney } from "@/lib/hooks/use-money"
 import { useEffect, useRef, useState, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
@@ -191,7 +192,7 @@ function HotelsContent() {
                         priceRange={hotel.price_range || hotel.priceRange}
                         priceDisplay={
                           hotel.min_price
-                            ? `From ${money(hotel.min_price)} / night`
+                            ? <>From <Price amount={hotel.min_price} offers={hotel.offers} /> / night</>
                             : hotel.priceMin
                               ? `${money(hotel.priceMin)} - ${money(hotel.priceMax)} / night`
                               : "Contact for price"
@@ -199,6 +200,7 @@ function HotelsContent() {
                         rating={hotel.average_rating ? parseFloat(hotel.average_rating) : hotel.rating || 0}
                         reviewCount={hotel.review_count || hotel.reviewCount || 0}
                         isVerified={hotel.is_verified ?? hotel.isVerified ?? false}
+                        offers={hotel.offers}
                         isFeatured={hotel.is_featured ?? hotel.isFeatured ?? false}
                         tags={
                           hotel.amenities?.slice(0, 4) ||

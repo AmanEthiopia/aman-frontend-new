@@ -1,5 +1,7 @@
 "use client"
 
+import { PriceLines } from "@/components/shared/price"
+import { formatBirr } from "@/lib/utils/money"
 import { useState, useEffect } from "react"
 import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
@@ -24,6 +26,7 @@ import { Calendar, MapPin, BedDouble, MessageSquare, User } from "@/components/b
 import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { HostedStayPanel, HostedStays } from "@/components/booking/hosted-stay"
 import { PrivateGuestNotice } from "@/components/booking/private-stay"
 import { Badge } from "@/components/ui/badge"
 import {
@@ -318,6 +321,9 @@ export default function ProviderHotelBookingDetailPage() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
+          <HostedStays reloadKey={booking.status}>
+            <HostedStayPanel id={booking.id} />
+          </HostedStays>
           <PrivateGuestNotice kind="hotel" booking={booking} />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="flex items-center gap-3">
@@ -553,6 +559,7 @@ export default function ProviderHotelBookingDetailPage() {
             </div>
           ))}
           <Separator />
+          <PriceLines price={booking.price_breakdown} format={formatBirr} withNormal={false} forProvider />
           <div className="flex items-center justify-between font-bold">
             <span>Total</span>
             <span className="text-lg">ETB {parseFloat(booking.total_price).toLocaleString()}</span>

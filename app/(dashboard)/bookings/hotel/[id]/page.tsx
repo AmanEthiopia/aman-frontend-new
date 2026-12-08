@@ -1,5 +1,7 @@
 "use client"
 
+import { PriceLines } from "@/components/shared/price"
+import { BookingPdf, GuestStayPanel, GuestStays } from "@/components/booking/guest-stay"
 import { useMoney } from "@/lib/hooks/use-money"
 import { useState, useEffect } from "react"
 import { useParams, useRouter } from "next/navigation"
@@ -114,6 +116,7 @@ export default function HotelBookingDetailPage() {
   const heroPhoto = booking.hotel?.photo_url ?? booking.hotel?.cover_photo_url
 
   return (
+    <GuestStays>
     <div className="mx-auto max-w-3xl space-y-6">
       {/* Back button */}
       <Button variant="ghost" size="sm" onClick={() => router.back()} className="-ml-2">
@@ -195,6 +198,10 @@ export default function HotelBookingDetailPage() {
               </span>
             </div>
           )}
+          <GuestStayPanel id={booking.id} />
+          <div className="mt-4 empty:hidden">
+            <BookingPdf kind="hotel" booking={booking} />
+          </div>
         </CardContent>
       </Card>
 
@@ -270,6 +277,7 @@ export default function HotelBookingDetailPage() {
             </div>
           ))}
           <Separator />
+          <PriceLines price={booking.price_breakdown} withNormal={false} />
           <div className="flex items-center justify-between font-bold">
             <span>Total</span>
             <span className="text-lg">{money(booking.total_price, booking.currency)}</span>
@@ -424,5 +432,6 @@ export default function HotelBookingDetailPage() {
         </DialogContent>
       </Dialog>
     </div>
+    </GuestStays>
   )
 }

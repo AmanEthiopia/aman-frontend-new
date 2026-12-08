@@ -1,5 +1,6 @@
 "use client"
 
+import { Price } from "@/components/shared/price"
 import { useMoney } from "@/lib/hooks/use-money"
 import { useEffect, useState, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
@@ -131,7 +132,8 @@ function ExperiencesContent() {
                         location={pkg.cities?.map(c => c.city.name).join(" → ") || ""}
                         city={pkg.cities?.[0]?.city.name || ""}
                         description={pkg.short_description || pkg.description || ""}
-                        priceDisplay={`${money(pkg.price_per_person)} / person`}
+                        priceDisplay={<><Price amount={pkg.price_per_person} offers={pkg.offers} /> / person</>}
+                        offers={pkg.offers}
                         rating={pkg.average_rating ? parseFloat(pkg.average_rating) : 0}
                         reviewCount={pkg.review_count || 0}
                         isFeatured={pkg.is_featured}

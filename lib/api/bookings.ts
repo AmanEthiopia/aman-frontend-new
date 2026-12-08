@@ -1,6 +1,7 @@
 "use client"
 
 import { apiPost, apiGet, apiPatch } from "./client"
+import type { Price } from "./pricing"
 import { getProviderGuideBookings, type GuideBooking } from "./guides"
 
 // ============================================================================
@@ -77,6 +78,7 @@ export interface HotelBooking {
   num_adults: number
   num_children: number
   total_price: string
+  price_breakdown?: Price | null
   currency: string
   guest_name: string
   guest_email: string
@@ -121,6 +123,7 @@ export interface HotelBookingListItem {
   num_adults: number
   num_children: number
   total_price: string
+  price_breakdown?: Price | null
   currency: string
   guest_name: string
   guest_email: string
@@ -141,6 +144,10 @@ export interface HotelBookingResponse {
 }
 
 export interface CreateHotelBookingPayload {
+  /** The total the guest was shown; the server refuses if it has changed */
+  expected_total?: number
+  /** The guest pays the provider before arriving, for a discount */
+  pay_ahead?: boolean
   hotel_id: string
   check_in_date: string
   check_out_date: string
@@ -222,6 +229,7 @@ export interface RestaurantReservation {
   duration_minutes?: number
   party_size: number
   total_price?: string
+  price_breakdown?: Price | null
   currency?: string
   guest_name: string
   guest_email: string
@@ -250,6 +258,7 @@ export interface RestaurantReservationListItem {
   duration_minutes?: number
   party_size: number
   total_price?: string
+  price_breakdown?: Price | null
   currency?: string
   guest_name: string
   guest_email: string
@@ -263,6 +272,8 @@ export interface RestaurantReservationListItem {
 }
 
 export interface CreateRestaurantReservationPayload {
+  /** The total the guest was shown; the server refuses if it has changed */
+  expected_total?: number
   restaurant_id: string
   reservation_date: string
   reservation_time: string
@@ -326,6 +337,7 @@ export interface PackageBooking {
   num_adults: number
   num_children: number
   total_price: string
+  price_breakdown?: Price | null
   currency?: string
   guest_name: string
   guest_email: string
@@ -342,6 +354,10 @@ export interface PackageBookingResponse {
 }
 
 export interface CreatePackageBookingPayload {
+  /** The total the guest was shown; the server refuses if it has changed */
+  expected_total?: number
+  /** The guest pays the provider before arriving, for a discount */
+  pay_ahead?: boolean
   package_id: string
   departure_id: string
   num_adults: number
@@ -377,6 +393,7 @@ export async function cancelPackageBooking(id: string, reason?: string): Promise
 // ============================================================================
 
 export interface DriverBooking {
+  price_breakdown?: Price | null
   id: string
   booking_number: string
   driver_id: string
@@ -401,6 +418,10 @@ export interface DriverBooking {
 }
 
 export interface CreateDriverBookingPayload {
+  /** The total the guest was shown; the server refuses if it has changed */
+  expected_total?: number
+  /** The guest pays the provider before arriving, for a discount */
+  pay_ahead?: boolean
   driver_id: string
   trip_date: string
   pickup_time: string

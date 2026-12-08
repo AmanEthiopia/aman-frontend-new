@@ -1,5 +1,8 @@
 "use client"
 
+import { PriceLines } from "@/components/shared/price"
+import { ConfirmationButton, PayAheadOption, usePayAhead } from "@/components/booking/guest-stay"
+import { useQuote } from "@/lib/hooks/use-quote"
 import { UsdNote } from "@/components/shared/usd-note"
 import { useMoney } from "@/lib/hooks/use-money"
 import type React from "react"
@@ -77,6 +80,7 @@ export default function BookHotelPage() {
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
   const [bookingNumber, setBookingNumber] = useState<string | null>(null)
+  const [bookingId, setBookingId] = useState("")
   const [existingBookings, setExistingBookings] = useState<HotelBookingListItem[]>([])
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null)
 
@@ -192,13 +196,29 @@ export default function BookHotelPage() {
     return Math.max(0, Math.floor(diff / 86400000))
   })()
 
-  const estimatedTotal = (() => {
+  const payAhead = usePayAhead(hotel?.offers)
+  const quote = useQuote(
+    hotel && totalNights > 0 && roomsPayload.length > 0
+      ? {
+          kind: "hotel",
+          listing_id: hotel.id,
+          date: formData.checkInDate,
+          check_out: formData.checkOutDate,
+          rooms: roomsPayload,
+          pay_ahead: payAhead.value,
+        }
+      : null,
+  )
+
+  const normalTotal = (() => {
     if (totalNights === 0) return 0
     return roomsPayload.reduce((sum, { room_id, quantity }) => {
       const room = rooms.find((r) => r.id === room_id)
       return sum + Number(room?.base_price ?? room?.price_per_night ?? 0) * quantity * totalNights
     }, 0)
   })()
+
+  const total = quote.price?.total ?? normalTotal
 
   // Total capacity of selected rooms
   const totalRoomCapacity = roomsPayload.reduce((sum, { room_id, quantity }) => {
@@ -240,13 +260,17 @@ export default function BookHotelPage() {
         special_requests: formData.message || undefined,
         is_private: privateStay.value,
         guests: guests.length > 0 ? guests : undefined,
+        expected_total: total,
+        pay_ahead: payAhead.value,
       })
       setBookingNumber(response.booking?.booking_number ?? null)
+      setBookingId(response.booking?.id ?? "")
       trackBookingRequest("hotel")
       setSuccess(true)
     } catch (err: any) {
       console.error("Booking error:", err)
       setError(err.message || "Failed to submit booking request. Please try again.")
+      quote.refresh()
     } finally {
       setIsSubmitting(false)
     }
@@ -377,7 +401,7 @@ export default function BookHotelPage() {
                       <p key={room_id}><strong>{room.name}:</strong> {quantity} room{quantity !== 1 ? "s" : ""}</p>
                     ) : null
                   })}
-                  {estimatedTotal > 0 && <p><strong>Estimated Total:</strong> {money(estimatedTotal)}</p>}
+                  {total > 0 && <p><strong>Total:</strong> {money(total)}</p>}
                 </CardContent>
               </Card>
 
@@ -386,6 +410,7 @@ export default function BookHotelPage() {
                 <Button asChild>
                   <Link href="/bookings">View My Bookings</Link>
                 </Button>
+                {bookingId && <ConfirmationButton kind="hotel" id={bookingId} />}
                 <Button variant="outline" asChild>
                   <Link href="/hotels">Browse More Hotels</Link>
                 </Button>
@@ -436,7 +461,7 @@ export default function BookHotelPage() {
 
             <div className="grid gap-8 lg:grid-cols-3">
               {/* Booking Form */}
-              <div className="lg:col-span-2 space-y-6">
+              <div className="min-w-0 space-y-6 lg:col-span-2">
 
                 {/* Stay Dates */}
                 <Card>
@@ -559,6 +584,11 @@ export default function BookHotelPage() {
                                       {qty > 0 && totalNights > 0 && (
                                         <span className="ml-1 font-normal text-muted-foreground">
                                           = {money(p * qty * totalNights)} total
+                                        </span>
+                                      )}
+                                      {hotel.offers && Number(room.weekend_price) > 0 && Number(room.weekend_price) !== p && (
+                                        <span className="block text-xs font-normal text-muted-foreground">
+                                          {money(room.weekend_price)} on Friday and Saturday nights
                                         </span>
                                       )}
                                     </span>
@@ -816,6 +846,7 @@ export default function BookHotelPage() {
                         </div>
                       </div>
 
+                      <PayAheadOption {...payAhead} />
                       <PrivateStayOption {...privateStay} />
 
                       {error && (
@@ -827,7 +858,7 @@ export default function BookHotelPage() {
                         </div>
                       )}
 
-                      <Button type="submit" className="w-full" size="lg" disabled={isSubmitting || roomsPayload.length === 0 || tooManyRooms || capacityWarning}>
+                      <Button type="submit" className="w-full" size="lg" disabled={isSubmitting || quote.loading || roomsPayload.length === 0 || tooManyRooms || capacityWarning}>
                         {isSubmitting ? (
                           <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -837,7 +868,7 @@ export default function BookHotelPage() {
                           <>
                             <Calendar className="mr-2 h-4 w-4" />
                             Submit Booking Request
-                            {estimatedTotal > 0 && ` — ${money(estimatedTotal)}`}
+                            {total > 0 && !quote.loading && ` — ${money(total)}`}
                           </>
                         )}
                       </Button>
@@ -908,9 +939,12 @@ export default function BookHotelPage() {
                             )
                           })}
                           {totalNights > 0 && (
-                            <div className="flex justify-between text-sm text-muted-foreground pt-1 border-t border-border">
-                              <span>{totalNights} night{totalNights !== 1 ? "s" : ""}</span>
-                              <span className="font-bold text-foreground">{money(estimatedTotal)}</span>
+                            <div className="space-y-2 border-t border-border pt-2">
+                              <PriceLines price={quote.price} withNormal={false} />
+                              <div className="flex justify-between text-sm text-muted-foreground">
+                                <span>Total for {totalNights} night{totalNights !== 1 ? "s" : ""}</span>
+                                <span className="font-bold text-foreground">{quote.loading ? "…" : money(total)}</span>
+                              </div>
                             </div>
                           )}
                         </div>

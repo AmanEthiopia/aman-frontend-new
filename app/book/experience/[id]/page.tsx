@@ -1,5 +1,9 @@
 "use client"
 
+import { PriceLines } from "@/components/shared/price"
+import { ConfirmationButton, PayAheadOption, usePayAhead } from "@/components/booking/guest-stay"
+import { useQuote } from "@/lib/hooks/use-quote"
+import { ethiopiaToday } from "@/lib/utils/offers"
 import { UsdNote } from "@/components/shared/usd-note"
 import { useMoney } from "@/lib/hooks/use-money"
 import { useEffect, useState } from "react"
@@ -66,6 +70,7 @@ export default function BookExperiencePage() {
   const [submitting, setSubmitting] = useState(false)
   const [success, setSuccess] = useState(false)
   const [bookingNumber, setBookingNumber] = useState<string | null>(null)
+  const [bookingId, setBookingId] = useState("")
   const [existingBookings, setExistingBookings] = useState<any[]>([])
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null)
   // Flexible (no fixed departure) request: traveler proposes a preferred date.
@@ -119,10 +124,23 @@ export default function BookExperiencePage() {
   }, [slug, userProfile, departureId])
 
   const pricePerPerson = pkg ? parseFloat(pkg.price_per_person) : 0
-  const childPrice = pkg?.child_price ? parseFloat(pkg.child_price) : pricePerPerson * 0.5
+  const childPrice = pkg?.child_price ? parseFloat(pkg.child_price) : 0
   const adultTotal = pricePerPerson * formData.numAdults
   const childTotal = childPrice * formData.numChildren
-  const totalPrice = adultTotal + childTotal
+  const payAhead = usePayAhead(pkg?.offers)
+  const quote = useQuote(
+    pkg
+      ? {
+          kind: "trip",
+          listing_id: pkg.id,
+          date: departure?.start_date || flexibleDate || ethiopiaToday(),
+          adults: formData.numAdults,
+          children: formData.numChildren,
+          pay_ahead: payAhead.value,
+        }
+      : null,
+  )
+  const totalPrice = quote.price?.total ?? adultTotal + childTotal
 
   const maxSeats = departure?.available_seats ?? Infinity
   const totalPax = formData.numAdults + formData.numChildren
@@ -142,8 +160,11 @@ export default function BookExperiencePage() {
         guest_phone: formData.guestPhone || undefined,
         special_requests: formData.specialRequests || undefined,
         is_private: privateStay.value,
+        expected_total: totalPrice,
+        pay_ahead: payAhead.value,
       })
       setBookingNumber(response.booking.booking_number)
+      setBookingId(response.booking.id)
       trackBookingRequest("experience")
       setSuccess(true)
     } catch (err) {
@@ -152,6 +173,7 @@ export default function BookExperiencePage() {
       } else {
         setError("Failed to create booking. Please try again.")
       }
+      quote.refresh()
     } finally {
       setSubmitting(false)
     }
@@ -232,9 +254,9 @@ export default function BookExperiencePage() {
             <Card className="mx-auto max-w-lg">
               <CardContent className="pt-8 text-center">
                 <CheckCircle className="mx-auto h-16 w-16 text-primary" />
-                <h1 className="mt-4 text-2xl font-bold">Booking Confirmed!</h1>
+                <h1 className="mt-4 text-2xl font-bold">Booking Request Submitted!</h1>
                 <p className="mt-2 text-muted-foreground">
-                  Your booking for <strong>{pkg.title}</strong> has been submitted.
+                  Your booking for <strong>{pkg.title}</strong> has been sent to the organizer, who will confirm it.
                 </p>
                 {departure && (
                   <p className="mt-2 text-sm text-muted-foreground">
@@ -253,6 +275,7 @@ export default function BookExperiencePage() {
                   <Link href="/bookings">
                     <Button className="w-full">View My Bookings</Button>
                   </Link>
+                  <ConfirmationButton kind="trip" id={bookingId} className="w-full" />
                   <Link href="/experiences">
                     <Button variant="outline" className="w-full">
                       Explore More Experiences
@@ -499,6 +522,7 @@ export default function BookExperiencePage() {
                           placeholder="Dietary requirements, accessibility needs, etc."
                         />
                       </Field>
+                      <PayAheadOption {...payAhead} />
                       <PrivateStayOption {...privateStay} />
                     </FieldGroup>
                   </CardContent>
@@ -517,6 +541,7 @@ export default function BookExperiencePage() {
                   className="w-full"
                   disabled={
                     submitting ||
+                    quote.loading ||
                     !isAuthenticated ||
                     (!departure && !flexibleDate) ||
                     (departure ? totalPax > departure.available_seats : false)
@@ -528,7 +553,7 @@ export default function BookExperiencePage() {
                       Processing...
                     </>
                   ) : (
-                    `Confirm Booking — ${money(totalPrice)}`
+                    quote.loading ? "Confirm Booking" : `Confirm Booking — ${money(totalPrice)}`
                   )}
                 </Button>
 
@@ -603,9 +628,10 @@ export default function BookExperiencePage() {
                         <span>{money(childTotal)}</span>
                       </div>
                     )}
+                    <PriceLines price={quote.price} withNormal={false} />
                     <div className="flex justify-between border-t pt-2 text-lg font-bold">
                       <span>Total</span>
-                      <span>{money(totalPrice)}</span>
+                      <span>{quote.loading ? "…" : money(totalPrice)}</span>
                     </div>
                     <UsdNote />
                   </div>

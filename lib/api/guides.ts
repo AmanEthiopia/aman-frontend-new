@@ -1,3 +1,4 @@
+import type { Offer, Price } from "./pricing"
 import { normalizeListing } from "@/lib/utils/money"
 import { apiFetch, apiPost, apiGet, apiPatch, apiDelete, apiPut, API_BASE_URL } from "./client"
 
@@ -17,7 +18,7 @@ export type GuideServiceType =
 
 export type GuidePricingType = "hourly" | "daily" | "per_person" | "per_group"
 
-export type GuideBookingStatus = "pending" | "confirmed" | "rejected" | "cancelled" | "completed" | "expired"
+export type GuideBookingStatus = "pending" | "confirmed" | "rejected" | "cancelled" | "completed" | "expired" | "no_show"
 
 export interface GuideCity {
   id: string
@@ -66,6 +67,7 @@ export interface Guide {
   is_published: boolean
   is_verified?: boolean
   is_featured?: boolean
+  offers?: Offer[]
   provider_id?: string
   organizer?: GuideOrganizer
   cities: GuideCity[]
@@ -164,6 +166,8 @@ export async function getGuideBySlug(slug: string): Promise<Guide> {
 // ============================================================================
 
 export interface CreateGuideBookingPayload {
+  expected_total?: number
+  pay_ahead?: boolean
   guide_id: string
   booking_date: string
   start_time?: string
@@ -203,6 +207,7 @@ export interface GuideBooking {
   num_adults: number
   num_children: number
   total_price: string
+  price_breakdown?: Price | null
   currency: string
   guest_name: string
   guest_email: string

@@ -1,5 +1,6 @@
 "use client"
 
+import { OfferList, Price } from "@/components/shared/price"
 import { useMoney } from "@/lib/hooks/use-money"
 import { useEffect, useState, use } from "react"
 import { useRouter } from "next/navigation"
@@ -322,19 +323,19 @@ export default function TransportDetailPage({ params }: { params: Promise<{ id: 
                   {transport.price_per_km != null && (
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Per km</span>
-                      <span className="font-semibold">{money(transport.price_per_km)}</span>
+                      <span><Price amount={transport.price_per_km} offers={transport.offers} className="font-semibold" /></span>
                     </div>
                   )}
                   {transport.price_per_hour != null && (
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Per hour</span>
-                      <span className="font-semibold">{money(transport.price_per_hour)}</span>
+                      <span><Price amount={transport.price_per_hour} offers={transport.offers} className="font-semibold" /></span>
                     </div>
                   )}
                   {transport.price_per_day != null && (
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Per day</span>
-                      <span className="font-semibold">{money(transport.price_per_day)}</span>
+                      <span><Price amount={transport.price_per_day} offers={transport.offers} className="font-semibold" /></span>
                     </div>
                   )}
                   {transport.pricePerTrip != null && (
@@ -349,6 +350,8 @@ export default function TransportDetailPage({ params }: { params: Promise<{ id: 
                     transport.pricePerTrip == null && (
                       <p className="text-muted-foreground">Contact for pricing</p>
                     )}
+
+                  <OfferList offers={transport.offers} className="pt-2" />
 
                   <Button size="lg" className="mt-4 w-full" asChild>
                     <Link href={`/book/driver/${transport.id}`}>

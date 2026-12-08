@@ -1,5 +1,9 @@
 "use client"
 
+import { PriceLines } from "@/components/shared/price"
+import { ConfirmationButton, PayAheadOption, usePayAhead } from "@/components/booking/guest-stay"
+import { useQuote } from "@/lib/hooks/use-quote"
+import { ethiopiaToday } from "@/lib/utils/offers"
 import { UsdNote } from "@/components/shared/usd-note"
 import { useMoney } from "@/lib/hooks/use-money"
 import { useParams, useRouter } from "next/navigation"
@@ -43,6 +47,7 @@ export default function BookDriverPage() {
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
   const [bookingNumber, setBookingNumber] = useState<string | null>(null)
+  const [bookingId, setBookingId] = useState("")
   const [existingBookings, setExistingBookings] = useState<any[]>([])
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null)
 
@@ -101,6 +106,11 @@ export default function BookDriverPage() {
     return null
   })()
 
+  const payAhead = usePayAhead(transport?.offers)
+  const quote = useQuote(
+    transport ? { kind: "driver", listing_id: transport.id, date: formData.trip_date || ethiopiaToday(), pay_ahead: payAhead.value } : null,
+  )
+
   const doSubmit = async () => {
     if (!transport) return
     setSubmitting(true)
@@ -118,8 +128,11 @@ export default function BookDriverPage() {
         guest_phone: formData.guest_phone || undefined,
         special_requests: formData.special_requests || undefined,
         is_private: privateStay.value,
+        expected_total: quote.price?.total,
+        pay_ahead: payAhead.value,
       })
       setBookingNumber(response.booking_number)
+      setBookingId(response.id)
       trackBookingRequest("transport")
       setSuccess(true)
       toast.success("Booking request submitted!")
@@ -127,6 +140,7 @@ export default function BookDriverPage() {
       const message = err?.message || "Failed to submit booking. Please try again."
       setError(message)
       toast.error(message)
+      quote.refresh()
     } finally {
       setSubmitting(false)
     }
@@ -215,6 +229,7 @@ export default function BookDriverPage() {
             {bookingNumber && <p className="mb-6 font-mono text-lg">{bookingNumber}</p>}
             <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
               <Button asChild><Link href="/bookings">View My Bookings</Link></Button>
+              <ConfirmationButton kind="driver" id={bookingId} />
               <Button variant="outline" asChild><Link href="/transport">Browse More Transport</Link></Button>
             </div>
           </div>
@@ -355,6 +370,7 @@ export default function BookDriverPage() {
                       />
                     </div>
 
+                    <PayAheadOption {...payAhead} />
                     <PrivateStayOption {...privateStay} />
 
                     {error && (
@@ -363,7 +379,7 @@ export default function BookDriverPage() {
                       </div>
                     )}
 
-                    <Button type="submit" size="lg" className="w-full" disabled={submitting}>
+                    <Button type="submit" size="lg" className="w-full" disabled={submitting || quote.loading}>
                       {submitting ? (
                         <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Submitting...</>
                       ) : (
@@ -425,6 +441,11 @@ export default function BookDriverPage() {
                         <span className="text-muted-foreground">Rate</span>
                         <span className="font-semibold">{rateDisplay}</span>
                       </div>
+                      {quote.price && quote.price.lines.length > 0 && (
+                        <div className="mt-3">
+                          <PriceLines price={quote.price} normalLabel="Normal price, one day" withTotal />
+                        </div>
+                      )}
                       <p className="mt-2 text-xs text-muted-foreground">
                         Final fare is confirmed by the driver based on your route.
                       </p>

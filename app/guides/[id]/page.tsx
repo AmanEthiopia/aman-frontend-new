@@ -1,5 +1,6 @@
 "use client"
 
+import { OfferList, Price } from "@/components/shared/price"
 import { useMoney } from "@/lib/hooks/use-money"
 import { useParams, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
@@ -319,7 +320,7 @@ export default function GuideDetailPage() {
                 <CardHeader>
                   <CardTitle className="flex items-center justify-between">
                     <span className="text-2xl font-bold">
-                      {money(guide.price)}
+                      <Price amount={guide.price} offers={guide.offers} />
                       <span className="text-base font-normal text-muted-foreground">
                         /{PRICING_TYPE_LABELS[guide.pricing_type].replace("Per ", "").toLowerCase()}
                       </span>
@@ -327,6 +328,7 @@ export default function GuideDetailPage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
+                  <OfferList offers={guide.offers} />
                   {/* Quick Info */}
                   <div className="space-y-3 text-sm">
                     <div className="flex items-center justify-between">

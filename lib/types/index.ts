@@ -1,5 +1,7 @@
 // Core Types for AMAN Platform
 
+import type { Offer } from "@/lib/api/pricing"
+
 export interface City {
   id: string
   name: string
@@ -49,6 +51,7 @@ export interface Hotel {
   price_max?: number
   is_verified?: boolean
   is_featured?: boolean
+  offers?: Offer[]
   review_count?: number
   average_rating?: number | string
   star_rating?: number
@@ -93,6 +96,7 @@ export interface Restaurant {
   cover_photo_url?: string
   is_verified?: boolean
   is_featured?: boolean
+  offers?: Offer[]
   is_active?: boolean
   accepts_reservations?: boolean
   has_wifi?: boolean
@@ -135,6 +139,7 @@ export interface Transport {
   languages: string[]
   vehicleType?: string
   safetyScore: number
+  offers?: Offer[]
 }
 
 export interface TransportImage {
@@ -383,6 +388,7 @@ export interface Room {
   bed_count?: number
   price_per_night?: number
   base_price?: string | number  // API returns "100.00" string
+  weekend_price?: string | number | null  // Friday and Saturday nights
   max_guests?: number
   max_adults?: number
   max_children?: number

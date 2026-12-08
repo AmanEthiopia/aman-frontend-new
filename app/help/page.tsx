@@ -144,7 +144,7 @@ const topics: Topic[] = [
       },
       {
         q: "How do payouts and commission work for providers?",
-        a: "Guests pay you directly. You keep your revenue and remit Alga Alle's commission on a schedule that suits you (weekly, bi-weekly, or monthly). Your Earnings page shows gross revenue, commission owed, and net earnings.",
+        a: "Guests pay you directly. You keep your revenue and pay Alga Alle a commission only for guests who booked through us and came. If a guest doesn't come, report it under Bookings within two days and you pay nothing for that booking. You get a statement at the start of each month on your Earnings page.",
       },
       {
         q: "How do I add photos, cities, or a day-by-day itinerary?",

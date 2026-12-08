@@ -16,6 +16,7 @@ import {
   LogOut,
   Menu,
   Package,
+  Tag,
 } from "lucide-react"
 import { Calendar, MessageSquare, ChevronDown, UtensilsCrossed, Car, Map, User, CalendarDays, ShieldCheck, Hotel, Crown } from "@/components/brand/icons"
 import { cn } from "@/lib/utils"
@@ -95,6 +96,7 @@ function getSidebarItems(pendingBookings: number, unreadMessages: number): NavIt
     { href: "/provider/reviews", label: "Reviews", icon: Star },
     { href: "/provider/photos", label: "Photos", icon: ImageIcon },
     { href: "/provider/verification", label: "Verification", icon: ShieldCheck },
+    { href: "/provider/prices", label: "Prices & Discounts", icon: Tag },
     { href: "/provider/featured", label: "Get Featured", icon: Crown },
     { href: "/provider/settings", label: "Settings", icon: Settings },
   ]

@@ -1,5 +1,9 @@
 "use client"
 
+import { PriceLines } from "@/components/shared/price"
+import { ConfirmationButton, PayAheadOption, usePayAhead } from "@/components/booking/guest-stay"
+import { useQuote } from "@/lib/hooks/use-quote"
+import { ethiopiaToday } from "@/lib/utils/offers"
 import { UsdNote } from "@/components/shared/usd-note"
 import { useMoney } from "@/lib/hooks/use-money"
 import { useParams, useRouter } from "next/navigation"
@@ -63,6 +67,7 @@ export default function BookGuidePage() {
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
   const [bookingNumber, setBookingNumber] = useState<string | null>(null)
+  const [bookingId, setBookingId] = useState("")
   const [existingBookings, setExistingBookings] = useState<any[]>([])
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null)
 
@@ -111,7 +116,21 @@ export default function BookGuidePage() {
     setFormData(prev => ({ ...prev, [field]: value }))
   }
 
-  const totalPrice = guide ? calculateTotalPrice(
+  const payAhead = usePayAhead(guide?.offers)
+  const quote = useQuote(
+    guide
+      ? {
+          kind: "guide",
+          listing_id: guide.id,
+          date: formData.booking_date || ethiopiaToday(),
+          adults: formData.num_adults,
+          children: formData.num_children,
+          hours: guide.pricing_type === "hourly" ? formData.hours_requested : undefined,
+          pay_ahead: payAhead.value,
+        }
+      : null,
+  )
+  const totalPrice = quote.price?.total ?? (guide ? calculateTotalPrice(
     parseFloat(guide.price),
     guide.pricing_type,
     {
@@ -119,7 +138,7 @@ export default function BookGuidePage() {
       numAdults: formData.num_adults,
       numChildren: formData.num_children,
     }
-  ) : 0
+  ) : 0)
 
   const doSubmit = async () => {
     if (!guide) return
@@ -138,16 +157,20 @@ export default function BookGuidePage() {
         guest_phone: formData.guest_phone || undefined,
         special_requests: formData.special_requests || undefined,
         is_private: privateStay.value,
+        expected_total: totalPrice,
+        pay_ahead: payAhead.value,
       }
       const response = await createGuideBooking(payload)
       setSuccess(true)
       setBookingNumber(response.booking_number)
+      setBookingId(response.id)
       trackBookingRequest("guide")
       toast.success("Booking submitted successfully!")
     } catch (err: any) {
       const message = err.message || "Failed to submit booking"
       setError(message)
       toast.error(message)
+      quote.refresh()
     } finally {
       setSubmitting(false)
     }
@@ -241,6 +264,7 @@ export default function BookGuidePage() {
               <Button asChild>
                 <Link href="/bookings">View My Bookings</Link>
               </Button>
+              <ConfirmationButton kind="guide" id={bookingId} />
               <Button variant="outline" asChild>
                 <Link href="/guides">Browse More Guides</Link>
               </Button>
@@ -393,6 +417,7 @@ export default function BookGuidePage() {
                       />
                     </div>
 
+                    <PayAheadOption {...payAhead} />
                     <PrivateStayOption {...privateStay} />
 
                     {/* Error Message */}
@@ -403,14 +428,14 @@ export default function BookGuidePage() {
                     )}
 
                     {/* Submit Button */}
-                    <Button type="submit" size="lg" className="w-full" disabled={submitting}>
+                    <Button type="submit" size="lg" className="w-full" disabled={submitting || quote.loading}>
                       {submitting ? (
                         <>
                           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                           Submitting...
                         </>
                       ) : (
-                        <>Confirm Booking - {money(totalPrice)}</>
+                        <>Confirm Booking{!quote.loading && ` - ${money(totalPrice)}`}</>
                       )}
                     </Button>
                   </form>
@@ -479,9 +504,10 @@ export default function BookGuidePage() {
                       </div>
                     )}
                     <Separator />
+                    <PriceLines price={quote.price} />
                     <div className="flex justify-between font-semibold">
                       <span>Total</span>
-                      <span>{money(totalPrice)}</span>
+                      <span>{quote.loading ? "…" : money(totalPrice)}</span>
                     </div>
                     <UsdNote />
                   </div>
