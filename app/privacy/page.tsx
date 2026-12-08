@@ -159,8 +159,8 @@ export default function PrivacyPolicyPage() {
                   <li className="flex gap-2"><span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" /><span>After the stay, the provider can’t open your name any more. It stays in our own booking records.</span></li>
                 </ul>
                 <p className="mt-2">
-                  A few authorised technical staff can still reach our database to run the service, and the law may
-                  require a hotel to register its guests or require us to disclose data.
+                  A few authorised people at Alga Alle can open your name to look after you. We record it, and you see
+                  it on your booking. Technical staff can reach our database to run the service. The law may require a hotel to register its guests or require us to disclose data.
                 </p>
                 <p className="mt-2">
                   If you pay a provider by telebirr or bank transfer, the payment usually shows them your name.

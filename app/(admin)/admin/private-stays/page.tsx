@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react"
 import { toast } from "sonner"
 import { Loader2 } from "@/components/brand/bed-loader"
+import { PrivateGuests } from "@/components/admin/private-guests"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -41,8 +42,13 @@ export default function AdminPrivateStaysPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Private stay requests</h1>
-        <p className="text-muted-foreground">
+        <h1 className="text-2xl font-bold">Private stays</h1>
+        <p className="text-muted-foreground">Look up private guests, and answer requests for a stay that your team arranges.</p>
+      </div>
+      <PrivateGuests />
+      <div>
+        <h2 className="text-lg font-semibold">Requests for our team</h2>
+        <p className="text-sm text-muted-foreground">
           These guests want their whole stay kept private. Agree the plan and the price with them before you book
           anything, and share their name, place and dates only with people who need them.
         </p>

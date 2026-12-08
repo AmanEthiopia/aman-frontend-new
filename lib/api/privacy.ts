@@ -47,3 +47,30 @@ export const savePrivateRequest = (
   id: string,
   changes: Partial<Pick<PrivateRequest, "status" | "price" | "staff_note">>,
 ) => apiPatch<PrivateRequest>(`/bookings/private-requests/${id}/`, changes)
+
+// ─── Staff: who a private guest is ────────────────────────────────────────────
+
+export interface PrivateBooking {
+  kind: StayKind
+  id: string
+  number: string
+  listing_name: string
+  starts_on: string
+  ends_on: string
+  status: string
+}
+
+export interface PrivateGuestDetails extends GuestIdentity {
+  guest_email: string
+  guest_phone: string
+  special_requests: string
+  booked_by: { name: string; email: string; phone: string }
+}
+
+/** Those still ahead, or any with this booking number. */
+export const findPrivateBookings = (number: string) =>
+  apiGet<PrivateBooking[]>(`/bookings/private-guests/?number=${encodeURIComponent(number)}`)
+
+/** Recorded, and the guest sees that our team opened their name. */
+export const openPrivateGuest = (booking: PrivateBooking) =>
+  apiPost<PrivateGuestDetails>(`/bookings/private-guests/${booking.kind}/${booking.id}/open/`)
