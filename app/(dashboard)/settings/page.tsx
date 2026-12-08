@@ -3,7 +3,9 @@
 import { useState, useEffect, useCallback, useRef } from "react"
 import Link from "next/link"
 import { useTheme } from "next-themes"
-import { User, Bell, Globe, Shield, CreditCard, HelpCircle, LogOut, ChevronRight, Sun, Key, Moon, Check, Loader2, AlertTriangle } from "lucide-react"
+import { Bell, CreditCard, HelpCircle, LogOut, ChevronRight, Sun, Key, Moon, Check } from "lucide-react"
+import { User, Globe, Shield, AlertTriangle } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -171,7 +173,7 @@ export default function SettingsPage() {
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
               <Badge variant="secondary">{userProfile?.role.is_provider ? "Provider" : "Traveler"}</Badge>
               {user?.is_email_verified && (
-                <Badge variant="outline" className="gap-1 text-green-600 border-green-200">
+                <Badge variant="outline" className="gap-1 text-primary border-primary/30">
                   <Check className="h-3 w-3" />
                   Verified
                 </Badge>

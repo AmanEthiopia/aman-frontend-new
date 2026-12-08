@@ -11,7 +11,9 @@ import { getCityDetail, getAttractions, getSafetyInfo, type CityDetail, type Att
 import { searchHotels } from "@/lib/api/hotels"
 import { getRestaurantsPaginated } from "@/lib/api/restaurants"
 import { getExperiencesPaginated } from "@/lib/api/experiences"
-import { ArrowLeft, Hotel, Utensils, Compass, Shield, MapPin, Loader2, Car } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
+import { Hotel, Utensils, Compass, Shield, MapPin, Cities } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { ReviewsSection } from "@/components/reviews/reviews-section"
 import { notFound } from "next/navigation"
 
@@ -314,7 +316,7 @@ export default function CityDetailPage() {
 
               <TabsContent value="experiences">
                 <div className="rounded-xl border border-border bg-card p-12 text-center">
-                  <Compass className="mx-auto mb-4 h-12 w-12 text-muted-foreground/50" />
+                  <Cities className="mx-auto mb-4 h-12 w-12 text-muted-foreground/50" />
                   <h3 className="mb-2 text-lg font-semibold">Experiences in {city.name}</h3>
                   <p className="text-muted-foreground">
                     {countsLoading ? (
@@ -349,11 +351,11 @@ export default function CityDetailPage() {
                   <div key={info.id} className="rounded-xl border border-border bg-card p-6">
                     <div className="flex items-start gap-4">
                       <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
-                        info.safety_level === "safe" ? "bg-green-100" :
+                        info.safety_level === "safe" ? "bg-accent" :
                         info.safety_level === "caution" ? "bg-amber-100" : "bg-red-100"
                       }`}>
                         <Shield className={`h-5 w-5 ${
-                          info.safety_level === "safe" ? "text-green-600" :
+                          info.safety_level === "safe" ? "text-primary" :
                           info.safety_level === "caution" ? "text-amber-600" : "text-red-600"
                         }`} />
                       </div>
@@ -361,7 +363,7 @@ export default function CityDetailPage() {
                         <div className="flex items-center gap-2">
                           <h3 className="font-semibold">{info.title}</h3>
                           <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${
-                            info.safety_level === "safe" ? "bg-green-100 text-green-800" :
+                            info.safety_level === "safe" ? "bg-accent text-accent-foreground" :
                             info.safety_level === "caution" ? "bg-amber-100 text-amber-800" : "bg-red-100 text-red-800"
                           }`}>
                             {info.safety_level}
@@ -400,8 +402,8 @@ export default function CityDetailPage() {
                       our AI assistant can provide specific safety tips for any location.
                     </p>
                     <div className="mt-4 flex flex-wrap gap-2">
-                      <span className="rounded-full bg-green-100 px-3 py-1 text-sm text-green-800">Tourist-Friendly</span>
-                      <span className="rounded-full bg-blue-100 px-3 py-1 text-sm text-blue-800">English Spoken</span>
+                      <span className="rounded-full bg-accent px-3 py-1 text-sm text-accent-foreground">Tourist-Friendly</span>
+                      <span className="rounded-full bg-accent px-3 py-1 text-sm text-accent-foreground">English Spoken</span>
                       <span className="rounded-full bg-amber-100 px-3 py-1 text-sm text-amber-800">
                         Local Currency: ETB
                       </span>

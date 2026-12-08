@@ -2,7 +2,7 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Header } from "@/components/ui/header"
 import { Footer } from "@/components/ui/footer"
-import { MapPin, Home, Search } from "lucide-react"
+import { MapPin, Home, Search } from "@/components/brand/icons"
 
 export default function NotFound() {
   return (

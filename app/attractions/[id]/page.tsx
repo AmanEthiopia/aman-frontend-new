@@ -17,20 +17,8 @@ import { APIError } from "@/lib/api/client"
 import { getMediaUrl } from "@/lib/utils/media"
 import { addRecentlyViewed } from "@/lib/utils/recently-viewed"
 import type { Attraction } from "@/lib/api/content"
-import {
-  MapPin,
-  Phone,
-  Mail,
-  Globe,
-  ArrowLeft,
-  Heart,
-  AlertCircle,
-  Clock,
-  DollarSign,
-  Users,
-  Star,
-  Sparkles,
-} from "lucide-react"
+import { Phone, Mail, ArrowLeft, AlertCircle, Clock, DollarSign, Users, Star } from "lucide-react"
+import { Globe, Heart } from "@/components/brand/icons"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useApp } from "@/lib/contexts/app-context"
 import { AddToItineraryButton } from "@/components/itinerary/add-to-itinerary-button"

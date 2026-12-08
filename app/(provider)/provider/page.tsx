@@ -6,7 +6,6 @@ import Link from "next/link"
 import {
   TrendingUp,
   TrendingDown,
-  Calendar,
   Users,
   DollarSign,
   Star,
@@ -14,15 +13,12 @@ import {
   CheckCircle2,
   XCircle,
   AlertCircle,
-  ArrowRight,
   Building2,
   Plus,
-  Loader2,
-  MessageSquare,
   RefreshCcw,
-  Sparkles,
-  ShieldCheck,
 } from "lucide-react"
+import { Calendar, ArrowRight, MessageSquare, Sparkles, ShieldCheck, Hotel } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -72,11 +68,11 @@ function StatCard({
             {hasChange && !loading && (
               <div className="mt-1 flex items-center gap-1 text-sm">
                 {isPositive ? (
-                  <TrendingUp className="h-4 w-4 text-green-600" />
+                  <TrendingUp className="h-4 w-4 text-primary" />
                 ) : (
                   <TrendingDown className="h-4 w-4 text-red-600" />
                 )}
-                <span className={isPositive ? "text-green-600" : "text-red-600"}>
+                <span className={isPositive ? "text-primary" : "text-red-600"}>
                   {isPositive ? "+" : ""}{changePct}%
                 </span>
                 <span className="text-muted-foreground">vs last month</span>
@@ -121,7 +117,7 @@ function PendingRequestCard({
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-semibold truncate">{req.guest_name}</span>
               {req.is_new && (
-                <Badge className="bg-green-100 text-green-800 border-green-200 text-xs">New</Badge>
+                <Badge className="bg-accent text-accent-foreground border-primary/30 text-xs">New</Badge>
               )}
             </div>
             <p className="text-sm text-muted-foreground truncate">{req.property_name}</p>
@@ -347,7 +343,7 @@ export default function ProviderDashboard() {
       {totals?.total_properties === 0 && (
         <Card className="border-primary/20 bg-primary/5">
           <CardContent className="flex flex-col items-center justify-center py-8 text-center">
-            <Building2 className="mb-4 h-12 w-12 text-primary" />
+            <Hotel className="mb-4 h-12 w-12 text-primary" />
             <h3 className="text-lg font-semibold">Welcome to Alga Alle Provider!</h3>
             <p className="mt-2 max-w-md text-muted-foreground">
               Start by adding your first property to begin receiving bookings.
@@ -431,7 +427,7 @@ export default function ProviderDashboard() {
               ))
             ) : (
               <div className="py-8 text-center">
-                <CheckCircle2 className="mx-auto mb-2 h-12 w-12 text-green-600" />
+                <CheckCircle2 className="mx-auto mb-2 h-12 w-12 text-primary" />
                 <p className="font-medium">All caught up!</p>
                 <p className="text-sm text-muted-foreground">No pending booking requests</p>
               </div>
@@ -501,8 +497,8 @@ export default function ProviderDashboard() {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardContent className="flex items-center gap-4 pt-6">
-            <div className="rounded-full bg-blue-100 p-3 dark:bg-blue-950">
-              <Building2 className="h-5 w-5 text-blue-600" />
+            <div className="rounded-full bg-accent p-3">
+              <Hotel className="h-5 w-5 text-primary" />
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Total Properties</p>
@@ -512,8 +508,8 @@ export default function ProviderDashboard() {
         </Card>
         <Card>
           <CardContent className="flex items-center gap-4 pt-6">
-            <div className="rounded-full bg-green-100 p-3 dark:bg-green-950">
-              <CheckCircle2 className="h-5 w-5 text-green-600" />
+            <div className="rounded-full bg-accent p-3">
+              <CheckCircle2 className="h-5 w-5 text-primary" />
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Confirmed Bookings</p>
@@ -523,8 +519,8 @@ export default function ProviderDashboard() {
         </Card>
         <Card>
           <CardContent className="flex items-center gap-4 pt-6">
-            <div className="rounded-full bg-purple-100 p-3 dark:bg-purple-950">
-              <Users className="h-5 w-5 text-purple-600" />
+            <div className="rounded-full bg-accent p-3">
+              <Users className="h-5 w-5 text-primary" />
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Total Bookings</p>
@@ -534,8 +530,8 @@ export default function ProviderDashboard() {
         </Card>
         <Card>
           <CardContent className="flex items-center gap-4 pt-6">
-            <div className="rounded-full bg-orange-100 p-3 dark:bg-orange-950">
-              <MessageSquare className="h-5 w-5 text-orange-600" />
+            <div className="rounded-full bg-accent p-3">
+              <MessageSquare className="h-5 w-5 text-primary" />
             </div>
             <div>
               <p className="text-sm text-muted-foreground">Total Reviews</p>

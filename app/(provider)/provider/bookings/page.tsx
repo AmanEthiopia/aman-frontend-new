@@ -2,25 +2,9 @@
 
 import { useState, useEffect, useMemo } from "react"
 import { useRouter } from "next/navigation"
-import {
-  Calendar,
-  Users,
-  Clock,
-  CheckCircle2,
-  XCircle,
-  Search,
-  Loader2,
-  Building2,
-  UtensilsCrossed,
-  Car,
-  Map,
-  Compass,
-  Plus,
-  BedDouble,
-  Minus,
-  User,
-  Mail,
-} from "lucide-react"
+import { AlertCircle, Users, Clock, CheckCircle2, XCircle, Building2, Plus, Minus, Mail } from "lucide-react"
+import { MapPin, Calendar, Search, UtensilsCrossed, Car, Map, BedDouble, User } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -88,7 +72,7 @@ const serviceIcons: Record<BookingServiceType, typeof Building2> = {
   restaurant: UtensilsCrossed,
   trip:       Map,
   driver:     Car,
-  guide:      Compass,
+  guide:      MapPin,
 }
 
 const serviceLabels: Record<BookingServiceType, string> = {
@@ -958,7 +942,7 @@ export default function ProviderBookingsPage() {
             ))
           ) : (
             <div className="py-12 text-center">
-              <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-green-600" />
+              <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-primary" />
               <h3 className="font-semibold">All caught up!</h3>
               <p className="text-muted-foreground">No pending booking requests</p>
             </div>

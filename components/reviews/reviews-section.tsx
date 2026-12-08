@@ -1,7 +1,9 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { Star, Loader2, AlertCircle, User, ThumbsUp, MessageSquare } from "lucide-react"
+import { Star, AlertCircle, ThumbsUp } from "lucide-react"
+import { User, MessageSquare } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { getMediaUrl } from "@/lib/utils/media"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"

@@ -64,27 +64,21 @@ import { getAttractions } from "@/lib/api/content"
 import {
   ArrowLeft,
   AlertCircle,
-  Loader2,
   Plus,
   Trash2,
   GripVertical,
-  Hotel,
-  Utensils,
   Landmark,
   Activity,
-  MapPin,
-  Globe,
   GlobeLock,
   Eye,
-  Calendar,
-  CalendarDays,
   Pencil,
   ImagePlus,
   ChevronUp,
-  ChevronDown,
   Star,
   Upload,
 } from "lucide-react"
+import { Hotel, Utensils, MapPin, Globe, Calendar, CalendarDays, ChevronDown } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 
 const CATEGORIES: { value: PackageCategory; label: string }[] = [
   { value: "city_tour", label: "City Tour" },
@@ -583,7 +577,7 @@ export default function EditPackagePage() {
         </Alert>
       )}
       {successMessage && (
-        <Alert className="border-green-500 bg-green-50 text-green-700">
+        <Alert className="border-primary/30 bg-accent text-accent-foreground">
           <AlertDescription>{successMessage}</AlertDescription>
         </Alert>
       )}
@@ -1158,7 +1152,7 @@ export default function EditPackagePage() {
                               ) : urgent ? (
                                 <Badge variant="destructive">{seatsLeft} left</Badge>
                               ) : (
-                                <Badge variant="outline" className="text-green-600 border-green-300">{seatsLeft} available</Badge>
+                                <Badge variant="outline" className="text-primary border-primary/30">{seatsLeft} available</Badge>
                               )}
                               {!dep.is_active && <Badge variant="outline">Inactive</Badge>}
                             </div>

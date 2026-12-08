@@ -6,24 +6,19 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
   LayoutDashboard,
-  MessageSquare,
   Users,
   Building2,
   Star,
   Flag,
   Settings,
   Bell,
-  Shield,
   LogOut,
   Menu,
-  Home,
-  ChevronDown,
   FileText,
   BarChart3,
   Gavel,
-  AlertTriangle,
-  MapPin,
 } from "lucide-react"
+import { MessageSquare, Shield, Home, ChevronDown, AlertTriangle, MapPin } from "@/components/brand/icons"
 import { cn } from "@/lib/utils"
 import { getMediaUrl } from "@/lib/utils/media"
 import { Button } from "@/components/ui/button"

@@ -3,23 +3,9 @@
 import { useEffect, useState, use } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import {
-  ArrowLeft,
-  Car,
-  MapPin,
-  Users,
-  Globe,
-  Clock,
-  CheckCircle2,
-  XCircle,
-  Star,
-  Loader2,
-  Phone,
-  MessageSquare,
-  Shield,
-  Calendar,
-  Heart,
-} from "lucide-react"
+import { ArrowLeft, Users, Clock, CheckCircle2, XCircle, Star, Phone } from "lucide-react"
+import { Car, MapPin, Globe, MessageSquare, Shield, Calendar, Heart } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Header } from "@/components/ui/header"
 import { Footer } from "@/components/ui/footer"
 import { Button } from "@/components/ui/button"
@@ -105,7 +91,7 @@ export default function TransportDetailPage({ params }: { params: Promise<{ id: 
 
   const coverUrl =
     getMediaUrl(transport.cover_photo_url ?? transport.cover_photo ?? transport.images?.[0]?.url) ||
-    "/car-driver.jpg"
+    "/placeholder.svg"
 
   const rating = transport.average_rating
     ? parseFloat(String(transport.average_rating))
@@ -125,7 +111,7 @@ export default function TransportDetailPage({ params }: { params: Promise<{ id: 
           <div className="absolute bottom-0 left-0 p-6">
             <div className="mb-2 flex flex-wrap gap-2">
               {transport.is_verified && (
-                <Badge className="bg-green-500 text-white">
+                <Badge className="bg-alga text-white">
                   <Shield className="mr-1 h-3 w-3" />
                   Verified
                 </Badge>
@@ -250,7 +236,7 @@ export default function TransportDetailPage({ params }: { params: Promise<{ id: 
                     <div className="mt-4 flex flex-wrap gap-4 text-sm">
                       <div className="flex items-center gap-1.5">
                         {transport.is_airport_pickup ? (
-                          <CheckCircle2 className="h-4 w-4 text-green-600" />
+                          <CheckCircle2 className="h-4 w-4 text-primary" />
                         ) : (
                           <XCircle className="h-4 w-4 text-muted-foreground" />
                         )}
@@ -258,7 +244,7 @@ export default function TransportDetailPage({ params }: { params: Promise<{ id: 
                       </div>
                       <div className="flex items-center gap-1.5">
                         {transport.is_available_24h ? (
-                          <CheckCircle2 className="h-4 w-4 text-green-600" />
+                          <CheckCircle2 className="h-4 w-4 text-primary" />
                         ) : (
                           <XCircle className="h-4 w-4 text-muted-foreground" />
                         )}

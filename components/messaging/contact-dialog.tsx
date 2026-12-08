@@ -2,7 +2,8 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { MessageSquare, Loader2 } from "lucide-react"
+import { MessageSquare } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,

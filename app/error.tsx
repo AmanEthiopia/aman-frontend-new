@@ -3,7 +3,8 @@
 import { useEffect } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
-import { AlertTriangle, RefreshCw, Home } from "lucide-react"
+import { RefreshCw } from "lucide-react"
+import { AlertTriangle, Home } from "@/components/brand/icons"
 
 export default function GlobalError({
   error,

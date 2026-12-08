@@ -1,4 +1,5 @@
-import { Search, Sparkles, CalendarCheck, ThumbsUp } from "lucide-react"
+import { CalendarCheck, ThumbsUp } from "lucide-react"
+import { Search, Sparkles } from "@/components/brand/icons"
 import Link from "next/link"
 
 const steps = [

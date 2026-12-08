@@ -1,4 +1,5 @@
-import { Shield, Users, DollarSign, CheckCircle, Info } from "lucide-react"
+import { Users, DollarSign, CheckCircle, Info } from "lucide-react"
+import { Shield } from "@/components/brand/icons"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 
 interface TrustBadgeProps {

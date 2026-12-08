@@ -9,7 +9,9 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { AlertCircle, CheckCircle2, Loader2, Mail, MessageCircle, Phone } from "lucide-react"
+import { AlertCircle, CheckCircle2, Mail, Phone } from "lucide-react"
+import { MessageCircle } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { submitInquiry } from "@/lib/api/inquiries"
 import { friendlyError } from "@/lib/utils/errors"
 
@@ -96,7 +98,7 @@ export default function ContactPage() {
               <CardContent className="space-y-4">
                 {submitted ? (
                   <div className="py-8 text-center">
-                    <CheckCircle2 className="mx-auto mb-3 h-10 w-10 text-green-600" />
+                    <CheckCircle2 className="mx-auto mb-3 h-10 w-10 text-primary" />
                     <p className="text-lg font-semibold">Message sent!</p>
                     <p className="mt-1 text-sm text-muted-foreground">We&apos;ll get back to you within 24 hours.</p>
                   </div>

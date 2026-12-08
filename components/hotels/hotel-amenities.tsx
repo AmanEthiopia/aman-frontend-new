@@ -1,22 +1,6 @@
 import type React from "react"
-import {
-  Wifi,
-  Car,
-  Utensils,
-  Dumbbell,
-  Waves,
-  Sparkles,
-  Building2,
-  Phone,
-  Plane,
-  Coffee,
-  Shield,
-  Clock,
-  Luggage,
-  Shirt,
-  Mountain,
-  Users,
-} from "lucide-react"
+import { Dumbbell, Waves, Building2, Phone, Plane, Coffee, Clock, Luggage, Shirt, Mountain, Users } from "lucide-react"
+import { Wifi, Car, Utensils, Sparkles, Shield } from "@/components/brand/icons"
 
 // Amenity can be a string or an object from the API
 type AmenityItem = string | {

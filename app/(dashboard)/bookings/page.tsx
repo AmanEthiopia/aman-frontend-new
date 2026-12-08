@@ -5,20 +5,13 @@ import Link from "next/link"
 import Image from "next/image"
 import { getMediaUrl } from "@/lib/utils/media"
 import {
-  Calendar,
-  MapPin,
   Clock,
   Filter,
   Building2,
   CheckCircle2,
   XCircle,
   AlertCircle,
-  Loader2,
-  MessageSquare,
   Phone,
-  Utensils,
-  Car,
-  Compass,
   Package,
   Users,
   CreditCard,
@@ -26,8 +19,9 @@ import {
   Pencil,
   Minus,
   Plus,
-  BedDouble,
 } from "lucide-react"
+import { Calendar, MapPin, MessageSquare, Utensils, Car, Compass, BedDouble, Hotel } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -71,7 +65,7 @@ const statusConfig: Record<BookingStatus, { label: string; icon: typeof Clock; v
     label: "Confirmed",
     icon: CheckCircle2,
     variant: "default",
-    color: "text-green-600",
+    color: "text-primary",
   },
   rejected: {
     label: "Rejected",
@@ -106,11 +100,11 @@ const statusConfig: Record<BookingStatus, { label: string; icon: typeof Clock; v
 }
 
 const bookingTypeConfig = {
-  hotel: { icon: Building2, label: "Hotel", color: "bg-blue-500" },
-  restaurant: { icon: Utensils, label: "Restaurant", color: "bg-orange-500" },
-  package: { icon: Package, label: "Package", color: "bg-green-500" },
-  transport: { icon: Car, label: "Transport", color: "bg-purple-500" },
-  experience: { icon: Compass, label: "Experience", color: "bg-pink-500" },
+  hotel: { icon: Hotel, label: "Hotel", color: "bg-forest" },
+  restaurant: { icon: Utensils, label: "Restaurant", color: "bg-forest" },
+  package: { icon: Package, label: "Package", color: "bg-forest" },
+  transport: { icon: Car, label: "Transport", color: "bg-forest" },
+  experience: { icon: Compass, label: "Experience", color: "bg-forest" },
 }
 
 function getBookingDate(booking: Booking): Date {
@@ -766,8 +760,8 @@ function HotelBookingCard({ booking, onCancel, onModified }: { booking: HotelBoo
               fill
               className="object-cover sm:rounded-l-lg"
             />
-            <div className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-blue-500 px-2 py-0.5 text-xs font-medium text-white">
-              <Building2 className="h-3 w-3" />
+            <div className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-forest px-2 py-0.5 text-xs font-medium text-white">
+              <Hotel className="h-3 w-3" />
               Hotel
             </div>
           </div>
@@ -840,7 +834,7 @@ function HotelBookingCard({ booking, onCancel, onModified }: { booking: HotelBoo
               <div className="flex flex-wrap gap-2">
                 <Link href={`/bookings/hotel/${booking.id}`}>
                   <Button variant="outline" size="sm">
-                    <Building2 className="mr-2 h-4 w-4" />
+                    <Hotel className="mr-2 h-4 w-4" />
                     View Booking
                   </Button>
                 </Link>
@@ -904,7 +898,7 @@ function RestaurantReservationCard({ booking, onCancel }: { booking: RestaurantR
               fill
               className="object-cover sm:rounded-l-lg"
             />
-            <div className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-orange-500 px-2 py-0.5 text-xs font-medium text-white">
+            <div className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-forest px-2 py-0.5 text-xs font-medium text-white">
               <Utensils className="h-3 w-3" />
               Restaurant
             </div>
@@ -1007,7 +1001,7 @@ function PackageBookingCard({ booking, onCancel, onModified }: { booking: Packag
               fill
               className="object-cover sm:rounded-l-lg"
             />
-            <div className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-green-500 px-2 py-0.5 text-xs font-medium text-white">
+            <div className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-alga px-2 py-0.5 text-xs font-medium text-white">
               <Package className="h-3 w-3" />
               Package
             </div>
@@ -1135,11 +1129,11 @@ function TransportBookingCard({ booking, onCancel, onModified }: { booking: Tran
             {photo ? (
               <Image src={photo} alt={b.driver_name || "Driver"} fill className="object-cover sm:rounded-l-lg" />
             ) : (
-              <div className="flex h-full w-full items-center justify-center bg-purple-50 sm:rounded-l-lg">
-                <Car className="h-12 w-12 text-purple-400" />
+              <div className="flex h-full w-full items-center justify-center bg-accent sm:rounded-l-lg">
+                <Car className="h-12 w-12 text-primary" />
               </div>
             )}
-            <div className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-purple-500 px-2 py-0.5 text-xs font-medium text-white">
+            <div className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-forest px-2 py-0.5 text-xs font-medium text-white">
               <Car className="h-3 w-3" />
               Transport
             </div>
@@ -1177,7 +1171,7 @@ function TransportBookingCard({ booking, onCancel, onModified }: { booking: Tran
                 <div className="mt-2 rounded-md bg-muted/50 p-2 text-sm">
                   {b.pickup_location && (
                     <div className="flex items-center gap-2">
-                      <MapPin className="h-4 w-4 text-green-600" />
+                      <MapPin className="h-4 w-4 text-primary" />
                       <span>{b.pickup_location}</span>
                     </div>
                   )}
@@ -1261,10 +1255,10 @@ function GuideBookingCard({ booking, onCancel, onModified }: { booking: GuideBoo
 
   const statusColors: Record<string, string> = {
     pending: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
-    confirmed: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
+    confirmed: "bg-accent text-accent-foreground",
     rejected: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
     cancelled: "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400",
-    completed: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
+    completed: "bg-accent text-accent-foreground",
     expired: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400",
   }
   const statusIcons: Record<string, typeof Clock> = {
@@ -1290,12 +1284,12 @@ function GuideBookingCard({ booking, onCancel, onModified }: { booking: GuideBoo
                 className="object-cover sm:rounded-l-lg"
               />
             ) : (
-              <div className="flex h-full w-full items-center justify-center bg-teal-50 dark:bg-teal-950/20 sm:rounded-l-lg">
-                <Compass className="h-12 w-12 text-teal-400" />
+              <div className="flex h-full w-full items-center justify-center bg-accent sm:rounded-l-lg">
+                <MapPin className="h-12 w-12 text-primary" />
               </div>
             )}
-            <div className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-teal-600 px-2 py-0.5 text-xs font-medium text-white">
-              <Compass className="h-3 w-3" />
+            <div className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-forest px-2 py-0.5 text-xs font-medium text-white">
+              <MapPin className="h-3 w-3" />
               Guide
             </div>
           </div>
@@ -1367,7 +1361,7 @@ function GuideBookingCard({ booking, onCancel, onModified }: { booking: GuideBoo
               <div className="flex flex-wrap gap-2">
                 <Link href={`/guides/${booking.guide.slug}`}>
                   <Button variant="outline" size="sm">
-                    <Compass className="mr-2 h-4 w-4" />
+                    <MapPin className="mr-2 h-4 w-4" />
                     View Guide
                   </Button>
                 </Link>
@@ -1623,7 +1617,7 @@ export default function BookingsPage() {
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => setActiveFilter("hotel")}>
-              <Building2 className="mr-2 h-4 w-4" />
+              <Hotel className="mr-2 h-4 w-4" />
               Hotels ({typeCounts.hotel})
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => setActiveFilter("restaurant")}>
@@ -1732,7 +1726,7 @@ export default function BookingsPage() {
             ))
           ) : (
             <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed py-16 text-center">
-              <Compass className="mb-4 h-12 w-12 text-muted-foreground/50" />
+              <MapPin className="mb-4 h-12 w-12 text-muted-foreground/50" />
               <h3 className="mb-2 text-lg font-semibold">No guide bookings yet</h3>
               <p className="mb-6 max-w-sm text-sm text-muted-foreground">
                 Book a local tour guide, driver, photographer, or interpreter for your Ethiopian adventure.

@@ -2,7 +2,9 @@
 
 import { useState, useEffect, useRef, useCallback } from "react"
 import { useRouter } from "next/navigation"
-import { ArrowLeft, Camera, Loader2, Save, Trash2, User, Check } from "lucide-react"
+import { ArrowLeft, Save, Trash2, Check } from "lucide-react"
+import { Camera, User } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -484,7 +486,7 @@ export default function ProfileEditPage() {
               <div className="flex items-center gap-2">
                 <Input value={user?.email || ""} disabled className="bg-muted" />
                 {user?.is_email_verified && (
-                  <Badge variant="outline" className="text-green-600 shrink-0">Verified</Badge>
+                  <Badge variant="outline" className="text-primary shrink-0">Verified</Badge>
                 )}
               </div>
               <p className="text-xs text-muted-foreground">Email cannot be changed</p>
@@ -503,7 +505,7 @@ export default function ProfileEditPage() {
                   placeholder="+251708029422"
                 />
                 {user?.is_phone_verified ? (
-                  <Badge variant="outline" className="text-green-600 shrink-0">Verified</Badge>
+                  <Badge variant="outline" className="text-primary shrink-0">Verified</Badge>
                 ) : formData.phone && (
                   <Button
                     type="button"

@@ -7,12 +7,9 @@ import {
   ArrowLeft,
   Edit,
   Trash2,
-  UtensilsCrossed,
-  MapPin,
   Clock,
   CheckCircle2,
   XCircle,
-  Loader2,
   Eye,
   EyeOff,
   AlertCircle,
@@ -24,6 +21,8 @@ import {
   ToggleLeft,
   ToggleRight,
 } from "lucide-react"
+import { UtensilsCrossed, MapPin } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -347,7 +346,7 @@ function MenuManagementSection({ restaurantId }: { restaurantId: string }) {
                               </Badge>
                             )}
                             {item.is_available ? (
-                              <Badge variant="outline" className="text-xs text-green-600 border-green-300">Available</Badge>
+                              <Badge variant="outline" className="text-xs text-primary border-primary/30">Available</Badge>
                             ) : (
                               <Badge variant="outline" className="text-xs text-red-600 border-red-300">Sold Out</Badge>
                             )}
@@ -642,7 +641,7 @@ export default function RestaurantDetailPage({ params }: { params: Promise<{ id:
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-2xl font-bold">{restaurant.name}</h1>
               {restaurant.is_verified ? (
-                <Badge className="bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400">
+                <Badge className="bg-accent text-accent-foreground">
                   <CheckCircle2 className="mr-1 h-3 w-3" />
                   Verified
                 </Badge>
@@ -742,7 +741,7 @@ export default function RestaurantDetailPage({ params }: { params: Promise<{ id:
               <div className="flex gap-4 text-sm">
                 <div className="flex items-center gap-1.5">
                   {restaurant.has_dine_in ? (
-                    <CheckCircle2 className="h-4 w-4 text-green-600" />
+                    <CheckCircle2 className="h-4 w-4 text-primary" />
                   ) : (
                     <XCircle className="h-4 w-4 text-muted-foreground" />
                   )}
@@ -750,7 +749,7 @@ export default function RestaurantDetailPage({ params }: { params: Promise<{ id:
                 </div>
                 <div className="flex items-center gap-1.5">
                   {restaurant.has_takeaway ? (
-                    <CheckCircle2 className="h-4 w-4 text-green-600" />
+                    <CheckCircle2 className="h-4 w-4 text-primary" />
                   ) : (
                     <XCircle className="h-4 w-4 text-muted-foreground" />
                   )}
@@ -758,7 +757,7 @@ export default function RestaurantDetailPage({ params }: { params: Promise<{ id:
                 </div>
                 <div className="flex items-center gap-1.5">
                   {restaurant.has_delivery ? (
-                    <CheckCircle2 className="h-4 w-4 text-green-600" />
+                    <CheckCircle2 className="h-4 w-4 text-primary" />
                   ) : (
                     <XCircle className="h-4 w-4 text-muted-foreground" />
                   )}

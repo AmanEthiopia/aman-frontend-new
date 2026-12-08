@@ -1,6 +1,7 @@
 import { Header } from "@/components/ui/header"
 import { Footer } from "@/components/ui/footer"
-import { Shield, Heart, Globe, Users, Sparkles, Building2 } from "lucide-react"
+import { Users, Building2 } from "lucide-react"
+import { Shield, Heart, Globe, Sparkles } from "@/components/brand/icons"
 import Link from "next/link"
 
 const values = [

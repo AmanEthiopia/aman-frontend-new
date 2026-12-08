@@ -17,26 +17,18 @@ import { ShareButton } from "@/components/shared/share-button"
 import { APIError } from "@/lib/api/client"
 import { getMediaUrl } from "@/lib/utils/media"
 import {
-  MapPin,
   ArrowLeft,
-  Heart,
   AlertCircle,
   Clock,
   Users,
   Star,
-  Calendar,
   Check,
-  X,
-  Hotel,
-  Utensils,
   Landmark,
   Activity,
-  Globe,
   ChevronRight,
   Backpack,
-  CalendarDays,
-  AlertTriangle,
 } from "lucide-react"
+import { MapPin, Heart, Calendar, X, Hotel, Utensils, Globe, CalendarDays, AlertTriangle } from "@/components/brand/icons"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useApp } from "@/lib/contexts/app-context"
 import { AddToItineraryButton } from "@/components/itinerary/add-to-itinerary-button"
@@ -234,7 +226,7 @@ function DepartureSelector({ pkg }: { pkg: Package }) {
                         {dep.available_seats} left
                       </Badge>
                     ) : (
-                      <Badge variant="outline" className="text-xs text-green-600 border-green-300">
+                      <Badge variant="outline" className="text-xs text-primary border-primary/30">
                         {dep.available_seats} seats
                       </Badge>
                     )}
@@ -428,7 +420,7 @@ export default function ExperienceDetailPage() {
                           <ul className="space-y-2">
                             {pkg.what_included.map((item, i) => (
                               <li key={i} className="flex items-start gap-2 text-sm">
-                                <Check className="h-4 w-4 text-green-500 mt-0.5 shrink-0" />
+                                <Check className="h-4 w-4 text-primary mt-0.5 shrink-0" />
                                 {item}
                               </li>
                             ))}

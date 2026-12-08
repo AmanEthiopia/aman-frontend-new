@@ -1,19 +1,8 @@
 "use client"
 
 import { useMemo, useRef, useState } from "react"
-import {
-  Search,
-  MessageSquare,
-  Phone,
-  Mail,
-  ChevronRight,
-  Shield,
-  Calendar,
-  CreditCard,
-  User,
-  Building2,
-  ArrowRight,
-} from "lucide-react"
+import { Phone, Mail, ChevronRight, CreditCard, Building2 } from "lucide-react"
+import { Search, MessageSquare, Shield, Calendar, User, ArrowRight } from "@/components/brand/icons"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"

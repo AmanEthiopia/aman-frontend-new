@@ -1,6 +1,6 @@
 import type React from "react"
 import type { Metadata, Viewport } from "next"
-import { Inter, Geist_Mono } from "next/font/google"
+import { Inter, Noto_Sans_Ethiopic, Poppins } from "next/font/google"
 import Script from "next/script"
 import { GoogleAnalytics } from "@next/third-parties/google"
 import "./globals.css"
@@ -10,8 +10,10 @@ import { TestBanner } from "@/components/ui/test-banner"
 import { ThemeProvider } from "@/components/theme-provider"
 import { Toaster } from "@/components/ui/sonner"
 
-const inter = Inter({ subsets: ["latin"] })
-const geistMono = Geist_Mono({ subsets: ["latin"] })
+// Inter for UI, Poppins for display (Maginah's documented fallback), Noto for Amharic
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" })
+const poppins = Poppins({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-poppins", display: "swap" })
+const ethiopic = Noto_Sans_Ethiopic({ subsets: ["ethiopic"], variable: "--font-ethiopic", display: "swap" })
 
 // GA4 Measurement ID. Defaults to the Algalle property; override with
 // NEXT_PUBLIC_GA_MEASUREMENT_ID per environment. Measurement IDs are public.
@@ -44,7 +46,10 @@ export const metadata: Metadata = {
     locale: "en_US",
   },
   icons: {
-    icon: [{ url: "/brand/icon.svg", type: "image/svg+xml" }],
+    icon: [
+      { url: "/brand/icon.svg", type: "image/svg+xml", media: "(prefers-color-scheme: light)" },
+      { url: "/brand/icon-dark.svg", type: "image/svg+xml", media: "(prefers-color-scheme: dark)" },
+    ],
     shortcut: "/brand/icon.svg",
     apple: "/brand/icon.svg",
   },
@@ -52,8 +57,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#0f5132" },
-    { media: "(prefers-color-scheme: dark)", color: "#198754" },
+    { media: "(prefers-color-scheme: light)", color: "#2A8836" },
+    { media: "(prefers-color-scheme: dark)", color: "#0A1810" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -65,7 +70,7 @@ export default function RootLayout({
   children: React.ReactNode
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${poppins.variable} ${ethiopic.variable}`} suppressHydrationWarning>
       <body className="font-sans antialiased">
         {/* Hidden Google Translate widget — reads googtrans cookie on load */}
         <div id="google_translate_element" style={{ display: "none" }} />

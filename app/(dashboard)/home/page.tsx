@@ -2,24 +2,9 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
-import {
-  MapPin,
-  Calendar,
-  ArrowRight,
-  Sparkles,
-  Clock,
-  Building2,
-  UtensilsCrossed,
-  Car,
-  Compass,
-  Phone,
-  Shield,
-  Loader2,
-  AlertCircle,
-  Star,
-  Mountain,
-  Map,
-} from "lucide-react"
+import { Clock, Building2, Phone, AlertCircle, Star, Mountain } from "lucide-react"
+import { MapPin, Calendar, ArrowRight, Sparkles, UtensilsCrossed, Car, Compass, Shield, Map, Hotel, Cities, Search } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -53,7 +38,7 @@ function EmptyState({
   return (
     <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed bg-muted/30 px-6 py-12 text-center">
       <div className="mb-4 rounded-full bg-primary/10 p-4">
-        <Compass className="h-8 w-8 text-primary" />
+        <Map className="h-8 w-8 text-primary" />
       </div>
       <h3 className="mb-2 text-lg font-semibold">{title}</h3>
       <p className="mb-6 max-w-sm text-sm text-muted-foreground">{description}</p>
@@ -112,7 +97,7 @@ function UpcomingTripCard({ booking }: { booking: Booking }) {
     : null
 
   return (
-    <Card className="overflow-hidden">
+    <Card className="gap-0 overflow-hidden py-0">
       <div className="relative h-32 bg-gradient-to-br from-primary/20 to-primary/5">
         {photo ? (
           <img
@@ -122,7 +107,7 @@ function UpcomingTripCard({ booking }: { booking: Booking }) {
           />
         ) : (
           <div className="flex h-full items-center justify-center">
-            <Building2 className="h-10 w-10 text-primary/30" />
+            <Hotel className="h-10 w-10 text-primary/30" />
           </div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-background/90 to-transparent" />
@@ -134,7 +119,7 @@ function UpcomingTripCard({ booking }: { booking: Booking }) {
           </div>
         </div>
       </div>
-      <CardContent className="pt-4">
+      <CardContent className="py-4">
         <div className="mb-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Calendar className="h-4 w-4 text-muted-foreground" />
@@ -237,13 +222,13 @@ export default function HomePage() {
   }
 
   const quickActions = [
-    { icon: Building2, label: "Hotels", href: "/hotels", color: "bg-blue-500/10 text-blue-600" },
-    { icon: UtensilsCrossed, label: "Restaurants", href: "/restaurants", color: "bg-orange-500/10 text-orange-600" },
-    { icon: Car, label: "Transport", href: "/transport", color: "bg-green-500/10 text-green-600" },
-    { icon: Compass, label: "Experiences", href: "/experiences", color: "bg-purple-500/10 text-purple-600" },
-    { icon: Map, label: "Guides", href: "/guides", color: "bg-teal-500/10 text-teal-600" },
-    { icon: Mountain, label: "Attractions", href: "/attractions", color: "bg-amber-500/10 text-amber-600" },
-    { icon: MapPin, label: "Cities", href: "/cities", color: "bg-rose-500/10 text-rose-600" },
+    { icon: Hotel, label: "Hotels", href: "/hotels" },
+    { icon: UtensilsCrossed, label: "Restaurants", href: "/restaurants" },
+    { icon: Car, label: "Transport", href: "/transport" },
+    { icon: Compass, label: "Experiences", href: "/experiences" },
+    { icon: MapPin, label: "Guides", href: "/guides" },
+    { icon: Mountain, label: "Attractions", href: "/attractions" },
+    { icon: Cities, label: "Cities", href: "/cities" },
   ]
 
   if (!isAuthenticated) {
@@ -293,41 +278,33 @@ export default function HomePage() {
 
       {/* AI Assistant Prompt */}
       {FEATURES.AI_CONCIERGE && (
-        <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-background">
-          <CardContent className="flex items-center gap-4 py-4">
-            <div className="rounded-full bg-primary/10 p-3">
-              <Sparkles className="h-6 w-6 text-primary" />
-            </div>
-            <div className="flex-1">
-              <h3 className="font-semibold">Need help planning?</h3>
-              <p className="text-sm text-muted-foreground">Ask Alga Alle AI to craft your perfect Ethiopian itinerary</p>
-            </div>
-            <Link href="/planner">
-              <Button>
-                Start Planning
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
-            </Link>
-          </CardContent>
-        </Card>
+        <Link
+          href="/planner"
+          className="flex items-center gap-4 rounded-xl bg-forest p-5 text-white transition-colors hover:bg-forest-raised md:p-6"
+        >
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-mint text-forest">
+            <Sparkles className="h-6 w-6" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">Ask the AI Planner</span>
+            <span className="block text-sm text-[#BFE3C4]">Tell it your days and budget and it plans the trip</span>
+          </span>
+          <ArrowRight className="h-5 w-5 shrink-0 text-mint" />
+        </Link>
       )}
 
       {/* Quick Actions */}
       <section>
         <h2 className="mb-4 text-lg font-semibold">Discover Ethiopia</h2>
-        <div className="grid grid-cols-4 gap-3 sm:grid-cols-7">
+        <div className="grid grid-cols-4 gap-x-2 gap-y-5 sm:grid-cols-7">
           {quickActions.map((action) => {
             const Icon = action.icon
             return (
-              <Link key={action.href} href={action.href}>
-                <Card className="cursor-pointer transition-all hover:border-primary/50 hover:shadow-md">
-                  <CardContent className="flex flex-col items-center gap-3 py-6">
-                    <div className={`rounded-full p-3 ${action.color}`}>
-                      <Icon className="h-6 w-6" />
-                    </div>
-                    <span className="font-medium">{action.label}</span>
-                  </CardContent>
-                </Card>
+              <Link key={action.href} href={action.href} className="group flex min-w-0 flex-col items-center gap-2">
+                <span className="flex h-14 w-14 items-center justify-center rounded-2xl border bg-card text-primary transition-colors group-hover:border-forest group-hover:bg-forest group-hover:text-white md:h-16 md:w-16">
+                  <Icon className="h-6 w-6 md:h-7 md:w-7" />
+                </span>
+                <span className="max-w-full truncate text-xs font-medium md:text-sm">{action.label}</span>
               </Link>
             )
           })}
@@ -402,8 +379,8 @@ export default function HomePage() {
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             {featuredAttractions.map((attraction) => (
               <Link key={attraction.id} href={`/attractions/${attraction.slug || attraction.id}`}>
-                <Card className="group cursor-pointer overflow-hidden transition-all hover:border-primary/50 hover:shadow-md">
-                  <div className="relative h-36 bg-gradient-to-br from-amber-100 to-amber-50">
+                <Card className="group cursor-pointer gap-0 overflow-hidden py-0 transition-all hover:border-primary/50 hover:shadow-md">
+                  <div className="relative h-36 bg-muted">
                     {attraction.photo_url ? (
                       <img
                         src={getMediaUrl(attraction.photo_url)}
@@ -412,11 +389,11 @@ export default function HomePage() {
                       />
                     ) : (
                       <div className="flex h-full items-center justify-center">
-                        <Mountain className="h-10 w-10 text-amber-400" />
+                        <Mountain className="h-10 w-10 text-muted-foreground/40" />
                       </div>
                     )}
                     {attraction.category && (
-                      <div className="absolute left-2 top-2 rounded-full bg-amber-500/90 px-2 py-0.5 text-[10px] font-medium capitalize text-white">
+                      <div className="absolute left-2 top-2 rounded-full bg-forest px-2 py-0.5 text-[10px] font-medium capitalize text-white">
                         {attraction.category}
                       </div>
                     )}
@@ -454,21 +431,21 @@ export default function HomePage() {
       </section>
 
       {/* Safety & Trust Card */}
-      <Card className="border-green-200 bg-green-50/50 dark:border-green-900 dark:bg-green-950/20">
+      <Card className="border-primary/30 bg-accent">
         <CardContent className="flex items-start gap-4 py-4">
-          <div className="rounded-full bg-green-100 p-2 dark:bg-green-900">
-            <Shield className="h-5 w-5 text-green-600 dark:text-green-400" />
+          <div className="rounded-full bg-accent p-2">
+            <Shield className="h-5 w-5 text-primary" />
           </div>
           <div className="flex-1">
-            <h3 className="font-semibold text-green-800 dark:text-green-200">Travel with confidence</h3>
-            <p className="mt-1 text-sm text-green-700 dark:text-green-300">
+            <h3 className="font-semibold text-accent-foreground">Travel with confidence</h3>
+            <p className="mt-1 text-sm text-accent-foreground">
               All Alga Alle listings are verified. 24/7 support available for emergencies.
             </p>
           </div>
           <Button
             variant="outline"
             size="sm"
-            className="border-green-300 bg-transparent text-green-700 hover:bg-green-100 dark:border-green-700 dark:text-green-300 dark:hover:bg-green-900"
+            className="border-primary/30 bg-transparent text-accent-foreground hover:bg-accent"
           >
             <Phone className="mr-2 h-4 w-4" />
             Emergency
@@ -503,15 +480,15 @@ export default function HomePage() {
                 `/experiences/${item.slug || item.id}`
 
               const typeColors: Record<string, string> = {
-                hotel: "bg-blue-500/90",
-                attraction: "bg-amber-500/90",
-                restaurant: "bg-orange-500/90",
-                experience: "bg-purple-500/90",
+                hotel: "bg-forest",
+                attraction: "bg-forest",
+                restaurant: "bg-forest",
+                experience: "bg-forest",
               }
 
               return (
                 <Link key={`${item.type}-${item.id}`} href={href}>
-                  <Card className="group cursor-pointer overflow-hidden transition-all hover:border-primary/50 hover:shadow-md">
+                  <Card className="group cursor-pointer gap-0 overflow-hidden py-0 transition-all hover:border-primary/50 hover:shadow-md">
                     <div className="relative h-28 bg-muted">
                       {item.imageUrl ? (
                         <img
@@ -521,7 +498,7 @@ export default function HomePage() {
                         />
                       ) : (
                         <div className="flex h-full items-center justify-center">
-                          <Compass className="h-8 w-8 text-muted-foreground/40" />
+                          <Hotel className="h-8 w-8 text-muted-foreground/40" />
                         </div>
                       )}
                       <div className={`absolute left-2 top-2 rounded-full px-2 py-0.5 text-[10px] font-medium capitalize text-white ${typeColors[item.type] ?? "bg-primary/90"}`}>
@@ -545,7 +522,7 @@ export default function HomePage() {
         ) : (
           <Card className="border-dashed">
             <CardContent className="py-10 text-center">
-              <Compass className="mx-auto mb-2 h-8 w-8 text-muted-foreground" />
+              <Search className="mx-auto mb-2 h-8 w-8 text-muted-foreground" />
               <p className="font-medium">Nothing here yet</p>
               <p className="mt-1 text-sm text-muted-foreground">
                 Browse hotels, attractions, or restaurants — they'll appear here for quick access

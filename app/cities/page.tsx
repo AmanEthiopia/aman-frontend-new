@@ -2,8 +2,12 @@
 
 import { useEffect, useState, useCallback, useRef } from "react"
 import Link from "next/link"
-import { Compass, Loader2, AlertCircle, Hotel, Utensils, Map, Search } from "lucide-react"
+import { AlertCircle } from "lucide-react"
+import { Search, Cities } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Header } from "@/components/ui/header"
+import { CityCard } from "@/components/shared/city-card"
+import { citySummary } from "@/lib/utils/city-summary"
 import { Footer } from "@/components/ui/footer"
 import { FloatingAIAssistant } from "@/components/ai/floating-assistant"
 import { Alert, AlertDescription } from "@/components/ui/alert"
@@ -174,7 +178,7 @@ export default function CitiesPage() {
             ) : cities.length === 0 ? (
               <div className="flex min-h-[400px] items-center justify-center">
                 <div className="text-center">
-                  <Compass className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
+                  <Cities className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
                   <h3 className="mb-2 text-lg font-semibold">No cities found</h3>
                   <p className="text-sm text-muted-foreground">Cities will appear here once added by admin</p>
                 </div>
@@ -190,64 +194,17 @@ export default function CitiesPage() {
             ) : (
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {filteredCities.map((city) => {
-                  const counts = liveCounts[city.slug]
+                  const c = liveCounts[city.slug]
                   return (
-                    <Link
+                    <CityCard
                       key={city.id}
-                      href={`/cities/${city.slug}`}
-                      className="group relative overflow-hidden rounded-xl border border-border bg-card transition-shadow hover:shadow-xl"
-                    >
-                      <div className="aspect-[4/3] overflow-hidden">
-                        <img
-                          src={getMediaUrl(city.cover_photo_url) || "/placeholder.svg"}
-                          alt={city.name}
-                          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                        />
-                      </div>
-                      <div className="absolute inset-0 bg-gradient-to-t from-foreground/80 via-foreground/20 to-transparent" />
-                      <div className="absolute bottom-0 left-0 right-0 p-6">
-                        <h2 className="text-2xl font-bold text-white">{city.name}</h2>
-                        {city.nickname && (
-                          <p className="text-sm font-medium text-white/90">{city.nickname}</p>
-                        )}
-                        <p className="text-white/80">{city.country}</p>
-                        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-white/80">
-                          {counts?.loading ? (
-                            <>
-                              {[Hotel, Utensils, Compass, Map].map((Icon, i) => (
-                                <span key={i} className="inline-flex items-center gap-1">
-                                  {i > 0 && <span className="text-white/50 -ml-1">•</span>}
-                                  <Icon className="h-3 w-3" />
-                                  <span className="inline-block h-3 w-4 animate-pulse rounded bg-white/30" />
-                                </span>
-                              ))}
-                            </>
-                          ) : (
-                            <>
-                              <span className="inline-flex items-center gap-1">
-                                <Hotel className="h-3 w-3" />
-                                {counts?.hotels ?? city.hotels_count ?? 0} Hotels
-                              </span>
-                              <span className="text-white/50">•</span>
-                              <span className="inline-flex items-center gap-1">
-                                <Utensils className="h-3 w-3" />
-                                {counts?.restaurants ?? city.restaurants_count ?? 0} Restaurants
-                              </span>
-                              <span className="text-white/50">•</span>
-                              <span className="inline-flex items-center gap-1">
-                                <Compass className="h-3 w-3" />
-                                {counts?.experiences ?? city.experiences_count ?? 0} Experiences
-                              </span>
-                              <span className="text-white/50">•</span>
-                              <span className="inline-flex items-center gap-1">
-                                <Map className="h-3 w-3" />
-                                {counts?.guides ?? city.guides_count ?? 0} Guides
-                              </span>
-                            </>
-                          )}
-                        </div>
-                      </div>
-                    </Link>
+                      city={city}
+                      summary={
+                        c && !c.loading
+                          ? citySummary(c)
+                          : null
+                      }
+                    />
                   )
                 })}
               </div>

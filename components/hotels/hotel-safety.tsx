@@ -1,4 +1,4 @@
-import { Shield, AlertTriangle } from "lucide-react"
+import { Shield, AlertTriangle } from "@/components/brand/icons"
 
 interface HotelSafetyProps {
   safetyNotes: string | null

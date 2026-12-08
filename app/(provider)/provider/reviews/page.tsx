@@ -1,16 +1,9 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import {
-  Star,
-  MessageSquare,
-  ThumbsUp,
-  Filter,
-  Loader2,
-  AlertCircle,
-  Shield,
-  ChevronDown,
-} from "lucide-react"
+import { Star, ThumbsUp, Filter, AlertCircle } from "lucide-react"
+import { MessageSquare, Shield } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -85,14 +78,14 @@ function ReviewCard({
   const isAdminReview = review.is_admin_verification
 
   return (
-    <Card className={cn(isAdminReview && "border-green-200 bg-green-50/30 dark:border-green-900 dark:bg-green-950/20")}>
+    <Card className={cn(isAdminReview && "border-primary/30 bg-accent")}>
       <CardContent className="pt-6">
         <div className="flex items-start gap-4">
           <Avatar>
             <AvatarImage src={getMediaUrl(review.author.avatar_url)} />
             <AvatarFallback>
               {isAdminReview ? (
-                <Shield className="h-5 w-5 text-green-600" />
+                <Shield className="h-5 w-5 text-primary" />
               ) : (
                 review.author.name.slice(0, 2).toUpperCase()
               )}
@@ -105,7 +98,7 @@ function ReviewCard({
                   <h4 className="font-semibold">{review.author.name}</h4>
                   <StarRating rating={review.rating} />
                   {isAdminReview && (
-                    <Badge variant="outline" className="border-green-600 text-green-700">
+                    <Badge variant="outline" className="border-primary/30 text-accent-foreground">
                       <Shield className="mr-1 h-3 w-3" />
                       Alga Alle Verified
                     </Badge>

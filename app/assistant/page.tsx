@@ -1,7 +1,8 @@
 import { Header } from "@/components/ui/header"
 import { Footer } from "@/components/ui/footer"
 import { ChatInterface } from "@/components/assistant/chat-interface"
-import { Sparkles, MessageSquare, Zap, Shield } from "lucide-react"
+import { Zap } from "lucide-react"
+import { Sparkles, MessageSquare, Shield } from "@/components/brand/icons"
 
 const features = [
   {

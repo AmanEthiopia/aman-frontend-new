@@ -6,17 +6,16 @@ import Link from "next/link"
 import {
   Users,
   Building2,
-  MessageSquare,
   Flag,
   Star,
   DollarSign,
   TrendingUp,
-  AlertTriangle,
   CheckCircle2,
   Clock,
   ArrowUpRight,
   ArrowDownRight,
 } from "lucide-react"
+import { MessageSquare, AlertTriangle } from "@/components/brand/icons"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"

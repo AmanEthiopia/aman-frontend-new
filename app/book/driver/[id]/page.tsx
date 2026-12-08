@@ -12,10 +12,9 @@ import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
-import {
-  ArrowLeft, MapPin, Star, Shield, Car,
-  Loader2, CheckCircle, AlertCircle,
-} from "lucide-react"
+import { ArrowLeft, Star, CheckCircle, AlertCircle } from "lucide-react"
+import { MapPin, Shield, Car } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog"
@@ -202,7 +201,7 @@ export default function BookDriverPage() {
         <Header />
         <main className="flex min-h-screen items-center justify-center bg-background">
           <div className="max-w-md text-center">
-            <CheckCircle className="mx-auto mb-4 h-16 w-16 text-green-500" />
+            <CheckCircle className="mx-auto mb-4 h-16 w-16 text-primary" />
             <h1 className="mb-2 text-2xl font-bold">Booking Submitted!</h1>
             <p className="mb-2 text-muted-foreground">
               Your request has been sent to the driver for confirmation.
@@ -377,7 +376,7 @@ export default function BookDriverPage() {
                 <CardContent className="p-4">
                   <div className="mb-4 overflow-hidden rounded-lg">
                     <img
-                      src={photoUrl || "/car-driver.jpg"}
+                      src={photoUrl || "/placeholder.svg"}
                       alt={transport?.name || "Driver"}
                       className="h-40 w-full object-cover"
                     />

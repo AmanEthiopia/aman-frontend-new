@@ -2,17 +2,8 @@
 
 import { useState, useEffect, useCallback } from "react"
 import { useRouter } from "next/navigation"
-import {
-  Bell,
-  Calendar,
-  MessageSquare,
-  Star,
-  CheckCircle2,
-  DollarSign,
-  AlertCircle,
-  Check,
-  Trash2,
-} from "lucide-react"
+import { Bell, Star, CheckCircle2, DollarSign, AlertCircle, Check, Trash2 } from "lucide-react"
+import { Calendar, MessageSquare } from "@/components/brand/icons"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -42,16 +33,16 @@ function getNotificationIcon(type: NotificationType) {
     case "booking_confirmed":
     case "booking_cancelled":
     case "booking_rejected":
-      return <Calendar className="h-5 w-5 text-blue-500" />
+      return <Calendar className="h-5 w-5 text-primary" />
     case "new_message":
-      return <MessageSquare className="h-5 w-5 text-purple-500" />
+      return <MessageSquare className="h-5 w-5 text-primary" />
     case "new_review":
     case "review_response":
       return <Star className="h-5 w-5 text-amber-500" />
     case "payment_received":
-      return <DollarSign className="h-5 w-5 text-green-500" />
+      return <DollarSign className="h-5 w-5 text-primary" />
     case "verification_complete":
-      return <CheckCircle2 className="h-5 w-5 text-green-500" />
+      return <CheckCircle2 className="h-5 w-5 text-primary" />
     default:
       return <AlertCircle className="h-5 w-5 text-muted-foreground" />
   }

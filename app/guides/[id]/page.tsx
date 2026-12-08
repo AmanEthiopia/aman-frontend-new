@@ -11,11 +11,20 @@ import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
-import { 
-  ArrowLeft, Star, MapPin, Languages, Clock, Users, Shield, 
-  Camera, Car, Compass, Mountain, Mic, Sparkles, CheckCircle,
-  Calendar, DollarSign, Award, MessageSquare, ChevronLeft, ChevronRight
+import {
+  ArrowLeft,
+  Star,
+  Clock,
+  Users,
+  Mountain,
+  Mic,
+  CheckCircle,
+  DollarSign,
+  Award,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react"
+import { MapPin, Languages, Shield, Camera, Car, Sparkles, Calendar, MessageSquare, User } from "@/components/brand/icons"
 import { ShareButton } from "@/components/shared/share-button"
 import {
   getGuideBySlug,
@@ -41,7 +50,7 @@ function getMediaUrl(path: string | null | undefined): string {
 }
 
 const SERVICE_TYPE_ICONS: Record<GuideServiceType, React.ReactNode> = {
-  private_tour: <Compass className="h-5 w-5" />,
+  private_tour: <User className="h-5 w-5" />,
   group_tour: <Users className="h-5 w-5" />,
   driver: <Car className="h-5 w-5" />,
   photographer: <Camera className="h-5 w-5" />,
@@ -107,7 +116,7 @@ export default function GuideDetailPage() {
         <Header />
         <main className="flex min-h-screen items-center justify-center bg-background">
           <div className="text-center">
-            <Compass className="mx-auto mb-4 h-16 w-16 text-muted-foreground/50" />
+            <MapPin className="mx-auto mb-4 h-16 w-16 text-muted-foreground/50" />
             <h1 className="mb-2 text-2xl font-bold">Guide Not Found</h1>
             <p className="mb-4 text-muted-foreground">The guide you're looking for doesn't exist.</p>
             <Button onClick={() => router.push("/guides")}>
@@ -182,7 +191,7 @@ export default function GuideDetailPage() {
                 </div>
               ) : (
                 <div className="mb-6 flex aspect-video items-center justify-center rounded-xl bg-muted">
-                  <Compass className="h-16 w-16 text-muted-foreground/30" />
+                  <MapPin className="h-16 w-16 text-muted-foreground/30" />
                 </div>
               )}
 
@@ -283,7 +292,7 @@ export default function GuideDetailPage() {
                   <ul className="space-y-2">
                     {guide.certifications.map((cert, i) => (
                       <li key={i} className="flex items-center gap-2 text-muted-foreground">
-                        <CheckCircle className="h-4 w-4 text-green-500" />
+                        <CheckCircle className="h-4 w-4 text-primary" />
                         {cert}
                       </li>
                     ))}
@@ -376,7 +385,7 @@ export default function GuideDetailPage() {
                   {guide.organizer && (
                     <div className="mt-4 flex items-center gap-3 rounded-lg bg-muted/50 p-3">
                       <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-                        <Compass className="h-5 w-5 text-primary" />
+                        <MapPin className="h-5 w-5 text-primary" />
                       </div>
                       <div>
                         <p className="font-medium">{guide.organizer.name}</p>

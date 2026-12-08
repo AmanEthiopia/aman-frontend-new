@@ -24,30 +24,20 @@ import { APIError } from "@/lib/api/client"
 import { addRecentlyViewed } from "@/lib/utils/recently-viewed"
 import type { Hotel, Room } from "@/lib/types"
 import {
-  MapPin,
   Phone,
   Mail,
-  Globe,
   ArrowLeft,
-  Calendar,
-  Shield,
   Star,
-  Wifi,
-  Car,
-  Utensils,
   Dumbbell,
-  Sparkles,
-  Heart,
   AlertCircle,
   Users,
   Clock,
-  BedDouble,
   CheckCircle2,
   XCircle,
-  Loader2,
   Maximize2,
-  X,
 } from "lucide-react"
+import { MapPin, Globe, Calendar, Shield, Wifi, HotWater, BackupPower, Breakfast, Car, Utensils, Sparkles, Heart, BedDouble } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useApp } from "@/lib/contexts/app-context"
 import { AddToItineraryButton } from "@/components/itinerary/add-to-itinerary-button"
@@ -78,11 +68,21 @@ function getRoomPhoto(room: Room): string | null {
   return getMediaUrl(first.photo_url || first.url) || null
 }
 
-const amenityIcons: Record<string, React.ReactNode> = {
-  WiFi: <Wifi className="h-4 w-4" />,
-  Parking: <Car className="h-4 w-4" />,
-  Restaurant: <Utensils className="h-4 w-4" />,
-  Gym: <Dumbbell className="h-4 w-4" />,
+// Providers type amenity names freely ("Free WiFi", "Wi-Fi"), so match on keywords.
+const AMENITY_ICONS: [RegExp, React.ElementType][] = [
+  [/wi-?\s?fi|internet/i, Wifi],
+  [/hot water|shower|laundry/i, HotWater],
+  [/power|generator|electric/i, BackupPower],
+  [/breakfast/i, Breakfast],
+  [/parking|shuttle|transfer|\bcar\b/i, Car],
+  [/restaurant|dining|\bbar\b|kitchen/i, Utensils],
+  [/gym|fitness/i, Dumbbell],
+  [/security|safe/i, Shield],
+]
+
+function AmenityIcon({ name }: { name: string }) {
+  const Icon = AMENITY_ICONS.find(([re]) => re.test(name))?.[1] ?? CheckCircle2
+  return <Icon className="h-4 w-4 shrink-0 text-primary" />
 }
 
 export default function HotelDetailPage() {
@@ -258,13 +258,13 @@ export default function HotelDetailPage() {
                     />
                   </div>
                 </div>
-                <div className="hidden gap-4 md:grid">
+                <div className="hidden h-[400px] grid-rows-3 gap-4 md:grid">
                   {images.length > 0 ? (
                     images.slice(0, 3).map((image: any, index: number) => (
                       <button
                         key={image.id || index}
                         onClick={() => setSelectedImage(index)}
-                        className={`overflow-hidden rounded-lg border-2 transition-all ${
+                        className={`min-h-0 overflow-hidden rounded-lg border-2 transition-all ${
                           selectedImage === index ? "border-primary" : "border-transparent"
                         }`}
                       >
@@ -299,8 +299,8 @@ export default function HotelDetailPage() {
               <div className="mb-6">
                 <div className="mb-2 flex flex-wrap items-center gap-2">
                   {(hotel.is_verified ?? hotel.isVerified) ? (
-                    <Badge className="flex items-center gap-1 bg-primary text-primary-foreground">
-                      <Shield className="h-3 w-3" />
+                    <Badge className="flex items-center gap-1 bg-accent text-accent-foreground">
+                      <Shield className="size-3.5 text-primary" />
                       Verified
                     </Badge>
                   ) : (
@@ -356,7 +356,7 @@ export default function HotelDetailPage() {
               {/* Amenities */}
               {(hotel.amenities?.length > 0 || hotel.facilities?.length > 0) && (
                 <div className="mb-8">
-                  <h2 className="mb-4 text-lg font-semibold">Amenities</h2>
+                  <h2 className="mb-4 text-xl">What’s ready for you</h2>
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                     {(hotel.amenities || hotel.facilities || []).map((amenity: any, index: number) => {
                       // Handle both string format and object format from API
@@ -370,7 +370,7 @@ export default function HotelDetailPage() {
                       
                       return (
                         <div key={amenityKey} className="flex items-center gap-2 rounded-lg bg-muted/50 p-3">
-                          {amenityIcons[amenityName] || <Sparkles className="h-4 w-4 text-primary" />}
+                          <AmenityIcon name={amenityName} />
                           <span className="text-sm">{amenityName}</span>
                           {isFree && <Badge variant="outline" className="text-xs">Free</Badge>}
                         </div>
@@ -464,7 +464,7 @@ export default function HotelDetailPage() {
                                       </Badge>
                                     )}
                                     {hasDateRange && !allBooked && available !== null && available !== undefined && (
-                                      <Badge variant="secondary" className="text-xs text-green-700 bg-green-50 border-green-200">
+                                      <Badge variant="secondary" className="text-xs text-accent-foreground bg-accent border-primary/30">
                                         <CheckCircle2 className="mr-1 h-3 w-3" />
                                         {available} available
                                       </Badge>
@@ -792,7 +792,7 @@ export default function HotelDetailPage() {
                           const name = typeof amenity === "string" ? amenity : (amenity?.amenity_type || amenity?.name || "")
                           return name ? (
                             <div key={i} className="flex items-center gap-2 rounded-md bg-muted/50 px-3 py-2 text-xs">
-                              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-green-600" />
+                              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-primary" />
                               <span>{name}</span>
                             </div>
                           ) : null
@@ -803,7 +803,7 @@ export default function HotelDetailPage() {
 
                   {/* Availability indicator */}
                   {checkIn && checkOut && checkOut > checkIn && room.available_units !== null && room.available_units !== undefined && (
-                    <div className={`rounded-lg p-3 text-sm ${allBooked ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700"}`}>
+                    <div className={`rounded-lg p-3 text-sm ${allBooked ? "bg-red-50 text-red-700" : "bg-accent text-accent-foreground"}`}>
                       {allBooked
                         ? "This room type is fully booked for your selected dates."
                         : `${room.available_units} unit${room.available_units !== 1 ? "s" : ""} available for your dates.`}

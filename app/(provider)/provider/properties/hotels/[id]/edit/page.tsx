@@ -3,15 +3,9 @@
 import { useState, useEffect, use } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import {
-  ArrowLeft,
-  Loader2,
-  Check,
-  Building2,
-  Clock,
-  MapPin,
-  Star,
-} from "lucide-react"
+import { ArrowLeft, Check, Building2, Clock, Star } from "lucide-react"
+import { MapPin } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"

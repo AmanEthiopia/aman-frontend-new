@@ -5,26 +5,21 @@ import { Header } from "@/components/ui/header"
 import { Footer } from "@/components/ui/footer"
 import {
   Building2,
-  Globe,
-  Shield,
   Users,
   Clock,
   CreditCard,
   FileText,
-  ArrowRight,
   CheckCircle2,
   Mail,
   Star,
   BarChart3,
   Scale,
   Calculator,
-  AlertTriangle,
   TrendingUp,
-  MapPin,
-  MessageCircle,
   Briefcase,
   ExternalLink,
 } from "lucide-react"
+import { Globe, Shield, ArrowRight, AlertTriangle, MessageCircle } from "@/components/brand/icons"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -295,7 +290,7 @@ export default function BusinessPage() {
           <div className="container mx-auto max-w-5xl px-4">
             <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
               <div>
-                <Badge className="mb-4 bg-green-600 text-white">Security First</Badge>
+                <Badge className="mb-4 bg-alga text-white">Security First</Badge>
                 <h2 className="text-3xl font-bold">Trusted by Leading Organizations</h2>
                 <p className="mt-4 text-muted-foreground">
                   Alga Alle provides verified accommodations with enhanced security protocols for diplomatic missions, international organizations, and corporate travelers.
@@ -309,7 +304,7 @@ export default function BusinessPage() {
                     "Compliance with international travel safety standards",
                   ].map((item) => (
                     <li key={item} className="flex items-center gap-3">
-                      <CheckCircle2 className="h-5 w-5 flex-shrink-0 text-green-600" />
+                      <CheckCircle2 className="h-5 w-5 flex-shrink-0 text-primary" />
                       <span className="text-sm">{item}</span>
                     </li>
                   ))}
@@ -407,7 +402,7 @@ export default function BusinessPage() {
               <CardContent className="space-y-4">
                 {submitted ? (
                   <div className="py-8 text-center">
-                    <CheckCircle2 className="mx-auto mb-3 h-10 w-10 text-green-600" />
+                    <CheckCircle2 className="mx-auto mb-3 h-10 w-10 text-primary" />
                     <p className="font-semibold text-lg">Thank you — inquiry received!</p>
                     <p className="mt-1 text-sm text-muted-foreground">Our team will respond within 24 hours.</p>
                   </div>

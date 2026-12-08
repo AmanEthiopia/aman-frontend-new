@@ -125,14 +125,13 @@ function ExperiencesContent() {
                         slug={pkg.slug}
                         type="experience"
                         name={pkg.title}
-                        imageUrl={getMediaUrl(pkg.primary_photo?.photo_url || pkg.photos?.[0]?.photo_url) || "/tour-experience.jpg"}
+                        imageUrl={getMediaUrl(pkg.primary_photo?.photo_url || pkg.photos?.[0]?.photo_url) || "/placeholder.svg"}
                         location={pkg.cities?.map(c => c.city.name).join(" → ") || ""}
                         city={pkg.cities?.[0]?.city.name || ""}
                         description={pkg.short_description || pkg.description || ""}
                         priceDisplay={`$${pkg.price_per_person} / person`}
                         rating={pkg.average_rating ? parseFloat(pkg.average_rating) : 0}
                         reviewCount={pkg.review_count || 0}
-                        isVerified={pkg.is_published}
                         isFeatured={false}
                         tags={[
                           CATEGORY_LABELS[pkg.category] || pkg.category,

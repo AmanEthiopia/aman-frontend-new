@@ -8,10 +8,9 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
-import {
-  Plus, Compass, Star, MapPin, Languages, Clock, Users,
-  MoreHorizontal, Edit, Eye, EyeOff, Trash2, Shield, Loader2
-} from "lucide-react"
+import { Plus, Star, Clock, Users, MoreHorizontal, Edit, Eye, EyeOff, Trash2 } from "lucide-react"
+import { MapPin, Languages, Shield } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -150,7 +149,7 @@ export default function ProviderGuidesPage() {
         </div>
       ) : guides.length === 0 ? (
         <Card className="py-16 text-center">
-          <Compass className="mx-auto mb-4 h-12 w-12 text-muted-foreground/50" />
+          <MapPin className="mx-auto mb-4 h-12 w-12 text-muted-foreground/50" />
           <h3 className="mb-2 text-lg font-semibold">No guide services yet</h3>
           <p className="mb-4 text-muted-foreground">
             Create your first guide service to start receiving bookings

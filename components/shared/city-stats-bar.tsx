@@ -2,7 +2,9 @@
 
 import { useEffect, useState, useCallback } from "react"
 import Link from "next/link"
-import { Hotel, Utensils, Compass, Car, Map, Loader2, RefreshCw } from "lucide-react"
+import { RefreshCw } from "lucide-react"
+import { Hotel, Utensils, Compass, Car, Map } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { getCityDetail, getCities, type City, type CityDetail } from "@/lib/api/content"
 import { searchHotels } from "@/lib/api/hotels"
 import { getRestaurantsPaginated } from "@/lib/api/restaurants"

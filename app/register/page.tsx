@@ -5,15 +5,15 @@ import type React from "react"
 import { useState, Suspense } from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { Header } from "@/components/ui/header"
-import { Footer } from "@/components/ui/footer"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { AuthShell } from "@/components/auth/auth-shell"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Mail, Lock, User, Phone, Loader2, Eye, EyeOff, Building2, AlertCircle, CheckCircle } from "lucide-react"
+import { Mail, Lock, Phone, Eye, EyeOff, Building2, AlertCircle, CheckCircle } from "lucide-react"
+import { User } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { register } from "@/lib/api/auth"
 import { trackSignUp } from "@/lib/analytics"
 import { useAuth } from "@/contexts/auth-context"
@@ -124,44 +124,18 @@ function RegisterForm() {
 
   if (success) {
     return (
-      <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-        <div className="flex min-h-screen flex-col">
-          <Header />
-          <main className="flex flex-1 items-center justify-center px-4 py-12">
-            <Card className="w-full max-w-md">
-              <CardHeader className="text-center">
-                <CheckCircle className="mx-auto h-12 w-12 text-green-500 mb-4" />
-                <CardTitle className="text-2xl">Registration Successful!</CardTitle>
-                <CardDescription>Please verify your email to continue</CardDescription>
-              </CardHeader>
-              <CardContent className="text-center space-y-4">
-                <p className="text-sm text-muted-foreground">
-                  We've sent a verification code to <strong>{formData.email}</strong>
-                </p>
-                <p className="text-sm text-muted-foreground">The code expires in 15 minutes.</p>
-                <Button asChild className="w-full">
-                  <Link href={`/verify-email?email=${encodeURIComponent(formData.email)}`}>Verify Email Now</Link>
-                </Button>
-              </CardContent>
-            </Card>
-          </main>
-          <Footer />
-        </div>
-      </GoogleOAuthProvider>
+      <AuthShell title="You’re in. Check your email." description={<>We sent a verification code to <strong>{formData.email}</strong>. It expires in 15 minutes.</>}>
+        <Button asChild size="lg" className="w-full">
+          <Link href={`/verify-email?email=${encodeURIComponent(formData.email)}`}>Verify email</Link>
+        </Button>
+      </AuthShell>
     )
   }
 
   return (
     <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-      <div className="flex min-h-screen flex-col">
-        <Header />
-        <main className="flex flex-1 items-center justify-center px-4 py-12">
-          <Card className="w-full max-w-md">
-            <CardHeader className="text-center">
-              <CardTitle className="text-2xl">Create Account</CardTitle>
-              <CardDescription>Join Alga Alle to discover trusted travel in Ethiopia</CardDescription>
-            </CardHeader>
-            <CardContent>
+      <AuthShell title="Make your bed here." description="Create an account to book stays, or to host them.">
+            <div>
               {error && (
                 <Alert variant="destructive" className="mb-4">
                   <AlertCircle className="h-4 w-4" />
@@ -233,7 +207,7 @@ function RegisterForm() {
                     <div className="w-full border-t border-border" />
                   </div>
                   <div className="relative flex justify-center text-xs uppercase">
-                    <span className="bg-card px-2 text-muted-foreground">Or register with email</span>
+                    <span className="bg-background px-2 text-muted-foreground">Or register with email</span>
                   </div>
                 </div>
 
@@ -384,11 +358,8 @@ function RegisterForm() {
                   Privacy Policy
                 </Link>
               </p>
-            </CardContent>
-          </Card>
-        </main>
-        <Footer />
-      </div>
+            </div>
+      </AuthShell>
     </GoogleOAuthProvider>
   )
 }

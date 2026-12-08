@@ -13,10 +13,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Badge } from "@/components/ui/badge"
-import {
-  ArrowLeft, Calendar, Clock, Users, MapPin, Star, Shield,
-  Loader2, CheckCircle, AlertCircle, Compass
-} from "lucide-react"
+import { ArrowLeft, Clock, Users, Star, CheckCircle, AlertCircle } from "lucide-react"
+import { MapPin, Shield } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import {
   Dialog,
   DialogContent,
@@ -224,7 +223,7 @@ export default function BookGuidePage() {
         <Header />
         <main className="flex min-h-screen items-center justify-center bg-background">
           <div className="max-w-md text-center">
-            <CheckCircle className="mx-auto mb-4 h-16 w-16 text-green-500" />
+            <CheckCircle className="mx-auto mb-4 h-16 w-16 text-primary" />
             <h1 className="mb-2 text-2xl font-bold">Booking Submitted!</h1>
             <p className="mb-2 text-muted-foreground">
               Your booking request has been sent to the guide for confirmation.
@@ -446,7 +445,7 @@ export default function BookGuidePage() {
                       {cityNames}
                     </div>
                     <div className="flex items-center gap-2">
-                      <Compass className="h-4 w-4" />
+                      <MapPin className="h-4 w-4" />
                       {SERVICE_TYPE_LABELS[guide?.service_type || "private_tour"]}
                     </div>
                   </div>

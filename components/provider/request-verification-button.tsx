@@ -3,7 +3,9 @@
 import { useEffect, useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Clock, Loader2, ShieldCheck } from "lucide-react"
+import { Clock } from "lucide-react"
+import { ShieldCheck } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { toast } from "sonner"
 import { requestVerification, type PropertyCategory } from "@/lib/api/provider"
 import { getVerificationStatus, type EntityType } from "@/lib/api/verification"
@@ -50,7 +52,7 @@ export function RequestVerificationButton({ category, propertyId, isVerified, is
 
   if (status === "pending" || status === "in_review") {
     return (
-      <Badge variant="outline" className={`gap-1 border-blue-200 text-blue-600 dark:text-blue-400 ${className ?? ""}`}>
+      <Badge variant="outline" className={`gap-1 border-primary/30 text-primary ${className ?? ""}`}>
         <Clock className="h-3 w-3" />
         Verification {status === "in_review" ? "in review" : "requested"}
       </Badge>

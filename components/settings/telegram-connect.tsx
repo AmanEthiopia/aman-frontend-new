@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { Send, Check, Loader2, RefreshCw } from "lucide-react"
+import { Send, Check, RefreshCw } from "lucide-react"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { getTelegramLink, disconnectTelegram, type TelegramLinkStatus } from "@/lib/api/notifications"
@@ -69,7 +70,7 @@ export function TelegramConnect() {
           </div>
         ) : status?.connected ? (
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <span className="inline-flex items-center gap-2 rounded-full bg-green-100 px-3 py-1 text-sm font-medium text-green-700 dark:bg-green-950 dark:text-green-400">
+            <span className="inline-flex items-center gap-2 rounded-full bg-accent px-3 py-1 text-sm font-medium text-accent-foreground">
               <Check className="h-4 w-4" /> Connected
             </span>
             <Button variant="outline" size="sm" onClick={disconnect} disabled={busy}>

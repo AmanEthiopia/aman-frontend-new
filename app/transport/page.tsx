@@ -113,7 +113,7 @@ function TransportContent() {
                         slug={item.slug}
                         type="transport"
                         name={item.name}
-                        imageUrl={getMediaUrl(item.cover_photo || item.images?.[0]?.url) || "/car-driver.jpg"}
+                        imageUrl={getMediaUrl(item.cover_photo || item.images?.[0]?.url) || "/placeholder.svg"}
                         location={item.city_name || item.city?.name || ""}
                         city={item.city_name || item.city?.name || ""}
                         description={item.description || ""}

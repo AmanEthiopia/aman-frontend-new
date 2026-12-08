@@ -2,7 +2,9 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
-import { ArrowLeft, Shield, Smartphone, Key, AlertTriangle, Check, Copy, Monitor, Tablet, Eye, EyeOff, Loader2, X, LogOut } from "lucide-react"
+import { ArrowLeft, Smartphone, Key, Check, Copy, Monitor, Tablet, Eye, EyeOff, LogOut } from "lucide-react"
+import { Shield, AlertTriangle } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Switch } from "@/components/ui/switch"
@@ -230,7 +232,7 @@ export default function SecuritySettingsPage() {
             </div>
             <div className="flex items-center gap-2">
               {is2FAEnabled && (
-                <Badge variant="outline" className="text-green-600 border-green-600">
+                <Badge variant="outline" className="text-primary border-primary/30">
                   <Check className="mr-1 h-3 w-3" />
                   Enabled
                 </Badge>

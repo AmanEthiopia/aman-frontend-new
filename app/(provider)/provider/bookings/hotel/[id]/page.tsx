@@ -6,26 +6,22 @@ import Link from "next/link"
 import Image from "next/image"
 import {
   ArrowLeft,
-  Calendar,
   Clock,
-  MapPin,
   Users,
-  BedDouble,
   Star,
   Phone,
   Mail,
-  MessageSquare,
   CheckCircle2,
   XCircle,
   AlertCircle,
-  Loader2,
   Ban,
   CreditCard,
   Lock,
   Building2,
   Hash,
-  User,
 } from "lucide-react"
+import { Calendar, MapPin, BedDouble, MessageSquare, User } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -61,7 +57,7 @@ const statusConfig: Record<
   { label: string; icon: typeof Clock; variant: "default" | "secondary" | "destructive" | "outline"; color: string }
 > = {
   pending:   { label: "Awaiting Confirmation", icon: Clock,        variant: "secondary",   color: "text-yellow-600" },
-  confirmed: { label: "Confirmed",             icon: CheckCircle2, variant: "default",     color: "text-green-600"  },
+  confirmed: { label: "Confirmed",             icon: CheckCircle2, variant: "default",     color: "text-primary"  },
   rejected:  { label: "Rejected",              icon: XCircle,      variant: "destructive", color: "text-red-600"    },
   cancelled: { label: "Cancelled",             icon: Ban,          variant: "destructive", color: "text-red-600"    },
   completed: { label: "Completed",             icon: CheckCircle2, variant: "outline",     color: "text-muted-foreground" },
@@ -277,8 +273,8 @@ export default function ProviderHotelBookingDetailPage() {
             <div className="flex items-center gap-2 text-sm flex-wrap">
               <span className="text-muted-foreground">Payment:</span>
               <span className={
-                booking.payment_status === "paid" ? "font-medium text-green-600" :
-                booking.payment_status === "refunded" ? "font-medium text-blue-600" :
+                booking.payment_status === "paid" ? "font-medium text-primary" :
+                booking.payment_status === "refunded" ? "font-medium text-primary" :
                 "font-medium text-yellow-600"
               }>
                 {booking.payment_status === "paid" ? "Paid" :
@@ -296,7 +292,7 @@ export default function ProviderHotelBookingDetailPage() {
               <span>Booked on {formatDateTime(booking.created_at)}</span>
             </div>
             {booking.confirmed_at && (
-              <div className="flex items-center gap-2 text-green-600">
+              <div className="flex items-center gap-2 text-primary">
                 <CheckCircle2 className="h-3.5 w-3.5 flex-shrink-0" />
                 <span>Confirmed on {formatDateTime(booking.confirmed_at)}</span>
               </div>

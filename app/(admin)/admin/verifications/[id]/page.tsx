@@ -4,21 +4,17 @@ import { useState, useEffect, use } from "react"
 import Link from "next/link"
 import {
   ArrowLeft,
-  ShieldCheck,
   ShieldX,
   Clock,
-  AlertTriangle,
   Building2,
-  User,
-  Calendar,
   FileText,
   CheckCircle2,
-  Loader2,
   Send,
   RefreshCw,
-  MessageSquare,
   ChevronRight,
 } from "lucide-react"
+import { ShieldCheck, AlertTriangle, Calendar, MessageSquare } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"

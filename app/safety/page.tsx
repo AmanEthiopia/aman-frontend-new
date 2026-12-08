@@ -1,6 +1,7 @@
 import { Header } from "@/components/ui/header"
 import { Footer } from "@/components/ui/footer"
-import { Shield, AlertTriangle, Phone, MapPin, Users, Eye } from "lucide-react"
+import { Phone, Users, Eye } from "lucide-react"
+import { Shield, AlertTriangle, MapPin } from "@/components/brand/icons"
 import Link from "next/link"
 
 export const metadata = {

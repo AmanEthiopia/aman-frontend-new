@@ -5,9 +5,7 @@ import { useState, useEffect, useCallback, useMemo } from "react"
 import {
   TrendingUp,
   DollarSign,
-  Calendar,
   Clock,
-  Loader2,
   RefreshCcw,
   ArrowUpRight,
   ArrowDownRight,
@@ -20,6 +18,8 @@ import {
   CalendarClock,
   Info,
 } from "lucide-react"
+import { Calendar } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -79,11 +79,11 @@ function MetricCard({
             {hasChange && !loading && (
               <div className="mt-1 flex items-center gap-1 text-sm">
                 {isPositive ? (
-                  <ArrowUpRight className="h-3.5 w-3.5 text-green-600" />
+                  <ArrowUpRight className="h-3.5 w-3.5 text-primary" />
                 ) : (
                   <ArrowDownRight className="h-3.5 w-3.5 text-red-600" />
                 )}
-                <span className={isPositive ? "text-green-600" : "text-red-600"}>
+                <span className={isPositive ? "text-primary" : "text-red-600"}>
                   {isPositive ? "+" : ""}{changePct}%
                 </span>
                 <span className="text-muted-foreground text-xs">vs last period</span>
@@ -110,11 +110,11 @@ function TransactionRow({ tx, currency }: { tx: EarningsTransaction; currency: s
   return (
     <div className="flex items-center justify-between rounded-lg border p-4 gap-4">
       <div className="flex items-center gap-4 min-w-0">
-        <div className={`rounded-full p-2 shrink-0 ${isCredit ? "bg-green-100 dark:bg-green-950" : "bg-orange-100 dark:bg-orange-950"}`}>
+        <div className={`rounded-full p-2 shrink-0 ${isCredit ? "bg-accent" : "bg-amber-100 dark:bg-amber-950"}`}>
           {isCredit ? (
-            <DollarSign className="h-4 w-4 text-green-600" />
+            <DollarSign className="h-4 w-4 text-primary" />
           ) : (
-            <Receipt className="h-4 w-4 text-orange-600" />
+            <Receipt className="h-4 w-4 text-amber-600" />
           )}
         </div>
         <div className="min-w-0">
@@ -137,9 +137,9 @@ function TransactionRow({ tx, currency }: { tx: EarningsTransaction; currency: s
       </div>
       <div className="flex items-center gap-3 shrink-0">
         {isFee && (
-          <Badge variant="outline" className="text-xs text-orange-600 border-orange-200">Commission</Badge>
+          <Badge variant="outline" className="text-xs text-amber-600 border-amber-200">Commission</Badge>
         )}
-        <p className={`text-base font-semibold whitespace-nowrap ${isCredit ? "text-green-600" : "text-muted-foreground"}`}>
+        <p className={`text-base font-semibold whitespace-nowrap ${isCredit ? "text-primary" : "text-muted-foreground"}`}>
           {isCredit ? "+" : "−"}{currency} {tx.amount.toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 })}
         </p>
       </div>

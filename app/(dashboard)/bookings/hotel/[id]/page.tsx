@@ -6,23 +6,20 @@ import Link from "next/link"
 import Image from "next/image"
 import {
   ArrowLeft,
-  Calendar,
   Clock,
-  MapPin,
   Users,
-  BedDouble,
   Star,
   Phone,
   Mail,
-  MessageSquare,
   CheckCircle2,
   XCircle,
   AlertCircle,
-  Loader2,
   Ban,
   CreditCard,
   ExternalLink,
 } from "lucide-react"
+import { MapPin, BedDouble, MessageSquare } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -42,7 +39,7 @@ import { toast } from "sonner"
 
 const statusConfig: Record<BookingStatus, { label: string; icon: typeof Clock; variant: "default" | "secondary" | "destructive" | "outline"; color: string }> = {
   pending:   { label: "Pending Confirmation", icon: Clock,         variant: "secondary",   color: "text-yellow-600" },
-  confirmed: { label: "Confirmed",             icon: CheckCircle2,  variant: "default",     color: "text-green-600"  },
+  confirmed: { label: "Confirmed",             icon: CheckCircle2,  variant: "default",     color: "text-primary"  },
   rejected:  { label: "Rejected",              icon: XCircle,       variant: "destructive", color: "text-red-600"    },
   cancelled: { label: "Cancelled",             icon: Ban,           variant: "destructive", color: "text-red-600"    },
   completed: { label: "Completed",             icon: CheckCircle2,  variant: "outline",     color: "text-muted-foreground" },
@@ -189,7 +186,7 @@ export default function HotelBookingDetailPage() {
               <CreditCard className="h-4 w-4 text-muted-foreground" />
               <span className="text-sm">
                 Payment status:{" "}
-                <span className={booking.payment_status === "paid" ? "font-medium text-green-600" : "font-medium text-yellow-600"}>
+                <span className={booking.payment_status === "paid" ? "font-medium text-primary" : "font-medium text-yellow-600"}>
                   {booking.payment_status === "paid" ? "Paid" : "Payment required"}
                 </span>
               </span>

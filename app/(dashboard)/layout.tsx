@@ -4,7 +4,8 @@ import type { ReactNode } from "react"
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { Home, Calendar, Map, MessageSquare, Settings, Bell, Heart } from "lucide-react"
+import { Settings, Bell } from "lucide-react"
+import { Home, Calendar, Map, MessageSquare, Heart } from "@/components/brand/icons"
 import { cn } from "@/lib/utils"
 import { getMediaUrl } from "@/lib/utils/media"
 import { Button } from "@/components/ui/button"
@@ -65,12 +66,12 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
   return (
     <ProtectedRoute>
-      <div className="min-h-screen bg-muted/30">
+      <div className="min-h-screen bg-muted">
         {/* Top Navigation Bar */}
         <header className="sticky top-0 z-50 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-          <div className="container flex h-16 items-center justify-between">
+          <div className="container mx-auto flex h-16 items-center justify-between px-4">
             <Link href="/" className="flex items-center gap-2" aria-label="Alga Alle home">
-              <AlgaAleWordmark size={36} />
+              <AlgaAleWordmark size={30} />
             </Link>
 
             <nav className="hidden items-center gap-1 md:flex">
@@ -80,11 +81,11 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                 return (
                   <Link key={item.href} href={item.href}>
                     <Button
-                      variant={isActive ? "secondary" : "ghost"}
+                      variant="ghost"
                       size="sm"
-                      className={cn("gap-2", isActive && "bg-primary/10 text-primary")}
+                      className={cn("h-10 gap-2 px-3.5 [&_svg]:text-muted-foreground", isActive && "bg-accent text-primary hover:text-primary [&_svg]:text-primary")}
                     >
-                      <Icon className="h-4 w-4" />
+                      <Icon className="size-5" />
                       {item.label}
                       {item.badge !== undefined && item.badge > 0 && (
                         <Badge variant="destructive" className="h-5 min-w-5 px-1.5">
@@ -134,11 +135,11 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "relative flex flex-col items-center gap-1 px-3 py-2 text-xs transition-colors",
+                    "relative flex flex-col items-center gap-1 px-3 py-2 text-[11px] font-semibold transition-colors",
                     isActive ? "text-primary" : "text-muted-foreground",
                   )}
                 >
-                  <Icon className="h-5 w-5" />
+                  <Icon className="size-6" />
                   <span>{item.label}</span>
                   {item.badge !== undefined && item.badge > 0 && (
                     <span className="absolute -right-1 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] text-destructive-foreground">

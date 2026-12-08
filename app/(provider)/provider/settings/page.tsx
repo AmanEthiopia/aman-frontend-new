@@ -1,11 +1,9 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
-import {
-  User, Building2, Bell, CreditCard, Shield,
-  Camera, Save, Loader2, Mail, Phone, Globe, MapPin,
-  AlertTriangle, CheckCircle2, Eye, EyeOff, Lock,
-} from "lucide-react"
+import { Building2, Bell, CreditCard, Save, Mail, Phone, CheckCircle2, Eye, EyeOff, Lock } from "lucide-react"
+import { User, Shield, Camera, Globe, MapPin, AlertTriangle } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
@@ -406,7 +404,7 @@ export default function ProviderSettingsPage() {
               <div className="ml-auto text-right">
                 <Badge variant="secondary">Provider</Badge>
                 {user?.is_email_verified && (
-                  <p className="mt-1 flex items-center gap-1 text-xs text-green-600">
+                  <p className="mt-1 flex items-center gap-1 text-xs text-primary">
                     <CheckCircle2 className="h-3 w-3" />
                     Email verified
                   </p>

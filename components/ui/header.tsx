@@ -11,36 +11,14 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import {
-  Menu,
-  X,
-  Globe,
-  User,
-  LogIn,
-  Hotel,
-  Utensils,
-  Car,
-  Compass,
-  Sparkles,
-  LayoutDashboard,
-  Building2,
-  ChevronDown,
-  LogOut,
-  Map,
-  MapPin,
-  Crown,
-} from "lucide-react"
+import { Menu, LayoutDashboard, Building2, LogOut } from "lucide-react"
+import { X, Globe, User, Hotel, Utensils, Car, Compass, Sparkles, ChevronDown, Map, MapPin, Crown } from "@/components/brand/icons"
 import { useState, useEffect } from "react"
 import { useAuth } from "@/contexts/auth-context"
 import { useApp } from "@/lib/contexts/app-context"
 import { FEATURES } from "@/lib/config/features"
 
-interface HeaderProps {
-  /** "overlay": transparent with white text over a full-bleed hero until the page scrolls (home page). */
-  variant?: "default" | "overlay"
-}
-
-export function Header({ variant = "default" }: HeaderProps = {}) {
+export function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const [isScrolled, setIsScrolled] = useState(false)
 
@@ -77,9 +55,7 @@ export function Header({ variant = "default" }: HeaderProps = {}) {
     ...(FEATURES.ATTRACTIONS ? [{ href: "/attractions", label: "Attractions", icon: MapPin }] : []),
   ]
 
-  const isOverlayVariant = variant === "overlay"
-  const overlay = isOverlayVariant && !isScrolled && !isMenuOpen
-  const navButton = overlay ? "text-white hover:bg-white/10 hover:text-white" : ""
+  const navButton = "px-3 text-[15px] font-medium hover:bg-transparent hover:text-primary"
 
   const localeMenu = (
     <DropdownMenuContent align="end">
@@ -100,21 +76,13 @@ export function Header({ variant = "default" }: HeaderProps = {}) {
   return (
     <header
       data-scrolled={isScrolled}
-      className={
-        overlay
-          ? "sticky top-0 z-50 w-full border-b border-white/12 bg-transparent text-white transition-colors"
-          : "aman-glass sticky top-0 z-50 w-full border-b border-border/40"
-      }
+      className="aman-glass sticky top-0 z-50 w-full"
     >
       <div
-        className={
-          isOverlayVariant
-            ? "flex h-16 w-full items-center justify-between px-4 lg:h-[84px] lg:px-8 xl:px-[72px]"
-            : "container mx-auto flex h-16 items-center justify-between px-4"
-        }
+        className="flex h-16 w-full items-center justify-between gap-4 px-4 md:px-[5%] lg:h-[72px]"
       >
         <Link href={isProvider ? "/provider" : "/"} className="flex items-center gap-2">
-          <AlgaAleWordmark size={36} reverse={overlay} />
+          <AlgaAleWordmark size={32} />
         </Link>
 
         {/* Desktop Navigation */}
@@ -146,14 +114,13 @@ export function Header({ variant = "default" }: HeaderProps = {}) {
             {FEATURES.AI_PLANNER && (
               <Link href="/planner">
                 <Button variant="ghost" className={`flex items-center gap-1 ${navButton}`}>
-                  <Sparkles className="h-4 w-4" />
+                  <Sparkles className="h-4 w-4 text-primary" />
                   AI Planner
                 </Button>
               </Link>
             )}
             <Link href="/concierge">
               <Button variant="ghost" className={`flex items-center gap-1 ${navButton}`}>
-                <Crown className="h-4 w-4" />
                 Premium
               </Button>
             </Link>
@@ -182,7 +149,7 @@ export function Header({ variant = "default" }: HeaderProps = {}) {
           {isAuthenticated ? (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="sm" className={`gap-2 cursor-pointer ${navButton || "hover:bg-accent"}`}>
+                <Button variant="ghost" size="sm" className={`gap-2 cursor-pointer hover:bg-accent`}>
                   <Link href={isProvider ? "/provider" : "/home"} className="flex h-7 w-7 items-center justify-center rounded-full bg-primary text-primary-foreground hover:ring-2 hover:ring-primary/30 transition-all">
                     <span className="text-xs font-medium">{userName.charAt(0)}</span>
                   </Link>
@@ -265,63 +232,42 @@ export function Header({ variant = "default" }: HeaderProps = {}) {
             </DropdownMenu>
           ) : (
             <div className="flex items-center gap-2">
-              <Button variant="ghost" size="sm" asChild className={navButton}>
+              <Button variant="ghost" asChild className={navButton}>
                 <Link href="/login">
-                  <LogIn className="mr-1 h-4 w-4" />
-                  Sign In
+                  Sign in
                 </Link>
               </Button>
-              <Button
-                size="sm"
-                asChild
-                className={overlay ? "rounded-full bg-white px-5 font-semibold text-[#0F1F14] hover:bg-[#E9F3E6]" : ""}
-              >
+              <Button asChild>
                 <Link href="/register">Register</Link>
               </Button>
             </div>
           )}
         </div>
 
-        {/* Mobile: glass locale + menu buttons over the hero, plain menu toggle elsewhere */}
-        {isOverlayVariant ? (
-          <div className="flex items-center gap-2 lg:hidden">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button
-                  aria-label="Language and currency"
-                  className={
-                    overlay
-                      ? "flex h-11 w-11 items-center justify-center rounded-full border border-white/22 bg-white/14 backdrop-blur-md"
-                      : "flex h-11 w-11 items-center justify-center rounded-full hover:bg-muted"
-                  }
-                >
-                  <Globe className="h-[19px] w-[19px]" />
-                </button>
-              </DropdownMenuTrigger>
-              {localeMenu}
-            </DropdownMenu>
-            <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              aria-label="Toggle menu"
-              className={
-                overlay
-                  ? "flex h-11 w-11 items-center justify-center rounded-full border border-white/22 bg-white/14 backdrop-blur-md"
-                  : "flex h-11 w-11 items-center justify-center rounded-full hover:bg-muted"
-              }
-            >
-              {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
-          </div>
-        ) : (
-          <button className="lg:hidden" onClick={() => setIsMenuOpen(!isMenuOpen)} aria-label="Toggle menu">
-            {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+        {/* Mobile: locale + menu */}
+        <div className="flex items-center gap-1 lg:hidden">
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button aria-label="Language and currency" className="rounded-full bg-muted px-3 py-1.5 text-[13px] font-semibold">
+                {language.toUpperCase()} / {currency}
+              </button>
+            </DropdownMenuTrigger>
+            {localeMenu}
+          </DropdownMenu>
+          <button
+            onClick={() => setIsMenuOpen(!isMenuOpen)}
+            aria-label="Toggle menu"
+            aria-expanded={isMenuOpen}
+            className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-muted"
+          >
+            {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
-        )}
+        </div>
       </div>
 
       {/* Mobile Navigation */}
       {isMenuOpen && (
-        <div className="border-t border-border lg:hidden">
+        <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-border bg-background lg:hidden">
           <nav className="container mx-auto flex flex-col gap-1 px-4 py-4">
             {!isProvider && (
               <>

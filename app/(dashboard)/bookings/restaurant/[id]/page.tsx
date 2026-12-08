@@ -6,21 +6,18 @@ import Link from "next/link"
 import Image from "next/image"
 import {
   ArrowLeft,
-  Calendar,
   Clock,
-  MapPin,
   Users,
   Phone,
   Mail,
-  MessageSquare,
   CheckCircle2,
   XCircle,
   AlertCircle,
-  Loader2,
   Ban,
   ExternalLink,
-  Utensils,
 } from "lucide-react"
+import { MapPin, MessageSquare, Utensils } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -126,8 +123,8 @@ export default function RestaurantBookingDetailPage() {
             className="object-cover"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-orange-50">
-            <Utensils className="h-20 w-20 text-orange-200" />
+          <div className="flex h-full w-full items-center justify-center bg-accent">
+            <Utensils className="h-20 w-20 text-primary" />
           </div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />

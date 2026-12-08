@@ -2,7 +2,7 @@
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
-import { Sparkles, ArrowRight, MessageSquare } from "lucide-react"
+import { Sparkles, ArrowRight, MessageSquare } from "@/components/brand/icons"
 import Link from "next/link"
 import { useApp } from "@/lib/contexts/app-context"
 

@@ -27,29 +27,24 @@ import { getMediaUrl } from "@/lib/utils/media"
 import { APIError } from "@/lib/api/client"
 import type { Restaurant } from "@/lib/types"
 import {
-  MapPin,
   Phone,
   Mail,
-  Globe,
   ArrowLeft,
-  Heart,
   AlertCircle,
   Clock,
   ChevronLeft,
   ChevronRight,
-  Wifi,
   ParkingCircle,
   Truck,
   CalendarCheck,
   Star,
-  Utensils,
-  Shield,
   Minus,
   Plus,
   CheckCircle2,
   Flame,
   ShoppingBag,
 } from "lucide-react"
+import { MapPin, Globe, Heart, Wifi, Utensils, Shield } from "@/components/brand/icons"
 import { useApp } from "@/lib/contexts/app-context"
 import { AddToItineraryButton } from "@/components/itinerary/add-to-itinerary-button"
 import { ReviewsSection } from "@/components/reviews/reviews-section"
@@ -220,7 +215,7 @@ function MenuSection({ slug }: { slug: string }) {
                           {item.dietary_tags.map((tag) => (
                             <span
                               key={tag}
-                              className="rounded-full bg-green-100 px-2 py-0.5 text-xs text-green-700 dark:bg-green-900/30 dark:text-green-400"
+                              className="rounded-full bg-accent px-2 py-0.5 text-xs text-accent-foreground"
                             >
                               {tag === "vegan" ? "🌱" : tag === "vegetarian" ? "🥦" : "✓"} {tag}
                             </span>
@@ -290,9 +285,9 @@ function ReservationForm({ restaurant }: { restaurant: Restaurant }) {
 
   if (confirmed) {
     return (
-      <Card className="border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-950/30">
+      <Card className="border-primary/30 bg-accent">
         <CardContent className="pt-6">
-          <div className="mb-4 flex items-center gap-2 text-green-700 dark:text-green-400">
+          <div className="mb-4 flex items-center gap-2 text-accent-foreground">
             <CheckCircle2 className="h-6 w-6" />
             <span className="text-lg font-semibold">Reservation Submitted!</span>
           </div>

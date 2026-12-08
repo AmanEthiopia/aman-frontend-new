@@ -4,24 +4,9 @@ import { useState, useEffect, use, useRef } from "react"
 import { getMediaUrl } from "@/lib/utils/media"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import {
-  ArrowLeft,
-  Loader2,
-  Check,
-  UtensilsCrossed,
-  Clock,
-  MapPin,
-  Camera,
-  Upload,
-  Trash2,
-  Star,
-  X,
-  Plus,
-  Edit,
-  MoreHorizontal,
-  ChevronUp,
-  ChevronDown,
-} from "lucide-react"
+import { ArrowLeft, Check, Clock, Upload, Trash2, Star, Plus, Edit, MoreHorizontal, ChevronUp } from "lucide-react"
+import { UtensilsCrossed, MapPin, Camera, X, ChevronDown } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"

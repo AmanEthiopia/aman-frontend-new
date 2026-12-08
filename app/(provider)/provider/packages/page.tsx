@@ -33,20 +33,9 @@ import {
   deletePackage,
   type Package,
 } from "@/lib/api/experiences"
-import {
-  Plus,
-  MoreHorizontal,
-  Edit,
-  Eye,
-  Trash2,
-  Calendar,
-  MapPin,
-  AlertCircle,
-  Package as PackageIcon,
-  Globe,
-  GlobeLock,
-  Loader2,
-} from "lucide-react"
+import { Plus, MoreHorizontal, Edit, Eye, Trash2, AlertCircle, Package as PackageIcon, GlobeLock } from "lucide-react"
+import { Calendar, MapPin, Globe } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 
 const CATEGORY_LABELS: Record<string, string> = {
   city_tour: "City Tour",

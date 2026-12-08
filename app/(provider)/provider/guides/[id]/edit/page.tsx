@@ -12,10 +12,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Skeleton } from "@/components/ui/skeleton"
-import { 
-  ArrowLeft, Plus, X, Loader2, Upload, Trash2, MapPin, 
-  Eye, EyeOff, Save, Image as ImageIcon
-} from "lucide-react"
+import { ArrowLeft, Plus, Upload, Trash2, Eye, EyeOff, Save, Image as ImageIcon } from "lucide-react"
+import { X, MapPin } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { 
   getProviderGuideById,
   updateGuide,

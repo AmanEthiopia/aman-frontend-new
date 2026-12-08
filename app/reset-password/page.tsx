@@ -12,7 +12,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Mail, Lock, Loader2, Eye, EyeOff, AlertCircle, CheckCircle, Clock } from "lucide-react"
+import { Mail, Lock, Eye, EyeOff, AlertCircle, CheckCircle, Clock } from "lucide-react"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { resetPassword } from "@/lib/api/auth"
 import { friendlyError } from "@/lib/utils/errors"
 
@@ -74,7 +75,7 @@ function ResetPasswordForm() {
     return (
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CheckCircle className="mx-auto h-12 w-12 text-green-500 mb-4" />
+          <CheckCircle className="mx-auto h-12 w-12 text-primary mb-4" />
           <CardTitle className="text-2xl">Password Reset Successful!</CardTitle>
           <CardDescription>You can now log in with your new password</CardDescription>
         </CardHeader>

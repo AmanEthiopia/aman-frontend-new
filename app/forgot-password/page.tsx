@@ -10,7 +10,8 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Mail, Loader2, AlertCircle, CheckCircle } from "lucide-react"
+import { Mail, AlertCircle, CheckCircle } from "lucide-react"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { forgotPassword } from "@/lib/api/auth"
 
 export default function ForgotPasswordPage() {
@@ -50,7 +51,7 @@ export default function ForgotPasswordPage() {
         <main className="flex flex-1 items-center justify-center px-4 py-12">
           <Card className="w-full max-w-md">
             <CardHeader className="text-center">
-              <CheckCircle className="mx-auto h-12 w-12 text-green-500 mb-4" />
+              <CheckCircle className="mx-auto h-12 w-12 text-primary mb-4" />
               <CardTitle className="text-2xl">Check Your Email</CardTitle>
               <CardDescription>Password reset instructions sent</CardDescription>
             </CardHeader>

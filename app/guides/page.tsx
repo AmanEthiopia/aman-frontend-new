@@ -12,11 +12,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
-import {
-  Search, Star, MapPin, Languages, Clock, Users, Shield,
-  Camera, Car, Compass, Mountain, Mic, Sparkles, ChevronRight,
-  CheckCircle, Globe, Award
-} from "lucide-react"
+import { Star, Clock, Users, Mountain, Mic, ChevronRight, CheckCircle, Award } from "lucide-react"
+import { Search, MapPin, Languages, Shield, Camera, Car, Sparkles, Globe, User } from "@/components/brand/icons"
 import {
   searchGuides,
   type Guide,
@@ -51,7 +48,7 @@ const SERVICE_CATEGORIES: {
   {
     type: "all",
     label: "All Services",
-    icon: Compass,
+    icon: MapPin,
     description: "Browse everything",
     color: "text-primary",
     bgColor: "bg-primary/10",
@@ -59,58 +56,58 @@ const SERVICE_CATEGORIES: {
   {
     type: "private_tour",
     label: "Private Tours",
-    icon: Compass,
+    icon: User,
     description: "Exclusive guided tours",
-    color: "text-blue-600",
-    bgColor: "bg-blue-50 dark:bg-blue-950/30",
+    color: "text-primary",
+    bgColor: "bg-accent",
   },
   {
     type: "group_tour",
     label: "Group Tours",
     icon: Users,
     description: "Meet other travelers",
-    color: "text-green-600",
-    bgColor: "bg-green-50 dark:bg-green-950/30",
+    color: "text-primary",
+    bgColor: "bg-accent",
   },
   {
     type: "driver",
     label: "Drivers",
     icon: Car,
     description: "Safe, local drivers",
-    color: "text-purple-600",
-    bgColor: "bg-purple-50 dark:bg-purple-950/30",
+    color: "text-primary",
+    bgColor: "bg-accent",
   },
   {
     type: "hiking_guide",
     label: "Hiking Guides",
     icon: Mountain,
     description: "Trek & adventure",
-    color: "text-amber-600",
-    bgColor: "bg-amber-50 dark:bg-amber-950/30",
+    color: "text-primary",
+    bgColor: "bg-accent",
   },
   {
     type: "photographer",
     label: "Photographers",
     icon: Camera,
     description: "Capture memories",
-    color: "text-pink-600",
-    bgColor: "bg-pink-50 dark:bg-pink-950/30",
+    color: "text-primary",
+    bgColor: "bg-accent",
   },
   {
     type: "cultural_guide",
     label: "Cultural Guides",
     icon: Sparkles,
     description: "Immersive culture",
-    color: "text-orange-600",
-    bgColor: "bg-orange-50 dark:bg-orange-950/30",
+    color: "text-primary",
+    bgColor: "bg-accent",
   },
   {
     type: "interpreter",
     label: "Interpreters",
-    icon: Mic,
+    icon: Languages,
     description: "Language support",
-    color: "text-teal-600",
-    bgColor: "bg-teal-50 dark:bg-teal-950/30",
+    color: "text-primary",
+    bgColor: "bg-accent",
   },
 ]
 
@@ -121,7 +118,7 @@ function GuideCard({ guide }: { guide: Guide }) {
 
   return (
     <Link href={`/guides/${guide.slug}`}>
-      <Card className="group h-full overflow-hidden border transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg">
+      <Card className="group h-full gap-0 overflow-hidden py-0 border transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg">
         <SafeCardImage
           src={getMediaUrl(photoUrl) || `/placeholder.svg?height=300&width=400&query=tour guide ethiopia ${guide.service_type}`}
           alt={guide.title}
@@ -215,7 +212,7 @@ function GuideCard({ guide }: { guide: Guide }) {
 
 function GuideCardSkeleton() {
   return (
-    <Card className="overflow-hidden">
+    <Card className="gap-0 overflow-hidden py-0">
       <Skeleton className="aspect-[4/3] w-full" />
       <CardContent className="p-4">
         <Skeleton className="mb-2 h-5 w-24 rounded-full" />
@@ -450,7 +447,7 @@ function GuidesContent() {
         ) : (
           <div className="py-20 text-center">
             <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-muted">
-              <Compass className="h-10 w-10 text-muted-foreground/40" />
+              <MapPin className="h-10 w-10 text-muted-foreground/40" />
             </div>
             <h3 className="mb-2 text-xl font-semibold">No guides found</h3>
             <p className="mb-6 text-muted-foreground">
@@ -468,8 +465,8 @@ function GuidesContent() {
             <h2 className="mb-6 text-center text-2xl font-bold">Why Book Through Alga Alle?</h2>
             <div className="grid gap-6 sm:grid-cols-3">
               <div className="flex flex-col items-center gap-3 text-center">
-                <div className="rounded-full bg-green-100 p-4 dark:bg-green-950/40">
-                  <Shield className="h-7 w-7 text-green-600" />
+                <div className="rounded-full bg-accent p-4">
+                  <Shield className="h-7 w-7 text-primary" />
                 </div>
                 <h3 className="font-semibold">Verified & Vetted</h3>
                 <p className="text-sm text-muted-foreground">
@@ -477,8 +474,8 @@ function GuidesContent() {
                 </p>
               </div>
               <div className="flex flex-col items-center gap-3 text-center">
-                <div className="rounded-full bg-blue-100 p-4 dark:bg-blue-950/40">
-                  <Languages className="h-7 w-7 text-blue-600" />
+                <div className="rounded-full bg-accent p-4">
+                  <Languages className="h-7 w-7 text-primary" />
                 </div>
                 <h3 className="font-semibold">Multilingual Experts</h3>
                 <p className="text-sm text-muted-foreground">

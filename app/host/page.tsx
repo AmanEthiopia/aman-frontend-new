@@ -5,10 +5,8 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
 import {
-  Globe,
   Users,
   TrendingUp,
-  Shield,
   Star,
   Briefcase,
   Building2,
@@ -17,10 +15,8 @@ import {
   Mail,
   ExternalLink,
   CheckCircle2,
-  ArrowRight,
-  MapPin,
-  MessageCircle,
 } from "lucide-react"
+import { Globe, Shield, ArrowRight, MapPin, MessageCircle } from "@/components/brand/icons"
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 

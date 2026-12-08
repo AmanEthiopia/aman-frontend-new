@@ -27,21 +27,9 @@ import { APIError } from "@/lib/api/client"
 import { trackBookingRequest } from "@/lib/analytics"
 import { getMediaUrl } from "@/lib/utils/media"
 import { formatRating } from "@/lib/utils"
-import {
-  ArrowLeft,
-  CalendarDays,
-  Users,
-  AlertCircle,
-  CheckCircle,
-  MapPin,
-  Clock,
-  Minus,
-  Plus,
-  Star,
-  Shield,
-  Loader2,
-  AlertTriangle,
-} from "lucide-react"
+import { ArrowLeft, Users, AlertCircle, CheckCircle, Clock, Minus, Plus, Star } from "lucide-react"
+import { CalendarDays, MapPin, Shield, AlertTriangle } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import {
   Dialog,
   DialogContent,
@@ -248,7 +236,7 @@ export default function BookExperiencePage() {
           <div className="container mx-auto px-4 py-12">
             <Card className="mx-auto max-w-lg">
               <CardContent className="pt-8 text-center">
-                <CheckCircle className="mx-auto h-16 w-16 text-green-500" />
+                <CheckCircle className="mx-auto h-16 w-16 text-primary" />
                 <h1 className="mt-4 text-2xl font-bold">Booking Confirmed!</h1>
                 <p className="mt-2 text-muted-foreground">
                   Your booking for <strong>{pkg.title}</strong> has been submitted.
@@ -355,7 +343,7 @@ export default function BookExperiencePage() {
                               {departure.available_seats} seats left
                             </Badge>
                           ) : (
-                            <Badge variant="outline" className="text-green-600 border-green-300">
+                            <Badge variant="outline" className="text-primary border-primary/30">
                               {departure.available_seats} seats available
                             </Badge>
                           )}

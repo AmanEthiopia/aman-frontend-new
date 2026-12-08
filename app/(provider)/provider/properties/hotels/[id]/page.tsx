@@ -10,32 +10,25 @@ import {
   Trash2,
   Plus,
   Star,
-  MapPin,
   Clock,
   Users,
-  Wifi,
-  Car,
-  Utensils,
   Dumbbell,
-  Loader2,
   MoreHorizontal,
   Eye,
   EyeOff,
   CheckCircle2,
   XCircle,
-  Camera,
-  Bed,
   DollarSign,
   AlertCircle,
   Upload,
-  X,
   ImagePlus,
   ChevronUp,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Hash,
 } from "lucide-react"
+import { MapPin, Camera, Bed, X, ChevronDown } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { getRoomUnits, createRoomUnit, updateRoomUnit, deleteRoomUnit } from "@/lib/api/hotels"
 import type { RoomUnit } from "@/lib/types"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -206,7 +199,7 @@ function RoomUnitsSection({ hotelId, roomId }: { hotelId: string; roomId: string
                         className="ml-0.5 text-muted-foreground hover:text-foreground"
                       >
                         {unit.is_active ? (
-                          <CheckCircle2 className="h-3 w-3 text-green-600" />
+                          <CheckCircle2 className="h-3 w-3 text-primary" />
                         ) : (
                           <XCircle className="h-3 w-3" />
                         )}
@@ -1102,7 +1095,7 @@ export default function HotelDetailPage({ params }: { params: Promise<{ id: stri
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-2xl font-bold">{hotel.name}</h1>
               {hotel.is_verified ? (
-                <Badge className="bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400">
+                <Badge className="bg-accent text-accent-foreground">
                   <CheckCircle2 className="mr-1 h-3 w-3" />
                   Verified
                 </Badge>
@@ -1245,7 +1238,7 @@ export default function HotelDetailPage({ params }: { params: Promise<{ id: stri
                   <p className="font-semibold">{hotel.rooms?.length ?? 0}</p>
                 </div>
                 <div className="rounded-lg bg-muted/50 p-3 text-center">
-                  <CheckCircle2 className="mx-auto h-5 w-5 text-green-600" />
+                  <CheckCircle2 className="mx-auto h-5 w-5 text-primary" />
                   <p className="mt-2 text-xs text-muted-foreground">Total Units</p>
                   <p className="font-semibold">
                     {(hotel.rooms ?? []).reduce((sum, r) => sum + (r.total_units ?? (r as any).quantity ?? 0), 0)}

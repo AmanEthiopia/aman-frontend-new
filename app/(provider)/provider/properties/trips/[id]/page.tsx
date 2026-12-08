@@ -8,18 +8,17 @@ import {
   ArrowLeft,
   Edit,
   Trash2,
-  Map,
   Users,
   Clock,
   DollarSign,
   CheckCircle2,
   XCircle,
-  Loader2,
   Eye,
   EyeOff,
-  Globe,
   AlertCircle,
 } from "lucide-react"
+import { Map } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -140,7 +139,7 @@ export default function TripDetailPage({ params }: { params: Promise<{ id: strin
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-2xl font-bold">{trip.name}</h1>
               {trip.is_verified ? (
-                <Badge className="bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400">
+                <Badge className="bg-accent text-accent-foreground">
                   <CheckCircle2 className="mr-1 h-3 w-3" />
                   Verified
                 </Badge>
@@ -264,11 +263,11 @@ export default function TripDetailPage({ params }: { params: Promise<{ id: strin
                 <div className="grid gap-4 sm:grid-cols-2">
                   {trip.included_services && trip.included_services.length > 0 && (
                     <div>
-                      <p className="mb-2 text-sm font-medium text-green-700 dark:text-green-400">Included</p>
+                      <p className="mb-2 text-sm font-medium text-accent-foreground">Included</p>
                       <ul className="space-y-1">
                         {trip.included_services.map((item, i) => (
                           <li key={i} className="flex items-start gap-2 text-sm">
-                            <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-green-600" />
+                            <CheckCircle2 className="mt-0.5 h-4 w-4 flex-shrink-0 text-primary" />
                             {item}
                           </li>
                         ))}
@@ -324,7 +323,7 @@ export default function TripDetailPage({ params }: { params: Promise<{ id: strin
               {trip.group_discount_percentage != null && trip.group_discount_percentage > 0 && (
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-muted-foreground">Group discount</span>
-                  <span className="font-semibold text-green-600">{trip.group_discount_percentage}%</span>
+                  <span className="font-semibold text-primary">{trip.group_discount_percentage}%</span>
                 </div>
               )}
             </CardContent>
@@ -351,7 +350,7 @@ export default function TripDetailPage({ params }: { params: Promise<{ id: strin
                 <span className="text-muted-foreground">Customizable</span>
                 <span>
                   {trip.is_customizable ? (
-                    <CheckCircle2 className="h-4 w-4 text-green-600" />
+                    <CheckCircle2 className="h-4 w-4 text-primary" />
                   ) : (
                     <XCircle className="h-4 w-4 text-muted-foreground" />
                   )}

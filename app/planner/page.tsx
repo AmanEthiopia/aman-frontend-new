@@ -5,25 +5,19 @@ import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
   ArrowLeft,
-  Sparkles,
-  Calendar,
   Users,
-  MapPin,
   Building2,
-  UtensilsCrossed,
-  Camera,
-  Car,
   Clock,
   DollarSign,
-  Heart,
   RefreshCcw,
   Download,
   Share2,
   CheckCircle2,
   Plus,
   Info,
-  Loader2,
 } from "lucide-react"
+import { Sparkles, Calendar, MapPin, UtensilsCrossed, Camera, Car, Heart, Hotel } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -33,7 +27,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { Slider } from "@/components/ui/slider"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Progress } from "@/components/ui/progress"
+import { BedProgress } from "@/components/brand/bed-loader"
+import { cn } from "@/lib/utils"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { AlgaAleMark } from "@/components/brand/alga-ale-logo"
 import {
@@ -85,10 +80,10 @@ const travelStyles = [
 ]
 
 const activityTypeConfig = {
-  hotel: { icon: Building2, color: "bg-blue-500/10 text-blue-600" },
-  restaurant: { icon: UtensilsCrossed, color: "bg-orange-500/10 text-orange-600" },
-  experience: { icon: Camera, color: "bg-purple-500/10 text-purple-600" },
-  transport: { icon: Car, color: "bg-green-500/10 text-green-600" },
+  hotel: { icon: Hotel, color: "bg-accent text-primary" },
+  restaurant: { icon: UtensilsCrossed, color: "bg-accent text-primary" },
+  experience: { icon: Camera, color: "bg-accent text-primary" },
+  transport: { icon: Car, color: "bg-accent text-primary" },
 }
 
 function PlannerForm({ onGenerate }: { onGenerate: (payload: ItineraryRequest) => void }) {
@@ -289,31 +284,29 @@ function PlannerForm({ onGenerate }: { onGenerate: (payload: ItineraryRequest) =
   )
 }
 
+const GENERATING_STEPS = ["Finding places to stay", "Adding transport and guides", "Pricing your trip"]
+
 function GeneratingState({ progress }: { progress: number }) {
-  const steps = [
-    "Analyzing your preferences...",
-    "Finding the best destinations...",
-    "Selecting verified accommodations...",
-    "Crafting unique experiences...",
-    "Optimizing your schedule...",
-    "Finalizing your perfect trip...",
-  ]
-  const currentStep = Math.min(Math.floor(progress / 18), steps.length - 1)
+  const pct = Math.round(progress)
+  const done = pct >= 100
+  const current = done ? GENERATING_STEPS.length : Math.min(Math.floor(pct / 34), GENERATING_STEPS.length - 1)
 
   return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center text-center">
-      <div className="mb-8 relative">
-        <div className="h-24 w-24 rounded-full bg-primary/10 flex items-center justify-center">
-          <AlgaAleMark size={56} title={null} className="animate-pulse" />
+    <div className="flex min-h-[60vh] items-center justify-center">
+      <div className="flex w-full max-w-2xl flex-col gap-[22px] rounded-2xl bg-muted p-6 md:p-8">
+        <div className="flex items-baseline justify-between gap-4">
+          <p role="status" className="text-lg font-semibold">{done ? "Your trip is ready" : "Making your bed…"}</p>
+          <span className="font-display text-[28px] font-bold text-primary">{pct}%</span>
         </div>
-        <div className="absolute inset-0 rounded-full border-4 border-primary/20 border-t-primary animate-spin" />
-      </div>
-      <h2 className="mb-2 text-2xl font-bold">Creating Your Perfect Trip</h2>
-      <p className="mb-2 text-muted-foreground">{steps[currentStep]}</p>
-      <p className="mb-8 text-xs text-muted-foreground">Matching verified hotels, transport, and experiences to your trip.</p>
-      <div className="w-full max-w-md">
-        <Progress value={progress} className="h-2" />
-        <p className="mt-2 text-sm text-muted-foreground">{progress}% complete</p>
+        <BedProgress value={pct} height={44} label="Planner progress" />
+        <ol className="grid gap-3 sm:grid-cols-3">
+          {GENERATING_STEPS.map((step, i) => (
+            <li key={step} className={cn("flex items-center gap-2 text-sm", i <= current ? "font-semibold" : "font-medium text-muted-foreground")}>
+              <span className={cn("size-2.5 shrink-0 rounded-full", i <= current ? "bg-primary" : "bg-[#D5D3CA] dark:bg-border")} />
+              {step}
+            </li>
+          ))}
+        </ol>
       </div>
     </div>
   )
@@ -720,15 +713,15 @@ function GeneratedItinerary({
       </div>
 
       {/* Bottom CTA */}
-      <Card className="border-green-200 bg-green-50/50 dark:border-green-900 dark:bg-green-950/20">
+      <Card className="border-primary/30 bg-accent">
         <CardContent className="flex items-center justify-between py-4 flex-wrap gap-3">
           <div>
-            <h3 className="font-semibold text-green-800 dark:text-green-200">Ready to book?</h3>
-            <p className="text-sm text-green-700 dark:text-green-300">
+            <h3 className="font-semibold text-accent-foreground">Ready to book?</h3>
+            <p className="text-sm text-accent-foreground">
               Save this itinerary, then book hotels, guides, and experiences from your plan
             </p>
           </div>
-          <Button className="bg-green-600 hover:bg-green-700" onClick={handleSaveClick}>
+          <Button className="bg-alga hover:bg-forest" onClick={handleSaveClick}>
             <CheckCircle2 className="mr-2 h-4 w-4" />
             {savedTripId ? "View in My Itinerary" : "Save & Continue"}
           </Button>

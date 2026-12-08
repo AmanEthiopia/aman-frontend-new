@@ -2,19 +2,9 @@
 
 import { useState, useEffect } from "react"
 import Link from "next/link"
-import {
-  Shield,
-  ShieldCheck,
-  ShieldX,
-  Clock,
-  AlertTriangle,
-  Building2,
-  ChevronRight,
-  RefreshCw,
-  Loader2,
-  Search,
-  Filter,
-} from "lucide-react"
+import { ShieldX, Clock, Building2, ChevronRight, RefreshCw, Filter } from "lucide-react"
+import { Shield, ShieldCheck, AlertTriangle, Search } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"

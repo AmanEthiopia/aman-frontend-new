@@ -10,7 +10,9 @@ import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
-import { ArrowLeft, Plus, X, Loader2 } from "lucide-react"
+import { ArrowLeft, Plus } from "lucide-react"
+import { X } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { useDuplicateGuard } from "@/components/provider/use-duplicate-guard"
 import { 
   createGuide,

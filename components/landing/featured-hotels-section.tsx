@@ -2,9 +2,9 @@
 
 import { useEffect, useState } from "react"
 import Link from "next/link"
-import { ArrowRight, Loader2, Hotel, Shield, MapPin, Star } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
+import { ArrowRight, ShieldCheck } from "@/components/brand/icons"
+import { BedPlaceholder } from "@/components/brand/bed-loader"
+import { Skeleton } from "@/components/ui/skeleton"
 import { searchHotels } from "@/lib/api/hotels"
 import { getMediaUrl } from "@/lib/utils/media"
 
@@ -19,75 +19,44 @@ interface ApiHotel {
   images?: { url?: string; photo_url?: string }[]
   average_rating?: string | number
   review_count?: number
-  price_min?: number
   is_verified?: boolean
   is_featured?: boolean
 }
 
 function HotelFeatureCard({ hotel }: { hotel: ApiHotel }) {
-  const imgSrc =
+  const image =
     getMediaUrl(hotel.cover_photo) ||
     getMediaUrl(hotel.images?.[0]?.url) ||
-    getMediaUrl((hotel.images?.[0] as any)?.photo_url) ||
-    "/placeholder.svg?height=280&width=400"
+    getMediaUrl(hotel.images?.[0]?.photo_url)
+  const rating = Number(hotel.average_rating) || 0
+  const meta = [hotel.city_name || hotel.area, rating > 0 ? `${rating.toFixed(1)} ★` : null].filter(Boolean).join(" · ")
 
   return (
-    <Link
-      href={`/hotels/${hotel.slug || hotel.id}`}
-      className="group relative overflow-hidden rounded-xl border border-border bg-card transition-shadow hover:shadow-xl"
-    >
-      <div className="aspect-[16/10] overflow-hidden">
-        <img
-          src={imgSrc}
-          alt={hotel.name}
-          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-        />
-      </div>
-
-      {/* Gradient overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-foreground/75 via-foreground/10 to-transparent" />
-
-      {/* Top badges */}
-      <div className="absolute left-3 top-3 flex gap-2">
+    <Link href={`/hotels/${hotel.slug || hotel.id}`} className="lift flex flex-col gap-2.5">
+      <span className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-xl bg-[#DCDAD2] dark:bg-secondary">
+        {image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={image}
+            alt=""
+            className="h-full w-full object-cover"
+            onError={(e) => {
+              e.currentTarget.onerror = null
+              e.currentTarget.src = "/placeholder.svg"
+            }}
+          />
+        ) : (
+          <BedPlaceholder />
+        )}
         {hotel.is_verified && (
-          <Badge className="flex items-center gap-1 bg-primary text-primary-foreground text-xs">
-            <Shield className="h-3 w-3" />
+          <span className="absolute left-3 top-3 flex items-center gap-1 rounded-full bg-white px-[11px] py-[5px] text-[13px] font-semibold text-forest">
+            <ShieldCheck className="size-3.5 text-[#2A8836]" />
             Verified
-          </Badge>
+          </span>
         )}
-        {hotel.is_featured && (
-          <Badge variant="secondary" className="text-xs">Featured</Badge>
-        )}
-      </div>
-
-      {/* Price range chip */}
-      {hotel.price_min != null && (
-        <div className="absolute right-3 top-3 rounded-full bg-background/90 px-2.5 py-1 text-xs font-semibold text-foreground">
-          From ${hotel.price_min}/night
-        </div>
-      )}
-
-      {/* Bottom info */}
-      <div className="absolute bottom-0 left-0 right-0 p-4">
-        <h3 className="font-bold text-white line-clamp-1 text-base group-hover:underline">
-          {hotel.name}
-        </h3>
-        {(hotel.area || hotel.city_name || (hotel as any).city?.name) && (
-          <div className="mt-1 flex items-center gap-1 text-xs text-white/80">
-            <MapPin className="h-3 w-3 flex-shrink-0" />
-            {[hotel.area, hotel.city_name || (hotel as any).city?.name].filter(Boolean).join(", ")}
-          </div>
-        )}
-        {hotel.average_rating != null && Number(hotel.average_rating) > 0 && (
-          <div className="mt-1 flex items-center gap-1 text-xs text-yellow-300">
-            <Star className="h-3 w-3 fill-yellow-300" />
-            {Number(hotel.average_rating).toFixed(1)}
-            {hotel.review_count != null && hotel.review_count > 0 && (
-              <span className="text-white/70 ml-0.5">({hotel.review_count})</span>
-            )}
-          </div>
-        )}
-      </div>
+      </span>
+      <span className="text-[17px] font-semibold leading-snug">{hotel.name}</span>
+      <span className="-mt-1.5 text-[15px] text-muted-foreground">{meta}</span>
     </Link>
   )
 }
@@ -97,7 +66,7 @@ export function FeaturedHotelsSection() {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    searchHotels({ page_size: 6 })
+    searchHotels({ page_size: 8 })
       .then((res) => {
         // Sort: featured first, then verified, then rest
         const sorted = [...(res.results as unknown as ApiHotel[])].sort((a, b) => {
@@ -107,7 +76,7 @@ export function FeaturedHotelsSection() {
           if (!a.is_verified && b.is_verified) return 1
           return 0
         })
-        setHotels(sorted.slice(0, 6))
+        setHotels(sorted.slice(0, 4))
       })
       .catch(() => {/* silent — section just stays hidden */})
       .finally(() => setLoading(false))
@@ -117,46 +86,29 @@ export function FeaturedHotelsSection() {
   if (!loading && hotels.length === 0) return null
 
   return (
-    <section className="py-20">
-      <div className="container mx-auto px-4">
-        <div className="mb-12 flex items-end justify-between">
-          <div>
-            <span className="mb-4 inline-block rounded-full bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary">
-              Stay
-            </span>
-            <h2 className="text-3xl font-bold tracking-tight md:text-4xl">Featured Hotels</h2>
-            <p className="mt-2 text-muted-foreground">
-              Verified properties across Ethiopia — from boutique lodges to luxury resorts
-            </p>
-          </div>
-          <Button variant="outline" asChild className="hidden bg-transparent sm:flex">
-            <Link href="/hotels">
-              Explore All Hotels
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </Link>
-          </Button>
+    <section className="flex flex-col gap-7 px-4 pt-20 md:px-[5%] lg:pt-28">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="flex flex-col gap-2">
+          <h2 className="text-3xl md:text-[40px] md:leading-tight">Featured hotels</h2>
+          <p className="text-[17px] text-muted-foreground">Places to stay across Ethiopia, from boutique lodges to resorts.</p>
         </div>
-
-        {loading ? (
-          <div className="flex min-h-[300px] items-center justify-center">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-          </div>
-        ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {hotels.map((hotel) => (
-              <HotelFeatureCard key={hotel.id} hotel={hotel} />
-            ))}
-          </div>
-        )}
-
-        <div className="mt-8 text-center sm:hidden">
-          <Button variant="outline" asChild className="bg-transparent">
-            <Link href="/hotels">
-              Explore All Hotels
-              <ArrowRight className="ml-2 h-4 w-4" />
-            </Link>
-          </Button>
-        </div>
+        <Link href="/hotels" className="flex items-center gap-2 font-semibold text-primary hover:underline">
+          View all hotels
+          <ArrowRight className="size-4" />
+        </Link>
+      </div>
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {loading
+          ? Array.from({ length: 4 }, (_, i) => (
+              <div key={i} className="flex flex-col gap-3">
+                <Skeleton className="flex aspect-[4/3] items-center justify-center rounded-xl">
+                  <BedPlaceholder />
+                </Skeleton>
+                <Skeleton className="h-4 w-2/3" />
+                <Skeleton className="h-3.5 w-2/5" />
+              </div>
+            ))
+          : hotels.map((hotel) => <HotelFeatureCard key={hotel.id} hotel={hotel} />)}
       </div>
     </section>
   )

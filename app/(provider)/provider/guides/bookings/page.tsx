@@ -6,10 +6,8 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { 
-  Calendar, Clock, Users, Phone, Mail, MessageSquare, 
-  Check, X, MoreHorizontal, AlertCircle
-} from "lucide-react"
+import { Clock, Users, Phone, Mail, Check, MoreHorizontal, AlertCircle } from "lucide-react"
+import { Calendar, MessageSquare, X } from "@/components/brand/icons"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -42,10 +40,10 @@ import { formatPrice } from "@/lib/utils"
 
 const STATUS_COLORS: Record<GuideBookingStatus, string> = {
   pending: "bg-yellow-100 text-yellow-800",
-  confirmed: "bg-green-100 text-green-800",
+  confirmed: "bg-accent text-accent-foreground",
   rejected: "bg-red-100 text-red-800",
   cancelled: "bg-gray-100 text-gray-800",
-  completed: "bg-blue-100 text-blue-800",
+  completed: "bg-accent text-accent-foreground",
   expired: "bg-amber-100 text-amber-800",
 }
 

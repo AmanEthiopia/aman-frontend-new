@@ -5,7 +5,9 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Send, Loader2, User, MapPin, Shield } from "lucide-react"
+import { Send } from "lucide-react"
+import { User, MapPin, Shield } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import Link from "next/link"
 import type { Hotel } from "@/lib/types/index"
 import { mockHotels } from "@/lib/mock-data/hotels"
@@ -118,8 +120,8 @@ export function ChatInterface() {
   }
 
   const priceRangeLabels: Record<string, { label: string; color: string }> = {
-    budget: { label: "Budget", color: "bg-green-100 text-green-800" },
-    "mid-range": { label: "Mid-Range", color: "bg-blue-100 text-blue-800" },
+    budget: { label: "Budget", color: "bg-accent text-accent-foreground" },
+    "mid-range": { label: "Mid-Range", color: "bg-accent text-accent-foreground" },
     luxury: { label: "Luxury", color: "bg-amber-100 text-amber-800" },
   }
 

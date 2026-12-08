@@ -1,4 +1,5 @@
-import { Shield, CheckCircle2, Users, Clock } from "lucide-react"
+import { CheckCircle2, Users, Clock } from "lucide-react"
+import { Shield } from "@/components/brand/icons"
 import { Badge } from "@/components/ui/badge"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 
@@ -71,7 +72,7 @@ export function BookingProtectionBadge() {
     <TooltipProvider>
       <Tooltip>
         <TooltipTrigger>
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-green-50 px-3 py-1.5 text-sm font-medium text-green-700">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 text-sm font-medium text-accent-foreground">
             <CheckCircle2 className="h-4 w-4" />
             Booking Protected
           </div>

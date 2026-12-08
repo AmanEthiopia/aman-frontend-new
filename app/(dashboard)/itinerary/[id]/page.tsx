@@ -5,25 +5,19 @@ import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
 import {
   Plus,
-  Calendar,
-  MapPin,
   Clock,
   Building2,
-  UtensilsCrossed,
-  Car,
-  Camera,
-  Map,
-  Compass,
   GripVertical,
   Trash2,
   Edit2,
   ArrowLeft,
-  Loader2,
   MoreHorizontal,
   CheckCircle,
   ExternalLink,
   CreditCard,
 } from "lucide-react"
+import { Calendar, MapPin, UtensilsCrossed, Car, Camera, Map, BedDouble, Cities } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -64,12 +58,12 @@ import { getExperiences, type Package } from "@/lib/api/experiences"
 import { searchGuides, type Guide } from "@/lib/api/guides"
 
 const itemTypeConfig: Record<ItemType, { icon: typeof Building2; color: string; label: string }> = {
-  hotel: { icon: Building2, color: "bg-blue-500/10 text-blue-600", label: "Hotel" },
-  restaurant: { icon: UtensilsCrossed, color: "bg-orange-500/10 text-orange-600", label: "Restaurant" },
-  attraction: { icon: Compass, color: "bg-emerald-500/10 text-emerald-600", label: "Attraction" },
-  experience: { icon: Camera, color: "bg-purple-500/10 text-purple-600", label: "Experience" },
-  guide: { icon: Map, color: "bg-indigo-500/10 text-indigo-600", label: "Guide" },
-  transport: { icon: Car, color: "bg-green-500/10 text-green-600", label: "Transport" },
+  hotel: { icon: BedDouble, color: "bg-accent text-primary", label: "Hotel" },
+  restaurant: { icon: UtensilsCrossed, color: "bg-accent text-primary", label: "Restaurant" },
+  attraction: { icon: Cities, color: "bg-accent text-primary", label: "Attraction" },
+  experience: { icon: Camera, color: "bg-accent text-primary", label: "Experience" },
+  guide: { icon: Map, color: "bg-accent text-primary", label: "Guide" },
+  transport: { icon: Car, color: "bg-accent text-primary", label: "Transport" },
   custom: { icon: Calendar, color: "bg-gray-500/10 text-gray-600", label: "Custom" },
 }
 
@@ -164,7 +158,7 @@ function ItineraryItemCard({
           </Button>
         )}
         {item.status === "planned" && (
-          <Button variant="ghost" size="icon" className="h-8 w-8 text-green-600" onClick={onConfirm} title="Mark as confirmed">
+          <Button variant="ghost" size="icon" className="h-8 w-8 text-primary" onClick={onConfirm} title="Mark as confirmed">
             <CheckCircle className="h-4 w-4" />
           </Button>
         )}

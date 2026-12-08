@@ -2,23 +2,9 @@
 
 import { useState, useEffect, useRef, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
-import {
-  Search,
-  MoreHorizontal,
-  Send,
-  Paperclip,
-  Loader2,
-  AlertCircle,
-  Flag,
-  Hotel,
-  Utensils,
-  Compass,
-  Calendar,
-  MessageSquare,
-  Map,
-  Info,
-  Users,
-} from "lucide-react"
+import { MoreHorizontal, Send, Paperclip, AlertCircle, Flag, Info, Users } from "lucide-react"
+import { Search, Hotel, Utensils, Compass, Calendar, MessageSquare, Map } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"

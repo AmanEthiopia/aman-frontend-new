@@ -1,7 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { AlertTriangle, Upload, CheckCircle2 } from "lucide-react"
+import { Upload, CheckCircle2 } from "lucide-react"
+import { AlertTriangle } from "@/components/brand/icons"
 import {
   Dialog,
   DialogContent,
@@ -138,8 +139,8 @@ export function DisputeModal({
         ) : (
           <>
             <div className="flex flex-col items-center py-8 text-center">
-              <div className="mb-4 rounded-full bg-green-100 p-4 dark:bg-green-900">
-                <CheckCircle2 className="h-8 w-8 text-green-600" />
+              <div className="mb-4 rounded-full bg-accent p-4">
+                <CheckCircle2 className="h-8 w-8 text-primary" />
               </div>
               <h3 className="mb-2 text-xl font-semibold">Report Submitted</h3>
               <p className="mb-4 text-muted-foreground">We've received your report and will investigate promptly.</p>

@@ -20,25 +20,20 @@ import { trackBookingRequest } from "@/lib/analytics"
 import { useAuth } from "@/contexts/auth-context"
 import type { Hotel, Room } from "@/lib/types"
 import {
-  Calendar,
-  Loader2,
-  User,
   Mail,
   Phone,
   Users,
-  MessageSquare,
   ArrowLeft,
-  Shield,
-  MapPin,
   Star,
   CheckCircle,
   AlertCircle,
-  BedDouble,
   Minus,
   Plus,
   XCircle,
   UserCheck,
 } from "lucide-react"
+import { Calendar, User, MessageSquare, Shield, MapPin, BedDouble } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import {
   Select,
   SelectContent,
@@ -356,8 +351,8 @@ export default function BookHotelPage() {
         <main className="flex-1">
           <div className="container mx-auto px-4 py-12">
             <div className="mx-auto max-w-lg text-center">
-              <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-green-100">
-                <CheckCircle className="h-10 w-10 text-green-600" />
+              <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-accent">
+                <CheckCircle className="h-10 w-10 text-primary" />
               </div>
               <h1 className="mb-4 text-3xl font-bold">Booking Request Submitted!</h1>
               <p className="mb-6 text-muted-foreground">
@@ -405,7 +400,7 @@ export default function BookHotelPage() {
         <div className="border-b border-border bg-muted/30">
           <div className="container mx-auto px-4 py-4">
             <Link
-              href={`/hotels/${hotel.id}`}
+              href={`/hotels/${hotel.slug || hotel.id}`}
               className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
             >
               <ArrowLeft className="h-4 w-4" />
@@ -539,7 +534,7 @@ export default function BookHotelPage() {
                                   </Badge>
                                 )}
                                 {hasDateRange && !allBooked && available !== null && available !== undefined && (
-                                  <Badge variant="outline" className="text-xs text-green-700 bg-green-50 border-green-200">
+                                  <Badge variant="outline" className="text-xs text-accent-foreground bg-accent border-primary/30">
                                     {available} available
                                   </Badge>
                                 )}
@@ -576,7 +571,7 @@ export default function BookHotelPage() {
                                         title={isAvail ? "Available" : "Booked"}
                                         className={`h-5 w-5 rounded text-[10px] flex items-center justify-center ${
                                           isAvail
-                                            ? "bg-green-100 text-green-700 border border-green-200"
+                                            ? "bg-accent text-accent-foreground border border-primary/30"
                                             : "bg-red-100 text-red-600 border border-red-200"
                                         }`}
                                       >
@@ -725,7 +720,7 @@ export default function BookHotelPage() {
 
                       {/* Gender restriction notice */}
                       {genderRestrictions.length > 0 && (
-                        <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800 flex gap-2">
+                        <div className="rounded-lg border border-primary/30 bg-accent p-3 text-sm text-accent-foreground flex gap-2">
                           <Shield className="h-4 w-4 flex-shrink-0 mt-0.5" />
                           <div>
                             {genderRestrictions.map((r) => (

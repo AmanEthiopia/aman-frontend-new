@@ -3,7 +3,8 @@
 import { useState } from "react"
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
-import { ChevronLeft, ChevronRight, X, Grid3X3 } from "lucide-react"
+import { ChevronLeft, ChevronRight, Grid3X3 } from "lucide-react"
+import { X } from "@/components/brand/icons"
 import type { HotelImage } from "@/lib/types"
 import { getMediaUrl } from "@/lib/utils/media"
 
@@ -23,7 +24,7 @@ export function HotelGallery({ images, hotelName }: HotelGalleryProps) {
           {
             id: "placeholder",
             hotel_id: "",
-            image_url: "/comfortable-hotel-room.png",
+            image_url: "/placeholder.svg",
             alt_text: "Hotel room",
             is_primary: true,
             display_order: 0,

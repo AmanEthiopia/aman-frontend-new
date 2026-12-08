@@ -1,157 +1,104 @@
 import Link from "next/link"
-import { Shield, Phone, AlertTriangle, Briefcase, Crown, ExternalLink } from "lucide-react"
-import { AlgaAleWordmark } from "@/components/brand/alga-ale-logo"
+import { ExternalLink } from "lucide-react"
+import { ShieldCheck } from "@/components/brand/icons"
+import { AlgaAleLockup } from "@/components/brand/alga-ale-logo"
+import { cn } from "@/lib/utils"
 
-export function Footer() {
+const columns = [
+  {
+    title: "Discover",
+    links: [
+      ["Hotels & Stays", "/hotels"],
+      ["Restaurants", "/restaurants"],
+      ["Transport", "/transport"],
+      ["Experiences", "/experiences"],
+      ["Cities Guide", "/cities"],
+      ["AI Travel Planner", "/planner"],
+      ["Premium Concierge", "/concierge"],
+    ],
+  },
+  {
+    title: "Company",
+    links: [
+      ["About Us", "/about"],
+      ["Contact", "/contact"],
+      ["Partner With Us", "/host"],
+      ["Help Center", "/help"],
+      ["FAQ", "/help#faq"],
+      ["For Business & Diplomats", "/business"],
+    ],
+  },
+]
+
+const family = [
+  ["Yichalal", "https://www.yichalal.ai/"],
+  ["Yichalal Global Edu", "https://global.edu.yichalal.ai/"],
+]
+
+export function Footer({ className }: { className?: string }) {
   return (
-    <footer className="border-t border-border bg-muted/30">
-      <div className="container mx-auto px-4 py-12">
-        <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-5">
-          {/* Brand */}
-          <div className="flex flex-col gap-4 lg:col-span-2">
-            <Link href="/" className="inline-flex w-fit items-center gap-3 py-2" aria-label="Alga Alle home">
-              <AlgaAleWordmark size={40} />
-            </Link>
-            <p className="max-w-xs text-sm text-muted-foreground">
-              A Yichalal Family Initiative — connecting locals, diaspora, and foreign travelers with verified hotels, experiences, and transport across Ethiopia.
+    <footer className={cn("flex flex-col gap-12 bg-forest px-4 pb-8 pt-16 text-white md:px-[5%]", className)}>
+      <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
+        <div className="flex max-w-[420px] flex-col gap-[18px] sm:col-span-2 lg:col-span-1">
+          <Link href="/" className="w-fit max-w-full">
+            <AlgaAleLockup variant="full" surface="dark" height={40} className="h-auto" />
+          </Link>
+          <p className="text-[15px] leading-relaxed text-mint-soft">
+            A Yichalal Family Initiative, connecting locals, diaspora and foreign travellers with hotels, experiences and
+            transport across Ethiopia.
+          </p>
+          <div className="flex gap-2.5 rounded-[14px] bg-forest-raised px-4 py-3.5 text-sm leading-normal">
+            <ShieldCheck className="mt-0.5 size-[18px] shrink-0 text-mint" />
+            <p>
+              <b>If something goes wrong</b>
+              <br />
+              <span className="text-mint-soft">If a booking fails, changes, or feels unsafe, Alga Alle steps in.</span>
             </p>
-            {/* Safety Promise */}
-            <div className="mt-2 rounded-lg border border-border bg-card p-3">
-              <div className="flex items-start gap-2">
-                <Shield className="mt-0.5 h-4 w-4 text-primary" />
-                <div>
-                  <p className="text-xs font-medium">If something goes wrong</p>
-                  <p className="text-xs text-muted-foreground">
-                    If a booking fails, changes, or feels unsafe — Alga Alle steps in.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Yichalal family of products */}
-            <div className="mt-2">
-              <p className="text-xs font-medium text-muted-foreground">Part of the Yichalal family</p>
-              <div className="mt-2 flex flex-wrap gap-2">
-                <a
-                  href="https://www.yichalal.ai/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
-                >
-                  Yichalal
-                  <ExternalLink className="h-3 w-3" />
-                </a>
-                <a
-                  href="https://global.edu.yichalal.ai/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/40 hover:text-foreground"
-                >
-                  Yichalal Global Edu
-                  <ExternalLink className="h-3 w-3" />
-                </a>
-              </div>
-            </div>
           </div>
-
-          {/* Discover */}
-          <div className="flex flex-col gap-3">
-            <h4 className="font-semibold">Discover</h4>
-            <nav className="flex flex-col gap-2">
-              <Link href="/hotels" className="text-sm text-muted-foreground hover:text-foreground">
-                Hotels & Stays
-              </Link>
-              <Link href="/restaurants" className="text-sm text-muted-foreground hover:text-foreground">
-                Restaurants
-              </Link>
-              <Link href="/transport" className="text-sm text-muted-foreground hover:text-foreground">
-                Transport
-              </Link>
-              <Link href="/experiences" className="text-sm text-muted-foreground hover:text-foreground">
-                Experiences
-              </Link>
-              <Link href="/cities" className="text-sm text-muted-foreground hover:text-foreground">
-                Cities Guide
-              </Link>
-              <Link href="/planner" className="text-sm text-muted-foreground hover:text-foreground">
-                AI Travel Planner
-              </Link>
-              <Link href="/concierge" className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-                <Crown className="h-3 w-3" />
-                Premium Concierge
-              </Link>
-            </nav>
-          </div>
-
-          {/* Company */}
-          <div className="flex flex-col gap-3">
-            <h4 className="font-semibold">Company</h4>
-            <nav className="flex flex-col gap-2">
-              <Link href="/about" className="text-sm text-muted-foreground hover:text-foreground">
-                About Us
-              </Link>
-              <Link href="/contact" className="text-sm text-muted-foreground hover:text-foreground">
-                Contact
-              </Link>
-              <Link href="/host" className="text-sm text-muted-foreground hover:text-foreground">
-                Partner With Us
-              </Link>
-              <Link href="/help" className="text-sm text-muted-foreground hover:text-foreground">
-                Help Center
-              </Link>
-              <Link href="/help#faq" className="text-sm text-muted-foreground hover:text-foreground">
-                FAQ
-              </Link>
-              <Link
-                href="/business"
-                className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-              >
-                <Briefcase className="h-3 w-3" />
-                For Business & Diplomats
-              </Link>
-            </nav>
-          </div>
-
-          {/* Safety & Emergency */}
-          <div className="flex flex-col gap-3">
-            <h4 className="font-semibold">Safety & Support</h4>
-            <div className="flex flex-col gap-3 text-sm">
-              <div className="flex items-start gap-2 text-muted-foreground">
-                <Phone className="mt-0.5 h-4 w-4" />
-                <div>
-                  <p className="font-medium text-foreground">24/7 Support</p>
-                  <a href="tel:+251708029422" className="hover:text-foreground">
-                    +251 708 029 422
-                  </a>
-                </div>
-              </div>
-              <div className="flex items-start gap-2 text-muted-foreground">
-                <AlertTriangle className="mt-0.5 h-4 w-4" />
-                <div>
-                  <p className="font-medium text-foreground">Emergency</p>
-                  <p>Police: 991 | Ambulance: 907</p>
-                </div>
-              </div>
-              <a href="mailto:team@yichalal.ai" className="text-muted-foreground hover:text-foreground">
-                team@yichalal.ai
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-[#BFE3C4]">
+            Part of the Yichalal family
+            {family.map(([label, href]) => (
+              <a key={href} href={href} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 font-semibold text-white hover:underline">
+                {label}
+                <ExternalLink className="h-3 w-3" />
               </a>
-            </div>
+            ))}
           </div>
         </div>
 
-        <div className="mt-8 flex flex-col items-center justify-between gap-4 border-t border-border pt-8 md:flex-row">
-          <p className="text-sm text-muted-foreground">&copy; {new Date().getFullYear()} Alga Alle. A Yichalal Family Initiative. All rights reserved.</p>
-          <div className="flex flex-wrap justify-center gap-6">
-            <Link href="/privacy" className="text-sm text-muted-foreground hover:text-foreground">
-              Privacy Policy
-            </Link>
-            <Link href="/terms" className="text-sm text-muted-foreground hover:text-foreground">
-              Terms of Service
-            </Link>
-            <Link href="/safety" className="text-sm text-muted-foreground hover:text-foreground">
-              Safety Guidelines
-            </Link>
-          </div>
+        {columns.map((col) => (
+          <nav key={col.title} aria-label={col.title} className="flex flex-col gap-2.5 text-sm text-mint-soft">
+            <h3 className="mb-1 text-[15px] font-semibold text-white">{col.title}</h3>
+            {col.links.map(([label, href]) => (
+              <Link key={href} href={href} className="w-fit hover:text-white hover:underline">
+                {label}
+              </Link>
+            ))}
+          </nav>
+        ))}
+
+        <div className="flex flex-col gap-2.5 text-sm text-mint-soft">
+          <h3 className="mb-1 text-[15px] font-semibold text-white">Safety &amp; Support</h3>
+          <p>
+            <b className="text-white">24/7 Support</b>
+            <br />
+            <a href="tel:+251708029422" className="hover:text-white hover:underline">+251 708 029 422</a>
+          </p>
+          <p>
+            <b className="text-white">Emergency</b>
+            <br />
+            Police 991 · Ambulance 907
+          </p>
+          <a href="mailto:team@yichalal.ai" className="w-fit hover:text-white hover:underline">team@yichalal.ai</a>
+        </div>
+      </div>
+
+      <div className="flex flex-wrap justify-between gap-4 border-t border-[#24583A] pt-6 text-[13px] text-[#BFE3C4]">
+        <p>&copy; {new Date().getFullYear()} Alga Alle. A Yichalal Family Initiative. All rights reserved.</p>
+        <div className="flex flex-wrap gap-5">
+          <Link href="/privacy" className="hover:text-white">Privacy Policy</Link>
+          <Link href="/terms" className="hover:text-white">Terms of Service</Link>
+          <Link href="/safety" className="hover:text-white">Safety Guidelines</Link>
         </div>
       </div>
     </footer>

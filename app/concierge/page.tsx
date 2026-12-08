@@ -13,10 +13,9 @@ import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import {
-  Car, Utensils, Map, Clock, Building2, Phone, Mail, MessageSquare,
-  Sparkles, CheckCircle, Star, Shield, Users, Loader2, AlertCircle, CheckCircle2,
-} from "lucide-react"
+import { Clock, Building2, Phone, Mail, CheckCircle, Star, Users, AlertCircle, CheckCircle2 } from "lucide-react"
+import { Car, Utensils, Map, MessageSquare, Sparkles, Shield } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { submitInquiry } from "@/lib/api/inquiries"
 import { useAuth } from "@/contexts/auth-context"
 import { friendlyError } from "@/lib/utils/errors"
@@ -212,7 +211,7 @@ export default function ConciergePage() {
                     <ul className="mb-4 space-y-2">
                       {service.features.map((feature) => (
                         <li key={feature} className="flex items-center gap-2 text-sm">
-                          <CheckCircle className="h-4 w-4 text-green-500" />
+                          <CheckCircle className="h-4 w-4 text-primary" />
                           {feature}
                         </li>
                       ))}
@@ -275,7 +274,7 @@ export default function ConciergePage() {
 
           {submitted ? (
             <div className="py-8 text-center">
-              <CheckCircle2 className="mx-auto mb-3 h-12 w-12 text-green-600" />
+              <CheckCircle2 className="mx-auto mb-3 h-12 w-12 text-primary" />
               <p className="text-lg font-semibold">Request sent!</p>
               <p className="mt-1 text-sm text-muted-foreground">
                 Our concierge team will reach out within 24 hours.

@@ -18,7 +18,8 @@ import {
 } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { createPackage, type PackageCategory } from "@/lib/api/experiences"
-import { ArrowLeft, AlertCircle, Loader2 } from "lucide-react"
+import { ArrowLeft, AlertCircle } from "lucide-react"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { useDuplicateGuard } from "@/components/provider/use-duplicate-guard"
 
 const CATEGORIES: { value: PackageCategory; label: string }[] = [

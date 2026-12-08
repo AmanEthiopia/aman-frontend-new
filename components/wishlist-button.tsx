@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { Heart } from "lucide-react"
+import { Heart } from "@/components/brand/icons"
 import { Button } from "@/components/ui/button"
 import { toggleWishlist, type WishlistItemType } from "@/lib/api/wishlists"
 import { useAuth } from "@/contexts/auth-context"

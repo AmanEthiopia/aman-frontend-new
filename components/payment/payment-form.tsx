@@ -11,7 +11,8 @@ import {
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Loader2, CreditCard, Lock, CheckCircle2, AlertCircle } from "lucide-react"
+import { CreditCard, Lock, CheckCircle2, AlertCircle } from "lucide-react"
+import { Loader2 } from "@/components/brand/bed-loader"
 
 // Initialize Stripe
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || "")
@@ -194,8 +195,8 @@ export function PaymentSuccess({
   return (
     <Card className="w-full max-w-md mx-auto text-center">
       <CardHeader>
-        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
-          <CheckCircle2 className="h-8 w-8 text-green-600" />
+        <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-accent">
+          <CheckCircle2 className="h-8 w-8 text-primary" />
         </div>
         <CardTitle>Payment Successful!</CardTitle>
         <CardDescription>
