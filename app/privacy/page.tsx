@@ -180,8 +180,9 @@ export default function PrivacyPolicyPage() {
               <div>
                 <h2 className="mb-4 text-2xl leading-tight text-foreground md:text-[28px]">6. Your Rights</h2>
                 <p>
-                  In accordance with <strong className="text-foreground">GDPR, POPIA, and NDPR</strong>, you have the
-                  right to:
+                  We follow Ethiopia&apos;s{" "}
+                  <strong className="text-foreground">Personal Data Protection Proclamation No. 1321/2024</strong>.
+                  If you live in the European Union or the UK, the GDPR also protects you. You have the right to:
                 </p>
                 <ul className="mt-2 space-y-2">
                   <li className="flex gap-2"><span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" /><span>Access the personal data we hold about you.</span></li>
@@ -189,7 +190,13 @@ export default function PrivacyPolicyPage() {
                   <li className="flex gap-2"><span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" /><span>Request deletion of data we don’t have to keep, such as your profile, reviews and messages.</span></li>
                   <li className="flex gap-2"><span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" /><span>Object to or restrict how we process your data.</span></li>
                   <li className="flex gap-2"><span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" /><span>Receive a portable copy of your data.</span></li>
+                  <li className="flex gap-2"><span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" /><span>Withdraw your consent at any time, where we rely on it. This doesn&apos;t affect what we did before you withdrew it.</span></li>
+                  <li className="flex gap-2"><span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" /><span>Complain to the Ethiopian Communications Authority, which oversees data protection in Ethiopia.</span></li>
                 </ul>
+                <p className="mt-2">
+                  If a data breach puts your personal data at risk, we report it to the Ethiopian Communications
+                  Authority within 72 hours and tell you without delay.
+                </p>
                 <p className="mt-2">
                   Submit requests to{" "}
                   <a href="mailto:privacy@algalle.com" className="text-primary hover:underline">

@@ -15,7 +15,7 @@ export default function TermsOfServicePage() {
       <Header />
       <main className="flex-1">
         <PageHero compact eyebrow="Legal" title="Terms of Service">
-          <p className="text-muted-foreground">Last updated: June 2026 &nbsp;·&nbsp; Alga Alle, a Yichalal Family Initiative</p>
+          <p className="text-muted-foreground">Last updated: December 2026 &nbsp;·&nbsp; Alga Alle, a Yichalal Family Initiative</p>
         </PageHero>
 
         <section className={cn("pt-12 lg:pt-16", pageX)}>
@@ -107,9 +107,9 @@ export default function TermsOfServicePage() {
                     <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
                     <span>
                       Alga Alle is not liable for immediate refunds where a dispute arises with the physical
-                      provider. However, we operate a{" "}
-                      <strong className="text-foreground">Dispute Resolution Centre</strong> to actively assist
-                      affected travelers.
+                      provider. However, our team helps you sort it out: use{" "}
+                      <strong className="text-foreground">Report a problem</strong> on your booking, or ask us to
+                      step into your conversation with the provider.
                     </span>
                   </li>
                   <li className="flex gap-2">
@@ -123,7 +123,22 @@ export default function TermsOfServicePage() {
               </div>
 
               <div>
-                <h2 className="mb-4 text-2xl leading-tight text-foreground md:text-[28px]">5. User Conduct</h2>
+                <h2 className="mb-4 text-2xl leading-tight text-foreground md:text-[28px]">5. Concierge Satisfaction Guarantee</h2>
+                <p>
+                  Our concierge service comes with a promise: full satisfaction or your money back. This is how it
+                  works.
+                </p>
+                <ul className="mt-2 space-y-2">
+                  <li className="flex gap-2"><span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" /><span>Before we book anything, we agree a plan and a price with you in writing. That plan is what we promise to deliver.</span></li>
+                  <li className="flex gap-2"><span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" /><span>If we don&apos;t deliver what we agreed, tell us within 7 days of the end of your trip at <a href="mailto:team@algalle.com" className="text-primary hover:underline">team@algalle.com</a>. We reply within 14 days.</span></li>
+                  <li className="flex gap-2"><span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" /><span>If we fell short, we refund the concierge fee you paid us, in full or in part, depending on how much of the plan we missed.</span></li>
+                  <li className="flex gap-2"><span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" /><span>The guarantee covers our fee. Charges paid to hotels and other providers follow their own cancellation and refund policies, though we will help you claim from them.</span></li>
+                  <li className="flex gap-2"><span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" /><span>It doesn&apos;t cover changes you ask for after the plan is agreed, or problems outside our control, such as weather, travel disruption, or government action.</span></li>
+                </ul>
+              </div>
+
+              <div>
+                <h2 className="mb-4 text-2xl leading-tight text-foreground md:text-[28px]">6. User Conduct</h2>
                 <p>You agree not to:</p>
                 <ul className="mt-2 space-y-2">
                   <li className="flex gap-2"><span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" /><span>Use the platform for any unlawful purpose or in violation of Ethiopian law.</span></li>
@@ -139,7 +154,7 @@ export default function TermsOfServicePage() {
               </div>
 
               <div>
-                <h2 className="mb-4 text-2xl leading-tight text-foreground md:text-[28px]">6. Intellectual Property</h2>
+                <h2 className="mb-4 text-2xl leading-tight text-foreground md:text-[28px]">7. Intellectual Property</h2>
                 <p>
                   All content on the Alga Alle platform — including logos, text, graphics, UI design, and software
                   — is the property of Alga Alle / Yichalal Family Initiative and is protected under applicable
@@ -149,7 +164,7 @@ export default function TermsOfServicePage() {
               </div>
 
               <div>
-                <h2 className="mb-4 text-2xl leading-tight text-foreground md:text-[28px]">7. AI Travel Planner</h2>
+                <h2 className="mb-4 text-2xl leading-tight text-foreground md:text-[28px]">8. AI Travel Planner</h2>
                 <p>
                   Our AI Travel Planner provides suggestions based on your stated preferences and available
                   platform data. AI-generated recommendations are for informational purposes only. Alga Alle
@@ -159,7 +174,7 @@ export default function TermsOfServicePage() {
               </div>
 
               <div>
-                <h2 className="mb-4 text-2xl leading-tight text-foreground md:text-[28px]">8. Limitation of Liability</h2>
+                <h2 className="mb-4 text-2xl leading-tight text-foreground md:text-[28px]">9. Limitation of Liability</h2>
                 <p>
                   To the fullest extent permitted by applicable law, Alga Alle and the Yichalal Family Initiative
                   are not liable for indirect, incidental, consequential, or punitive damages arising from your
@@ -169,16 +184,16 @@ export default function TermsOfServicePage() {
               </div>
 
               <div>
-                <h2 className="mb-4 text-2xl leading-tight text-foreground md:text-[28px]">9. Governing Law</h2>
+                <h2 className="mb-4 text-2xl leading-tight text-foreground md:text-[28px]">10. Governing Law</h2>
                 <p>
                   These Terms are governed by and construed in accordance with the laws of the Federal Democratic
-                  Republic of Ethiopia. Any disputes shall be resolved through our Dispute Resolution Centre
-                  in the first instance, and thereafter in the competent courts of Addis Ababa.
+                  Republic of Ethiopia. Any disputes shall first be raised with our team, who will try to
+                  resolve them, and thereafter in the competent courts of Addis Ababa.
                 </p>
               </div>
 
               <div>
-                <h2 className="mb-4 text-2xl leading-tight text-foreground md:text-[28px]">10. Changes to These Terms</h2>
+                <h2 className="mb-4 text-2xl leading-tight text-foreground md:text-[28px]">11. Changes to These Terms</h2>
                 <p>
                   We reserve the right to update these Terms at any time. Continued use of the platform after
                   changes are posted constitutes your acceptance of the revised Terms. We will notify registered

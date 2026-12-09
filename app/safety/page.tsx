@@ -151,8 +151,8 @@ export default function SafetyGuidelinesPage() {
         >
           <p>
             If a booking fails, a provider behaves dishonestly, or something goes wrong through no fault of yours,{" "}
-            <strong className="text-white">Alga Alle steps in</strong>. Our Dispute Resolution Centre investigates,
-            mediates with the provider and, where possible, arranges a refund or an alternative. You are never alone
+            <strong className="text-white">Alga Alle steps in</strong>. Report a problem from your booking or the listing page, and our team
+            investigates, mediates with the provider and, where possible, arranges a refund or an alternative. You are never alone
             on your journey.
           </p>
           <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
