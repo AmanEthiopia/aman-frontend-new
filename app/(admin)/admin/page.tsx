@@ -1,391 +1,164 @@
 "use client"
 
-import { useState } from "react"
-import { getMediaUrl } from "@/lib/utils/media"
+import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
-import {
-  Users,
-  Building2,
-  Flag,
-  Star,
-  Banknote,
-  TrendingUp,
-  CheckCircle2,
-  Clock,
-  ArrowUpRight,
-  ArrowDownRight,
-} from "lucide-react"
-import { MessageSquare, AlertTriangle } from "@/components/brand/icons"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Building2, CalendarCheck, Lock, Quote, UserPlus, Users } from "lucide-react"
+import { Shield } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Button } from "@/components/ui/button"
-import { Badge } from "@/components/ui/badge"
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
-import { Progress } from "@/components/ui/progress"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { getAdminStats } from "@/lib/api/admin-stats"
+import type { AdminStats, ListingKind } from "@/lib/api/admin-stats"
+import { getVerificationRequests, getEntityTypeLabel } from "@/lib/api/verification"
+import type { VerificationRequest } from "@/lib/api/verification"
 
-// Mock data for admin dashboard
-const statsCards = [
-  {
-    title: "Total Users",
-    value: "12,456",
-    change: "+12.5%",
-    trend: "up",
-    icon: Users,
-    href: "/admin/users",
-  },
-  {
-    title: "Active Providers",
-    value: "892",
-    change: "+8.2%",
-    trend: "up",
-    icon: Building2,
-    href: "/admin/providers",
-  },
-  {
-    title: "Messages Today",
-    value: "1,234",
-    change: "-3.1%",
-    trend: "down",
-    icon: MessageSquare,
-    href: "/admin/messages",
-  },
-  {
-    title: "Open Disputes",
-    value: "23",
-    change: "-15.0%",
-    trend: "down",
-    icon: Flag,
-    href: "/admin/disputes",
-  },
-]
-
-const recentDisputes: any[] = []
-
-const pendingVerifications = [
-  {
-    id: "1",
-    name: "Haile Hotel & Spa",
-    type: "hotel",
-    location: "Addis Ababa",
-    submittedAt: "3 hours ago",
-    documents: 5,
-  },
-  {
-    id: "2",
-    name: "Ethiopian Delights Restaurant",
-    type: "restaurant",
-    location: "Gondar",
-    submittedAt: "1 day ago",
-    documents: 3,
-  },
-  {
-    id: "3",
-    name: "Omo Valley Tours",
-    type: "experience",
-    location: "Jinka",
-    submittedAt: "2 days ago",
-    documents: 7,
-  },
-]
-
-const flaggedMessages = [
-  {
-    id: "1",
-    from: "Anonymous User",
-    to: "Provider Support",
-    reason: "Inappropriate language",
-    excerpt: "The message contains potentially offensive content...",
-    flaggedAt: "1 hour ago",
-  },
-  {
-    id: "2",
-    from: "Guest User",
-    to: "Hotel Provider",
-    reason: "Possible scam attempt",
-    excerpt: "User requesting payment outside platform...",
-    flaggedAt: "3 hours ago",
-  },
-]
-
-const statusColors: Record<string, string> = {
-  pending: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-500",
-  investigating: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-500",
-  resolved: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-500",
+const LISTING_LABELS: Record<ListingKind, string> = {
+  hotels: "Hotels & stays",
+  restaurants: "Restaurants",
+  experiences: "Experiences",
+  guides: "Guides",
+  transport: "Transport",
 }
 
-const priorityColors: Record<string, string> = {
-  high: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-500",
-  medium: "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-500",
-  low: "bg-muted text-muted-foreground",
-}
+const number = (n: number) => n.toLocaleString("en-US")
 
 export default function AdminDashboardPage() {
+  const [stats, setStats] = useState<AdminStats | null>(null)
+  const [pending, setPending] = useState<VerificationRequest[]>([])
+  const [failed, setFailed] = useState(false)
+
+  const load = useCallback(async () => {
+    try {
+      const [numbers, result] = await Promise.all([
+        getAdminStats(),
+        getVerificationRequests({ status: "pending" }).catch(() => null),
+      ])
+      setStats(numbers)
+      const items: VerificationRequest[] = result?.data ?? (Array.isArray(result) ? (result as VerificationRequest[]) : [])
+      setPending(items.slice(0, 5))
+      setFailed(false)
+    } catch {
+      setFailed(true)
+    }
+  }, [])
+
+  useEffect(() => {
+    load()
+  }, [load])
+
+  if (failed) return <Button variant="outline" onClick={load}>Couldn&apos;t load the dashboard. Try again</Button>
+  if (!stats) return <Loader2 className="mx-auto h-8 w-8" />
+
+  const waiting = [
+    { label: "Verifications to review", value: stats.waiting.verifications, href: "/admin/verifications", icon: Shield },
+    { label: "New private stay requests", value: stats.waiting.private_stay_requests, href: "/admin/private-stays", icon: Lock },
+    { label: "Testimonials to review", value: stats.waiting.testimonials, href: "/admin/testimonials", icon: Quote },
+  ]
+  const totals = [
+    { label: "People with an account", value: stats.users.total, icon: Users },
+    { label: "New in the last 30 days", value: stats.users.new_last_30_days, icon: UserPlus },
+    { label: "Providers", value: stats.users.providers, icon: Building2 },
+    { label: "Bookings in the last 30 days", value: stats.bookings_last_30_days, icon: CalendarCheck },
+  ]
+
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold">Admin Dashboard</h1>
-        <p className="text-muted-foreground">Monitor and manage the Alga Alle platform</p>
+        <h1 className="text-2xl font-bold">Dashboard</h1>
+        <p className="text-muted-foreground">What needs your attention, and how Alga Alle is doing. Numbers are live.</p>
       </div>
 
-      {/* Stats Grid */}
+      <div className="grid gap-4 md:grid-cols-3">
+        {waiting.map((item) => (
+          <Link key={item.label} href={item.href}>
+            <Card className={item.value ? "border-primary/40 transition-shadow hover:shadow-md" : "transition-shadow hover:shadow-md"}>
+              <CardContent className="flex items-center gap-4 p-6">
+                <div className="rounded-lg bg-primary/10 p-2">
+                  <item.icon className="h-5 w-5 text-primary" />
+                </div>
+                <div>
+                  <p className="text-2xl font-bold">{number(item.value)}</p>
+                  <p className="text-sm text-muted-foreground">{item.label}</p>
+                </div>
+              </CardContent>
+            </Card>
+          </Link>
+        ))}
+      </div>
+
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        {statsCards.map((stat) => {
-          const Icon = stat.icon
-          const isUp = stat.trend === "up"
-          return (
-            <Link key={stat.title} href={stat.href}>
-              <Card className="cursor-pointer transition-shadow hover:shadow-md">
-                <CardContent className="p-6">
-                  <div className="flex items-center justify-between">
-                    <div className="rounded-lg bg-primary/10 p-2">
-                      <Icon className="h-5 w-5 text-primary" />
-                    </div>
-                    <div
-                      className={`flex items-center gap-1 text-sm font-medium ${
-                        isUp ? "text-green-600" : "text-red-600"
-                      }`}
-                    >
-                      {isUp ? (
-                        <ArrowUpRight className="h-4 w-4" />
-                      ) : (
-                        <ArrowDownRight className="h-4 w-4" />
-                      )}
-                      {stat.change}
-                    </div>
-                  </div>
-                  <div className="mt-4">
-                    <p className="text-2xl font-bold">{stat.value}</p>
-                    <p className="text-sm text-muted-foreground">{stat.title}</p>
-                  </div>
-                </CardContent>
-              </Card>
-            </Link>
-          )
-        })}
+        {totals.map((item) => (
+          <Card key={item.label}>
+            <CardContent className="p-6">
+              <item.icon className="h-5 w-5 text-muted-foreground" />
+              <p className="mt-3 text-2xl font-bold">{number(item.value)}</p>
+              <p className="text-sm text-muted-foreground">{item.label}</p>
+            </CardContent>
+          </Card>
+        ))}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Recent Disputes */}
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <CardTitle>Recent Disputes</CardTitle>
-              <CardDescription>Latest disputes requiring attention</CardDescription>
-            </div>
-            <Button variant="outline" size="sm" asChild>
-              <Link href="/admin/disputes">View All</Link>
-            </Button>
+          <CardHeader>
+            <CardTitle>Listings</CardTitle>
+            <CardDescription>Published on the site, and how many of those carry the Verified badge</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
-              {recentDisputes.map((dispute) => (
-                <div
-                  key={dispute.id}
-                  className="flex items-start justify-between rounded-lg border p-4"
-                >
-                  <div className="flex items-start gap-3">
-                    <Avatar className="h-10 w-10">
-                      <AvatarImage src={getMediaUrl(dispute.traveler.avatar)} />
-                      <AvatarFallback>{dispute.traveler.name[0]}</AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <p className="font-medium">{dispute.traveler.name}</p>
-                      <p className="text-sm text-muted-foreground">
-                        vs. {dispute.provider.name}
-                      </p>
-                      <p className="mt-1 text-sm">{dispute.reason}</p>
-                      <p className="mt-1 text-xs text-muted-foreground">{dispute.createdAt}</p>
-                    </div>
-                  </div>
-                  <div className="flex flex-col items-end gap-2">
-                    <Badge className={priorityColors[dispute.priority]}>{dispute.priority}</Badge>
-                    <Badge className={statusColors[dispute.status]}>{dispute.status}</Badge>
-                  </div>
-                </div>
-              ))}
-            </div>
+            <table className="w-full text-sm">
+              <thead className="text-left text-muted-foreground">
+                <tr>
+                  <th className="pb-2 font-medium">Type</th>
+                  <th className="pb-2 text-right font-medium">Published</th>
+                  <th className="pb-2 text-right font-medium">Verified</th>
+                </tr>
+              </thead>
+              <tbody>
+                {(Object.keys(LISTING_LABELS) as ListingKind[]).map((kind) => (
+                  <tr key={kind} className="border-t">
+                    <td className="py-2">{LISTING_LABELS[kind]}</td>
+                    <td className="py-2 text-right tabular-nums">{number(stats.listings[kind].published)}</td>
+                    <td className="py-2 text-right tabular-nums">{number(stats.listings[kind].verified)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </CardContent>
         </Card>
 
-        {/* Pending Verifications */}
         <Card>
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
-              <CardTitle>Pending Verifications</CardTitle>
-              <CardDescription>Providers waiting for approval</CardDescription>
+              <CardTitle>Waiting for verification</CardTitle>
+              <CardDescription>The oldest requests are reviewed first</CardDescription>
             </div>
             <Button variant="outline" size="sm" asChild>
-              <Link href="/admin/verifications">View All</Link>
+              <Link href="/admin/verifications">View all</Link>
             </Button>
           </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {pendingVerifications.map((item) => (
-                <div
-                  key={item.id}
-                  className="flex items-center justify-between rounded-lg border p-4"
-                >
-                  <div>
-                    <p className="font-medium">{item.name}</p>
-                    <p className="text-sm text-muted-foreground capitalize">
-                      {item.type} • {item.location}
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {item.documents} documents • Submitted {item.submittedAt}
-                    </p>
-                  </div>
-                  <Button size="sm">Review</Button>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Flagged Messages */}
-        <Card className="lg:col-span-2">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                <AlertTriangle className="h-5 w-5 text-destructive" />
-                Flagged Messages
-              </CardTitle>
-              <CardDescription>Messages flagged for review</CardDescription>
-            </div>
-            <Button variant="outline" size="sm" asChild>
-              <Link href="/admin/messages?filter=flagged">View All</Link>
-            </Button>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              {flaggedMessages.map((msg) => (
-                <div
-                  key={msg.id}
-                  className="flex items-start justify-between rounded-lg border border-destructive/20 bg-destructive/5 p-4"
-                >
-                  <div className="flex-1">
-                    <div className="flex items-center gap-2">
-                      <p className="font-medium">{msg.from}</p>
-                      <span className="text-muted-foreground">→</span>
-                      <p className="text-muted-foreground">{msg.to}</p>
-                    </div>
-                    <Badge variant="destructive" className="mt-1">
-                      {msg.reason}
-                    </Badge>
-                    <p className="mt-2 text-sm text-muted-foreground">{msg.excerpt}</p>
-                    <p className="mt-1 text-xs text-muted-foreground">{msg.flaggedAt}</p>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button variant="outline" size="sm">
-                      Dismiss
-                    </Button>
-                    <Button variant="destructive" size="sm">
-                      Review
-                    </Button>
-                  </div>
-                </div>
-              ))}
-            </div>
+          <CardContent className="space-y-3">
+            {pending.length === 0 && <p className="text-sm text-muted-foreground">Nothing waiting.</p>}
+            {pending.map((v) => (
+              <Link
+                key={v.id}
+                href={`/admin/verifications/${v.id}`}
+                className="flex items-center justify-between rounded-md border p-3 text-sm hover:bg-muted"
+              >
+                <span className="font-medium">{v.entity_name || getEntityTypeLabel(v.entity_type)}</span>
+                <span className="text-muted-foreground">
+                  {getEntityTypeLabel(v.entity_type)} ·{" "}
+                  {new Date(v.created_at).toLocaleDateString("en-US", { dateStyle: "medium" })}
+                </span>
+              </Link>
+            ))}
           </CardContent>
         </Card>
       </div>
 
-      {/* Quick Stats */}
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base">Platform Health</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-4">
-              <div>
-                <div className="mb-1 flex items-center justify-between text-sm">
-                  <span>Response Rate</span>
-                  <span className="font-medium">94%</span>
-                </div>
-                <Progress value={94} className="h-2" />
-              </div>
-              <div>
-                <div className="mb-1 flex items-center justify-between text-sm">
-                  <span>Dispute Resolution</span>
-                  <span className="font-medium">87%</span>
-                </div>
-                <Progress value={87} className="h-2" />
-              </div>
-              <div>
-                <div className="mb-1 flex items-center justify-between text-sm">
-                  <span>User Satisfaction</span>
-                  <span className="font-medium">4.6/5</span>
-                </div>
-                <Progress value={92} className="h-2" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base">Today's Activity</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-green-500" />
-                  <span className="text-sm">New Registrations</span>
-                </div>
-                <span className="font-medium">156</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Banknote className="h-4 w-4 text-primary" />
-                  <span className="text-sm">Bookings</span>
-                </div>
-                <span className="font-medium">89</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Star className="h-4 w-4 text-yellow-500" />
-                  <span className="text-sm">Reviews Posted</span>
-                </div>
-                <span className="font-medium">234</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-muted-foreground" />
-                  <span className="text-sm">Avg Response Time</span>
-                </div>
-                <span className="font-medium">2.4h</span>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2">
-            <CardTitle className="text-base">Revenue Overview</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              <div>
-                <p className="text-3xl font-bold">ETB 124,563</p>
-                <p className="flex items-center gap-1 text-sm text-green-600">
-                  <TrendingUp className="h-4 w-4" />
-                  +18.2% from last month
-                </p>
-              </div>
-              <div className="grid grid-cols-2 gap-4 pt-2">
-                <div>
-                  <p className="text-sm text-muted-foreground">Commissions</p>
-                  <p className="font-medium">ETB 18,450</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Subscriptions</p>
-                  <p className="font-medium">ETB 8,920</p>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      <p className="text-sm text-muted-foreground">
+        Users, listings, content and settings are managed in the Django admin on the API server. Private guests
+        are looked up here, on Private stays, so every look is recorded.
+      </p>
     </div>
   )
 }

@@ -4,24 +4,8 @@ import type { ReactNode } from "react"
 import { useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import {
-  LayoutDashboard,
-  Users,
-  Building2,
-  Star,
-  Flag,
-  Settings,
-  Bell,
-  LogOut,
-  Menu,
-  FileText,
-  BarChart3,
-  Gavel,
-  Receipt,
-  Lock,
-  Quote,
-} from "lucide-react"
-import { Crown, MessageSquare, Shield, Home, ChevronDown, AlertTriangle, MapPin } from "@/components/brand/icons"
+import { LayoutDashboard, LogOut, Menu, Receipt, Lock, Quote } from "lucide-react"
+import { Crown, Shield, Home, ChevronDown } from "@/components/brand/icons"
 import { cn } from "@/lib/utils"
 import { getMediaUrl } from "@/lib/utils/media"
 import { Button } from "@/components/ui/button"
@@ -46,24 +30,14 @@ interface NavItem {
   badge?: number
 }
 
+// Only pages that exist. Routine data (users, listings, content) is managed in the Django admin.
 const sidebarItems: NavItem[] = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/admin/users", label: "Users", icon: Users },
-  { href: "/admin/providers", label: "Providers", icon: Building2 },
-  { href: "/admin/listings", label: "Listings", icon: MapPin },
-  { href: "/admin/messages", label: "Messages", icon: MessageSquare, badge: 5 },
-  { href: "/admin/disputes", label: "Disputes", icon: Flag, badge: 3 },
-  { href: "/admin/reviews", label: "Reviews", icon: Star },
-  { href: "/admin/reports", label: "Reports", icon: AlertTriangle, badge: 2 },
   { href: "/admin/verifications", label: "Verifications", icon: Shield },
   { href: "/admin/stays", label: "Stays and commission", icon: Receipt },
   { href: "/admin/private-stays", label: "Private stays", icon: Lock },
   { href: "/admin/testimonials", label: "Testimonials", icon: Quote },
   { href: "/admin/featured", label: "Featured", icon: Crown },
-  { href: "/admin/content", label: "Content", icon: FileText },
-  { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },
-  { href: "/admin/moderation", label: "Moderation", icon: Gavel },
-  { href: "/admin/settings", label: "Settings", icon: Settings },
 ]
 
 function SidebarNav({ onItemClick }: { onItemClick?: () => void }) {
@@ -147,10 +121,6 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                 Back to Alga Alle
               </Button>
             </Link>
-            <Button variant="ghost" size="icon" className="relative">
-              <Bell className="h-5 w-5" />
-              <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-destructive" />
-            </Button>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="gap-2 px-2">
@@ -174,17 +144,10 @@ function AdminLayoutContent({ children }: { children: ReactNode }) {
                       {userProfile?.user?.first_name} {userProfile?.user?.last_name}
                     </span>
                     <span className="text-xs font-normal text-muted-foreground">
-                      {userProfile?.user?.email || "admin@aman.com"}
+                      {userProfile?.user?.email}
                     </span>
                   </div>
                 </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="/admin/settings">
-                    <Settings className="mr-2 h-4 w-4" />
-                    Admin Settings
-                  </Link>
-                </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
                   <Link href="/home">
