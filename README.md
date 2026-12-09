@@ -1,36 +1,88 @@
-# aman-frontend-3k
+# Alga Alle — Website
 
+The website of **Alga Alle** (አልጋ አለ), the travel platform for Ethiopia:
+[algalle.com](https://algalle.com).
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [v0](https://v0.app).
+Travelers find and book hotels, restaurants, drivers, trips and tour guides.
+Providers manage their listings, prices and bookings, and the Alga Alle team runs
+the platform from the admin pages.
 
-## Built with v0
+- Stack: Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, shadcn/ui (Radix)
+- Backend: the Django API in [travle-backend](https://github.com/AmanEthiopia/travle-backend).
+  The mobile app ([Alga-ale_mobileApp](https://github.com/AmanEthiopia/Alga-ale_mobileApp)) uses the same API.
 
-This repository is linked to a [v0](https://v0.app) project. You can continue developing by visiting the link below -- start new chats to make changes, and v0 will push commits directly to this repo. Every merge to `main` will automatically deploy.
+> This repository is **public**. Never commit keys, tokens or `.env` files.
 
-[Continue working on v0 →](https://v0.app/chat/projects/prj_LV0EQ1YO1w5hLd4GYDR11KO8BztU)
+## Run it locally
 
-## Getting Started
-
-First, run the development server:
+Needs Node.js 20+.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
+pnpm install          # or npm install
+pnpm dev              # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+By default the site talks to the production API. To use a local backend, create
+`.env.local`:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
+```
 
-## Learn More
+### Environment variables
 
-To learn more, take a look at the following resources:
+| Variable | Default | What for |
+|---|---|---|
+| `NEXT_PUBLIC_API_URL` | `https://api.aman.yichalal.ai/api/v1` | The REST API |
+| `NEXT_PUBLIC_MEDIA_URL` | `https://api.aman.yichalal.ai` | Where uploaded photos are served |
+| `BACKEND_PROXY_URL` | `https://api.aman.yichalal.ai` | Target of the `/api/proxy` rewrite in `next.config.mjs` |
+| `NEXT_PUBLIC_SITE_URL` | `https://www.algalle.com` | Canonical URL, sitemap, robots |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | — | Google sign-in. The **web** OAuth client that the backend checks; add your origin (e.g. `http://localhost:3000`) to it in Google Cloud |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | — | Google Analytics (optional) |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-- [v0 Documentation](https://v0.app/docs) - learn about v0 and how to use it.
+`NEXT_PUBLIC_*` values are built into the page, so a change needs a new build.
 
-<a href="https://v0.app/chat/api/kiro/clone/AmanEthiopia/aman-frontend-3k" alt="Open in Kiro"><img src="https://pdgvvgmkdvyeydso.public.blob.vercel-storage.com/open%20in%20kiro.svg?sanitize=true" /></a>
+## Checks
+
+```bash
+npx tsc --noEmit -p .    # type check
+pnpm lint
+pnpm build
+```
+
+There is no test suite here; the backend has the tests.
+
+## Where things are
+
+```
+app/
+  (dashboard)/     signed-in travelers: bookings, wishlist, messages, settings
+  (provider)/      providers: listings, prices, bookings, arrivals, earnings, featured
+  (admin)/         staff: verifications, stays and commission, private stays, featured
+  book/            booking forms for each kind of listing
+  business/        Business & Diplomats, including the premium private stay request
+  …                public pages: hotels, restaurants, transport, guides, cities, planner
+components/        UI by feature; components/ui holds the shadcn primitives
+lib/api/           one module per backend area (bookings, pricing, privacy, stays, …)
+lib/utils/         money (ETB/USD), offers, media URLs, errors
+middleware.ts      sends signed-out users to login and keeps travelers and providers apart
+docs/BRAND.md      colours, type and logo rules
+```
+
+## Conventions
+
+- **Brand:** the name is written **Alga Alle**, in Amharic **አልጋ አለ**. Colours and the
+  logo follow `docs/BRAND.md`.
+- **Prices** come from the backend in birr; show them with the helpers in
+  `lib/utils/money.ts`, which switch between ETB and USD. Don't hard-code a currency.
+- **Private stays:** never show a guest's name to a provider unless the API sent it.
+  If the API doesn't know a privacy feature, hide the option instead of promising it.
+- **Older backend:** new features hide themselves when the API doesn't have them yet,
+  so the site keeps working while the backend is being deployed.
+- **Next.js 16** differs from older versions. Read `AGENTS.md` and the guides in
+  `node_modules/next/dist/docs/` before changing routing or caching.
+
+## Deploy
+
+Vercel builds the site from the `main` branch. Deploy the backend first (or together
+with the site) when a change needs new API endpoints.
