@@ -642,7 +642,7 @@ export default function EditRestaurantPage({ params }: { params: Promise<{ id: s
         opening_hours: restaurantData.opening_hours || {},
       })
     } catch (error) {
-      console.error("[v0] Failed to load restaurant:", error)
+      console.error("Failed to load restaurant:", error)
       toast.error("Failed to load restaurant data")
     } finally {
       setIsLoading(false)
@@ -681,7 +681,7 @@ export default function EditRestaurantPage({ params }: { params: Promise<{ id: s
       toast.success("Restaurant updated successfully")
       router.push(`/provider/properties/restaurants/${resolvedParams.id}`)
     } catch (error) {
-      console.error("[v0] Failed to update restaurant:", error)
+      console.error("Failed to update restaurant:", error)
       toast.error("Failed to update restaurant")
     } finally {
       setIsSubmitting(false)

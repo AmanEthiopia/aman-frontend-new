@@ -191,7 +191,7 @@ export default function HomePage() {
         })
         setUpcomingBookings(upcoming as any)
       } catch (err: any) {
-        console.error("[v0] HomePage: Failed to load bookings:", err)
+        console.error("HomePage: Failed to load bookings:", err)
         setUpcomingBookings([])
       }
 
@@ -206,7 +206,7 @@ export default function HomePage() {
       }
 
     } catch (err: any) {
-      console.error("[v0] HomePage: Error loading data:", err)
+      console.error("HomePage: Error loading data:", err)
       setError(err.message || "Failed to load dashboard data")
     } finally {
       setLoading(false)

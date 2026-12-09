@@ -60,7 +60,7 @@ function TransportContent() {
         })
         setTransport(data)
       } catch (error) {
-        console.error("[v0] Failed to load transport:", error)
+        console.error("Failed to load transport:", error)
         toast.error("We couldn't load transport options. Please refresh the page.")
         setTransport([])
       } finally {

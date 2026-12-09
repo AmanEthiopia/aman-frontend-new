@@ -114,7 +114,7 @@ export async function searchHotels(params: HotelSearchParams = {}): Promise<Hote
       previous: null,
     }
   } catch (error) {
-    console.error("[v0] Hotels API error:", error)
+    console.error("Hotels API error:", error)
     throw error
   }
 }

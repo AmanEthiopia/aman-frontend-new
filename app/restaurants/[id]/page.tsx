@@ -50,7 +50,7 @@ import {
   ShoppingBag,
 } from "lucide-react"
 import { MapPin, Globe, Heart, Wifi, Utensils, Shield } from "@/components/brand/icons"
-import { useApp } from "@/lib/contexts/app-context"
+import { useWishlist } from "@/lib/hooks/use-wishlist"
 import { PrivateStayOption, usePrivateStay } from "@/components/booking/private-stay"
 import { AddToItineraryButton } from "@/components/itinerary/add-to-itinerary-button"
 import { ReviewsSection } from "@/components/reviews/reviews-section"
@@ -479,7 +479,7 @@ export default function RestaurantDetailPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [photoIndex, setPhotoIndex] = useState(0)
-  const { toggleSavedItem, isItemSaved } = useApp()
+  const wishlist = useWishlist("restaurant", restaurant?.id)
 
   useEffect(() => {
     setLoading(true)
@@ -532,7 +532,7 @@ export default function RestaurantDetailPage() {
 
   if (!restaurant) return null
 
-  const isSaved = isItemSaved(`restaurant-${restaurant.id}`)
+  const isSaved = wishlist.saved
   const photos: string[] = [
     getMediaUrl(restaurant.cover_photo) || getMediaUrl(restaurant.cover_photo_url) || "",
     ...(restaurant.photos ?? []).map((p) => getMediaUrl(p.url ?? p.photo_url) || ""),
@@ -589,7 +589,7 @@ export default function RestaurantDetailPage() {
               </div>
             </div>
             <div className="flex gap-2">
-              <Button variant="outline" size="icon" onClick={() => toggleSavedItem(`restaurant-${restaurant.id}`)}>
+              <Button variant="outline" size="icon" onClick={wishlist.toggle} disabled={wishlist.busy} aria-label={isSaved ? "Remove from wishlist" : "Save to wishlist"}>
                 <Heart className={`h-4 w-4 ${isSaved ? "fill-current text-red-500" : ""}`} />
               </Button>
               <ShareButton title={restaurant.name} />

@@ -37,6 +37,7 @@ import {
 import { Plus, MoreHorizontal, Edit, Eye, Trash2, AlertCircle, Package as PackageIcon, GlobeLock } from "lucide-react"
 import { Calendar, MapPin, Globe } from "@/components/brand/icons"
 import { Loader2 } from "@/components/brand/bed-loader"
+import { toastDeleteError, toastPublishError } from "@/lib/utils/listing-toasts"
 
 const CATEGORY_LABELS: Record<string, string> = {
   city_tour: "City Tour",
@@ -84,7 +85,7 @@ export default function ProviderPackagesPage() {
         p.id === pkg.id ? { ...p, is_published: data?.is_published ?? true } : p
       ))
     } catch (err: any) {
-      alert(listingActionError(err, "Failed to publish"))
+      toastPublishError(err)
     }
   }
 
@@ -105,13 +106,13 @@ export default function ProviderPackagesPage() {
   }
 
   async function handleDelete(pkg: Package) {
-    if (!confirm(`Are you sure you want to unpublish "${pkg.title}"?`)) return
+    if (!confirm(`Delete "${pkg.title}"? This can't be undone.`)) return
     
     try {
       await deletePackage(pkg.id)
       setPackages(packages.filter(p => p.id !== pkg.id))
     } catch (err: any) {
-      alert(err.message || "Failed to delete package")
+      toastDeleteError(err)
     }
   }
 

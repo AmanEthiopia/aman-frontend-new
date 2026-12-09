@@ -94,7 +94,7 @@ export async function getTransports(filters: TransportFilters = {}): Promise<Tra
     }
     return []
   } catch (error) {
-    console.error("[v0] Failed to fetch transport:", error)
+    console.error("Failed to fetch transport:", error)
     return []
   }
 }

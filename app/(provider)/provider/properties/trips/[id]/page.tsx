@@ -71,7 +71,7 @@ export default function TripDetailPage({ params }: { params: Promise<{ id: strin
       const data = await providerAPI.getMyTrip(resolvedParams.id)
       setTrip(data)
     } catch (error) {
-      console.error("[v0] Failed to load trip:", error)
+      console.error("Failed to load trip:", error)
       toast.error("Failed to load trip")
     } finally {
       setIsLoading(false)
@@ -85,7 +85,7 @@ export default function TripDetailPage({ params }: { params: Promise<{ id: strin
       toast.success("Trip deleted successfully")
       router.push("/provider/properties")
     } catch (error) {
-      console.error("[v0] Failed to delete trip:", error)
+      console.error("Failed to delete trip:", error)
       toast.error("Failed to delete trip")
     } finally {
       setIsDeleting(false)

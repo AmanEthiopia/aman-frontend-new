@@ -43,6 +43,7 @@ import { MapPin, Globe, Calendar, Shield, Wifi, HotWater, BackupPower, Breakfast
 import { Loader2 } from "@/components/brand/bed-loader"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useApp } from "@/lib/contexts/app-context"
+import { useWishlist } from "@/lib/hooks/use-wishlist"
 import { AddToItineraryButton } from "@/components/itinerary/add-to-itinerary-button"
 import { formatRating } from "@/lib/utils"
 import { getMediaUrl } from "@/lib/utils/media"
@@ -102,7 +103,8 @@ export default function HotelDetailPage() {
   const [checkIn, setCheckIn] = useState("")
   const [checkOut, setCheckOut] = useState("")
   const [selectedRoom, setSelectedRoom] = useState<Room | null>(null)
-  const { toggleSavedItem, isItemSaved, setIsAIAssistantOpen } = useApp()
+  const { setIsAIAssistantOpen } = useApp()
+  const wishlist = useWishlist("hotel", hotel?.id)
 
   const loadRooms = useCallback(async (hotelId: string, ci?: string, co?: string) => {
     setRoomsLoading(true)
@@ -141,7 +143,7 @@ export default function HotelDetailPage() {
           await loadRooms(hotelData.id)
         }
       } catch (err) {
-        console.error("[v0] Failed to load hotel:", err)
+        console.error("Failed to load hotel:", err)
         if (err instanceof APIError) {
           setError(err.message)
         } else {
@@ -214,7 +216,7 @@ export default function HotelDetailPage() {
     luxury: "Luxury",
   }
 
-  const saved = isItemSaved(hotel.id)
+  const saved = wishlist.saved
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -236,7 +238,7 @@ export default function HotelDetailPage() {
                 itemId={hotel.id}
                 itemName={hotel.name}
               />
-              <Button variant="outline" size="sm" onClick={() => toggleSavedItem(hotel.id)}>
+              <Button variant="outline" size="sm" onClick={wishlist.toggle} disabled={wishlist.busy}>
                 <Heart className={`mr-1 h-4 w-4 ${saved ? "fill-red-500 text-red-500" : ""}`} />
                 {saved ? "Saved" : "Save"}
               </Button>

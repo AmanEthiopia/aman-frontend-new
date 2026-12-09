@@ -100,7 +100,7 @@ export default function EditTripPage({ params }: { params: Promise<{ id: string 
         is_customizable: data.is_customizable || false,
       })
     } catch (error) {
-      console.error("[v0] Failed to load trip:", error)
+      console.error("Failed to load trip:", error)
       toast.error("Failed to load trip data")
     } finally {
       setIsLoading(false)
@@ -141,7 +141,7 @@ export default function EditTripPage({ params }: { params: Promise<{ id: string 
       toast.success("Trip updated successfully")
       router.push(`/provider/properties/trips/${resolvedParams.id}`)
     } catch (error) {
-      console.error("[v0] Failed to update trip:", error)
+      console.error("Failed to update trip:", error)
       toast.error("Failed to update trip")
     } finally {
       setIsSubmitting(false)

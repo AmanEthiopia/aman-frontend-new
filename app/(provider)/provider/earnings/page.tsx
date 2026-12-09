@@ -284,7 +284,7 @@ export default function ProviderEarningsPage() {
       setData(result)
       if (showRefreshing) toast.success("Earnings refreshed")
     } catch (err) {
-      console.error("[v0] Earnings load error:", err)
+      console.error("Earnings load error:", err)
       if (showRefreshing) toast.error("Failed to refresh earnings")
     } finally {
       setLoading(false)

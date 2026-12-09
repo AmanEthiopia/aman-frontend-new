@@ -45,6 +45,7 @@ import {
 import { toast } from "sonner"
 import * as providerAPI from "@/lib/api/provider"
 import type { PropertyBase, PropertyCategory } from "@/lib/api/provider"
+import { toastDeleteError, toastPublishError } from "@/lib/utils/listing-toasts"
 
 const propertyTypeConfig: Record<PropertyCategory, { 
   label: string
@@ -346,7 +347,7 @@ function ProviderPropertiesContent() {
       // API returns data as a direct array (not PaginatedResponse.results)
       setProperties(Array.isArray(response) ? response : (response?.results ?? []))
     } catch (error) {
-      console.error("[v0] Failed to load properties:", error)
+      console.error("Failed to load properties:", error)
       toast.error("We couldn't load your properties. Please refresh the page.")
       setProperties([])
     } finally {
@@ -388,8 +389,7 @@ function ProviderPropertiesContent() {
       setProperties((prev) => prev.filter((p) => p.id !== deleteProperty.id))
       toast.success(`${propertyTypeConfig[deleteProperty.category].label} deleted successfully`)
     } catch (error) {
-      console.error("[v0] Failed to delete property:", error)
-      toast.error("Failed to delete property")
+      toastDeleteError(error)
     } finally {
       setIsDeleting(false)
       setDeleteProperty(null)
@@ -578,8 +578,8 @@ function ProviderPropertiesContent() {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Property</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete "{deleteProperty?.name}"? This action cannot be undone
-              and will remove all associated data including bookings and reviews.
+              Delete "{deleteProperty?.name}"? This can't be undone. A listing that guests have booked
+              can't be deleted, because we keep booking records; unpublish it instead.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>

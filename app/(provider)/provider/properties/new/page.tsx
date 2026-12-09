@@ -2618,16 +2618,8 @@ function AddPropertyContent() {
       }))
       setCities(formattedCities)
     } catch (error) {
-      console.error("[v0] Failed to load cities:", error)
-      // Fallback to mock cities for demo
-      setCities([
-        { id: "1", name: "Addis Ababa", nickname: "አዲስ አበባ", slug: "addis-ababa", country: "Ethiopia", short_description: "", cover_photo_url: "", is_popular: true, display_order: 1, hotels_count: 0, restaurants_count: 0, experiences_count: 0 },
-        { id: "2", name: "Lalibela", nickname: "ላሊበላ", slug: "lalibela", country: "Ethiopia", short_description: "", cover_photo_url: "", is_popular: true, display_order: 2, hotels_count: 0, restaurants_count: 0, experiences_count: 0 },
-        { id: "3", name: "Gondar", nickname: "ጎን��ር", slug: "gondar", country: "Ethiopia", short_description: "", cover_photo_url: "", is_popular: true, display_order: 3, hotels_count: 0, restaurants_count: 0, experiences_count: 0 },
-        { id: "4", name: "Axum", nickname: "አክሱም", slug: "axum", country: "Ethiopia", short_description: "", cover_photo_url: "", is_popular: true, display_order: 4, hotels_count: 0, restaurants_count: 0, experiences_count: 0 },
-        { id: "5", name: "Harar", nickname: "ሐረር", slug: "harar", country: "Ethiopia", short_description: "", cover_photo_url: "", is_popular: true, display_order: 5, hotels_count: 0, restaurants_count: 0, experiences_count: 0 },
-        { id: "6", name: "Bahir Dar", nickname: "ባሕር ዳር", slug: "bahir-dar", country: "Ethiopia", short_description: "", cover_photo_url: "", is_popular: true, display_order: 6, hotels_count: 0, restaurants_count: 0, experiences_count: 0 },
-      ])
+      console.error("Failed to load cities:", error)
+      toast.error("We couldn't load the list of cities. Please refresh the page and try again.")
     } finally {
       setIsLoading(false)
     }
@@ -2646,7 +2638,7 @@ function AddPropertyContent() {
       toast.success("Hotel created successfully!")
       router.push("/provider/properties")
     } catch (error) {
-      console.error("[v0] Failed to create hotel:", error)
+      console.error("Failed to create hotel:", error)
       toast.error("Failed to create hotel. Please try again.")
     } finally {
       setIsSubmitting(false)
@@ -2661,7 +2653,7 @@ function AddPropertyContent() {
       toast.success("Restaurant created successfully!")
       router.push("/provider/properties")
     } catch (error) {
-      console.error("[v0] Failed to create restaurant:", error)
+      console.error("Failed to create restaurant:", error)
       toast.error("Failed to create restaurant. Please try again.")
     } finally {
       setIsSubmitting(false)
@@ -2676,7 +2668,7 @@ function AddPropertyContent() {
       toast.success("Driver service created successfully!")
       router.push("/provider/properties")
     } catch (error) {
-      console.error("[v0] Failed to create driver service:", error)
+      console.error("Failed to create driver service:", error)
       toast.error("Failed to create driver service. Please try again.")
     } finally {
       setIsSubmitting(false)
@@ -2691,7 +2683,7 @@ function AddPropertyContent() {
       toast.success("Trip created successfully!")
       router.push("/provider/properties")
     } catch (error) {
-      console.error("[v0] Failed to create trip:", error)
+      console.error("Failed to create trip:", error)
       toast.error("Failed to create trip. Please try again.")
     } finally {
       setIsSubmitting(false)
@@ -2706,7 +2698,7 @@ function AddPropertyContent() {
       toast.success("Tour guide service created successfully!")
       router.push("/provider/properties")
     } catch (error) {
-      console.error("[v0] Failed to create tour guide:", error)
+      console.error("Failed to create tour guide:", error)
       toast.error("Failed to create tour guide service. Please try again.")
     } finally {
       setIsSubmitting(false)
@@ -2721,7 +2713,7 @@ function AddPropertyContent() {
       toast.success("Translator service created successfully!")
       router.push("/provider/properties")
     } catch (error) {
-      console.error("[v0] Failed to create translator:", error)
+      console.error("Failed to create translator:", error)
       toast.error("Failed to create translator service. Please try again.")
     } finally {
       setIsSubmitting(false)

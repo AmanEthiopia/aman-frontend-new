@@ -100,7 +100,7 @@ export default function EditRoomPage({
         gender_restriction: (data as any).gender_restriction || "none",
       })
     } catch (error) {
-      console.error("[v0] Failed to load room:", error)
+      console.error("Failed to load room:", error)
       toast.error("Failed to load room data")
     } finally {
       setIsLoading(false)
@@ -157,7 +157,7 @@ export default function EditRoomPage({
       toast.success("Room updated successfully")
       router.push(`/provider/properties/hotels/${hotelId}`)
     } catch (error) {
-      console.error("[v0] Failed to update room:", error)
+      console.error("Failed to update room:", error)
       toast.error("Failed to update room")
     } finally {
       setIsSubmitting(false)

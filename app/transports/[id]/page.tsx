@@ -20,7 +20,7 @@ import { ContactDialog } from "@/components/messaging/contact-dialog"
 import { AddToItineraryButton } from "@/components/itinerary/add-to-itinerary-button"
 import { getTransportById } from "@/lib/api/transport"
 import { getMediaUrl } from "@/lib/utils/media"
-import { useApp } from "@/lib/contexts/app-context"
+import { useWishlist } from "@/lib/hooks/use-wishlist"
 import type { Transport } from "@/lib/types"
 import { ReportButton } from "@/components/trust/report-button"
 
@@ -47,8 +47,8 @@ export default function TransportDetailPage({ params }: { params: Promise<{ id: 
   const money = useMoney()
   const { id } = use(params)
   const router = useRouter()
-  const { toggleSavedItem, isItemSaved } = useApp()
   const [transport, setTransport] = useState<any | null>(null)
+  const wishlist = useWishlist("driver", transport?.id)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -390,10 +390,11 @@ export default function TransportDetailPage({ params }: { params: Promise<{ id: 
                   <Button
                     variant="outline"
                     className="w-full"
-                    onClick={() => toggleSavedItem(`transport-${transport.id}`)}
+                    onClick={wishlist.toggle}
+                    disabled={wishlist.busy}
                   >
-                    <Heart className={`mr-2 h-4 w-4 ${isItemSaved(`transport-${transport.id}`) ? "fill-red-500 text-red-500" : ""}`} />
-                    {isItemSaved(`transport-${transport.id}`) ? "Saved" : "Save to Wishlist"}
+                    <Heart className={`mr-2 h-4 w-4 ${wishlist.saved ? "fill-red-500 text-red-500" : ""}`} />
+                    {wishlist.saved ? "Saved" : "Save to Wishlist"}
                   </Button>
 
                   {transport.contactPhone && (

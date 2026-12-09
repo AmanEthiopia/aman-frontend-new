@@ -60,6 +60,7 @@ import * as providerAPI from "@/lib/api/provider"
 import { listingActionError } from "@/lib/utils/errors"
 import type { ProviderRestaurant, MenuItem } from "@/lib/api/provider"
 import { getMediaUrl } from "@/lib/utils/media"
+import { toastDeleteError, toastPublishError } from "@/lib/utils/listing-toasts"
 
 const priceRangeLabels: Record<string, string> = {
   budget: "Budget",
@@ -544,7 +545,7 @@ export default function RestaurantDetailPage({ params }: { params: Promise<{ id:
       const data = await providerAPI.getMyRestaurant(resolvedParams.id)
       setRestaurant(data)
     } catch (error) {
-      console.error("[v0] Failed to load restaurant:", error)
+      console.error("Failed to load restaurant:", error)
       toast.error("Failed to load restaurant")
     } finally {
       setIsLoading(false)
@@ -558,8 +559,7 @@ export default function RestaurantDetailPage({ params }: { params: Promise<{ id:
       toast.success("Restaurant deleted successfully")
       router.push("/provider/properties")
     } catch (error) {
-      console.error("[v0] Failed to delete restaurant:", error)
-      toast.error("Failed to delete restaurant")
+      toastDeleteError(error)
     } finally {
       setIsDeleting(false)
       setShowDeleteDialog(false)
@@ -579,7 +579,7 @@ export default function RestaurantDetailPage({ params }: { params: Promise<{ id:
       setRestaurant((prev) => prev ? { ...prev, is_active: data?.is_published ?? true, is_verified: data?.is_verified ?? prev.is_verified } : prev)
       toast.success(data?.is_verified ? "Restaurant published" : "Restaurant published — pending verification")
     } catch (error) {
-      toast.error(listingActionError(error, "Failed to publish"))
+      toastPublishError(error)
     } finally {
       setIsPublishing(false)
     }

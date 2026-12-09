@@ -63,7 +63,7 @@ function AttractionsContent() {
         })
         setAttractions(data)
       } catch (error) {
-        console.error("[v0] Failed to load attractions:", error)
+        console.error("Failed to load attractions:", error)
         toast.error("We couldn't load the attractions. Please refresh the page.")
         setAttractions([])
       } finally {

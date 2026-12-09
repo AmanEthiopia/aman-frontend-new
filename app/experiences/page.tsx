@@ -74,7 +74,7 @@ function ExperiencesContent() {
         })
         setExperiences(data)
       } catch (error) {
-        console.error("[v0] Failed to load experiences:", error)
+        console.error("Failed to load experiences:", error)
         toast.error("We couldn't load the experiences. Please refresh the page.")
         setExperiences([])
       } finally {

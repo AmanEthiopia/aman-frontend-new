@@ -219,7 +219,7 @@ export default function ProviderDashboard() {
       setPendingRequests(result.pending_requests ?? [])
       if (refresh) toast.success("Dashboard refreshed")
     } catch (err) {
-      console.error("[v0] Dashboard load error:", err)
+      console.error("Dashboard load error:", err)
       if (refresh) toast.error("Failed to refresh dashboard")
     } finally {
       setLoading(false)
