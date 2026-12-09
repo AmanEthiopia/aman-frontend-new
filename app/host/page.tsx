@@ -3,6 +3,7 @@ import { Header } from "@/components/ui/header"
 import { Footer } from "@/components/ui/footer"
 import { CardGrid, ForestBand, IconTile, InfoCard, PageHero, PageSection, cta } from "@/components/shared/page-blocks"
 import { cn } from "@/lib/utils"
+import { StatsPanel } from "@/components/shared/stats-panel"
 import {
   Users,
   TrendingUp,
@@ -22,7 +23,7 @@ const benefits = [
   {
     icon: Globe,
     title: "Reach Global Travelers",
-    body: "Connect with thousands of international visitors, diplomats, and business travelers who use Alga Alle as their trusted platform for discovering and booking services across Ethiopia.",
+    body: "Connect with international visitors, diplomats, and business travelers looking for a trusted way to discover and book services across Ethiopia.",
   },
   {
     icon: TrendingUp,
@@ -99,10 +100,11 @@ const founders = [
 
 // ─── Page ──────────────────────────────────────────────────────────────────────
 
+// Goals for our first year, not results yet
 const stats = [
-  { value: "500+", label: "Active travelers" },
-  { value: "50+", label: "Listed properties" },
-  { value: "4.8★", label: "Average rating" },
+  { value: "100+", label: "Listed properties", goal: true },
+  { value: "500+", label: "Travelers", goal: true },
+  { value: "Free", label: "To get listed" },
   { value: "24/7", label: "Support" },
 ]
 
@@ -134,19 +136,10 @@ export default function PartnerWithUsPage() {
               </a>
             </>
           }
-          aside={
-            <div className="grid w-full grid-cols-2 gap-px overflow-hidden rounded-3xl bg-white/15 text-white">
-              {stats.map((stat) => (
-                <div key={stat.label} className="flex flex-col justify-center gap-1 bg-forest p-6 md:p-8">
-                  <p className="text-[40px] font-semibold leading-none text-mint">{stat.value}</p>
-                  <p className="text-sm text-mint-soft">{stat.label}</p>
-                </div>
-              ))}
-            </div>
-          }
+          aside={<StatsPanel stats={stats} />}
         >
           <p className="text-muted-foreground">
-            Join Ethiopia&apos;s fastest-growing travel platform. Reach thousands of travelers, manage bookings
+            Join a new Ethiopian travel platform from day one. Reach travelers planning their trip, manage bookings
             effortlessly, and grow your business with tools built for Ethiopian hospitality providers.
           </p>
         </PageHero>
@@ -279,8 +272,7 @@ export default function PartnerWithUsPage() {
           }
         >
           <p>
-            Hundreds of travelers discover Ethiopian hotels, tours, and experiences on our platform every month. Make
-            sure yours is among them.
+            We&apos;re in our first year and building with our first partners. List early and grow with us.
           </p>
         </ForestBand>
       </main>

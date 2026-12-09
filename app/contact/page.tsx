@@ -51,9 +51,9 @@ export default function ContactPage() {
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#2A8836]"><Phone className="size-5" /></span>
                 <span><span className="block font-semibold">24/7 support</span><span className="text-mint-soft">+251 708 029 422</span></span>
               </a>
-              <a href="mailto:team@yichalal.ai" className="flex items-start gap-3 rounded-2xl p-3 transition-colors hover:bg-white/10">
+              <a href="mailto:team@algalle.com" className="flex items-start gap-3 rounded-2xl p-3 transition-colors hover:bg-white/10">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#2A8836]"><Mail className="size-5" /></span>
-                <span><span className="block font-semibold">Email</span><span className="text-mint-soft">team@yichalal.ai</span></span>
+                <span><span className="block font-semibold">Email</span><span className="text-mint-soft">team@algalle.com</span></span>
               </a>
               <a href="https://wa.me/251708029422" target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 rounded-2xl p-3 transition-colors hover:bg-white/10">
                 <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#2A8836]"><MessageCircle className="size-5" /></span>

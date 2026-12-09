@@ -99,7 +99,7 @@ export default function AboutPage() {
           title="Get in touch."
           actions={
             <>
-              <a href="mailto:team@yichalal.ai" className={cn(cta.base, cta.light)}>team@yichalal.ai</a>
+              <a href="mailto:team@algalle.com" className={cn(cta.base, cta.light)}>team@algalle.com</a>
               <a href="tel:+251708029422" className={cn(cta.base, cta.outline)}>+251 708 029 422</a>
               <Link href="/privacy" className={cn(cta.base, "px-2 underline-offset-4 hover:underline")}>Privacy</Link>
               <Link href="/terms" className={cn(cta.base, "px-2 underline-offset-4 hover:underline")}>Terms</Link>

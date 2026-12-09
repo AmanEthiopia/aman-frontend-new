@@ -217,9 +217,9 @@ export default function ConciergePage() {
                 <Phone className="size-4" />
                 +251 708 029 422
               </a>
-              <a href="mailto:team@yichalal.ai" className={cn(cta.base, cta.outline)}>
+              <a href="mailto:team@algalle.com" className={cn(cta.base, cta.outline)}>
                 <Mail className="size-4" />
-                team@yichalal.ai
+                team@algalle.com
               </a>
             </>
           }

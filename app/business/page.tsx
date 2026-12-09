@@ -24,6 +24,8 @@ import { Globe, Shield, ArrowRight, AlertTriangle, MessageCircle } from "@/compo
 import { Button } from "@/components/ui/button"
 import { CardGrid, ForestBand, InfoCard, PageHero, PageSection, cta } from "@/components/shared/page-blocks"
 import { cn } from "@/lib/utils"
+import { BusinessTestimonials } from "@/components/business/business-testimonials"
+import { StatsPanel } from "@/components/shared/stats-panel"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
@@ -107,22 +109,6 @@ const privateStaySteps = [
   { title: "We arrange the stay", description: "We book and settle the details with the provider, so you don't have to share them yourself." },
 ]
 
-const testimonials = [
-  {
-    name: "African Development Bank",
-    role: "Travel Coordinator",
-    quote:
-      "Alga Alle has transformed how we manage travel for our 200+ staff. The centralized booking and compliance features are invaluable.",
-    rating: 5,
-  },
-  {
-    name: "UN Ethiopia Office",
-    role: "Operations Manager",
-    quote: "The security checks and 24/7 support give us confidence when booking accommodations across Ethiopia.",
-    rating: 5,
-  },
-]
-
 const founders = [
   {
     name: "Mulubrhan Legesse",
@@ -146,9 +132,10 @@ const founders = [
 
 // ─── Page ──────────────────────────────────────────────────────────────────────
 
+// Goals for our first year, not results yet
 const stats = [
-  { value: "15+", label: "Markets served" },
-  { value: "40+", label: "Organizations" },
+  { value: "15+", label: "Markets", goal: true },
+  { value: "40+", label: "Organizations", goal: true },
   { value: "6", label: "Advisory services" },
   { value: "24/7", label: "Dedicated support" },
 ]
@@ -228,16 +215,7 @@ export default function BusinessPage() {
               </a>
             </>
           }
-          aside={
-            <div className="grid w-full grid-cols-2 gap-px overflow-hidden rounded-3xl bg-white/15 text-white">
-              {stats.map((stat) => (
-                <div key={stat.label} className="flex flex-col justify-center gap-1 bg-forest p-6 md:p-8">
-                  <p className="text-[40px] font-semibold leading-none text-mint">{stat.value}</p>
-                  <p className="text-sm text-mint-soft">{stat.label}</p>
-                </div>
-              ))}
-            </div>
-          }
+          aside={<StatsPanel stats={stats} />}
         >
           <p className="text-muted-foreground">
             Whether you&apos;re expanding into Ethiopia, managing a diplomatic mission, or coordinating enterprise
@@ -313,7 +291,7 @@ export default function BusinessPage() {
           <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
             <div>
               <p className="text-sm font-semibold uppercase tracking-wide text-primary">Security first</p>
-              <h2 className="mt-2 text-3xl leading-tight md:text-4xl">Trusted by leading organizations</h2>
+              <h2 className="mt-2 text-3xl leading-tight md:text-4xl">What organizations can count on</h2>
               <p className="mt-4 text-[17px] leading-relaxed text-muted-foreground">
                 Alga Alle arranges accommodation with enhanced security for diplomatic missions, international
                 organizations, and corporate travelers.
@@ -327,22 +305,7 @@ export default function BusinessPage() {
                 ))}
               </ul>
             </div>
-            <div className="flex flex-col gap-4">
-              {testimonials.map((t) => (
-                <figure key={t.name} className="rounded-3xl bg-muted p-6 md:p-8">
-                  <div className="mb-3 flex items-center gap-1" aria-label={`${t.rating} out of 5`}>
-                    {Array.from({ length: t.rating }).map((_, j) => (
-                      <Star key={j} className="size-4 fill-adey text-adey" />
-                    ))}
-                  </div>
-                  <blockquote className="text-lg leading-relaxed">&ldquo;{t.quote}&rdquo;</blockquote>
-                  <figcaption className="mt-4">
-                    <p className="font-semibold">{t.name}</p>
-                    <p className="text-sm text-muted-foreground">{t.role}</p>
-                  </figcaption>
-                </figure>
-              ))}
-            </div>
+            <BusinessTestimonials />
           </div>
         </PageSection>
 

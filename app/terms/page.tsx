@@ -59,8 +59,8 @@ export default function TermsOfServicePage() {
                     <span className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
                     <span>
                       You must notify us immediately at{" "}
-                      <a href="mailto:team@yichalal.ai" className="text-primary hover:underline">
-                        team@yichalal.ai
+                      <a href="mailto:team@algalle.com" className="text-primary hover:underline">
+                        team@algalle.com
                       </a>{" "}
                       if you suspect unauthorised access to your account.
                     </span>

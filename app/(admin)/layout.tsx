@@ -19,6 +19,7 @@ import {
   Gavel,
   Receipt,
   Lock,
+  Quote,
 } from "lucide-react"
 import { Crown, MessageSquare, Shield, Home, ChevronDown, AlertTriangle, MapPin } from "@/components/brand/icons"
 import { cn } from "@/lib/utils"
@@ -57,6 +58,7 @@ const sidebarItems: NavItem[] = [
   { href: "/admin/verifications", label: "Verifications", icon: Shield },
   { href: "/admin/stays", label: "Stays and commission", icon: Receipt },
   { href: "/admin/private-stays", label: "Private stays", icon: Lock },
+  { href: "/admin/testimonials", label: "Testimonials", icon: Quote },
   { href: "/admin/featured", label: "Featured", icon: Crown },
   { href: "/admin/content", label: "Content", icon: FileText },
   { href: "/admin/analytics", label: "Analytics", icon: BarChart3 },

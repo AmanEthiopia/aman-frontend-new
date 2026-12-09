@@ -17,7 +17,7 @@ import { useApp } from "@/lib/contexts/app-context"
 import Link from "next/link"
 
 // General contact channels
-const SUPPORT_EMAIL = "team@yichalal.ai"
+const SUPPORT_EMAIL = "team@algalle.com"
 const SUPPORT_WHATSAPP = "251708029422" // wa.me format (no +)
 
 interface Article {

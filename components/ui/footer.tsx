@@ -91,7 +91,7 @@ export function Footer({ className }: { className?: string }) {
             <br />
             Police 991 · Ambulance 907
           </p>
-          <a href="mailto:team@yichalal.ai" className="w-fit hover:text-white hover:underline">team@yichalal.ai</a>
+          <a href="mailto:team@algalle.com" className="w-fit hover:text-white hover:underline">team@algalle.com</a>
         </div>
       </div>
 
