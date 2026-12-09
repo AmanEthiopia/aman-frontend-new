@@ -80,6 +80,7 @@ import { listingActionError } from "@/lib/utils/errors"
 import type { ProviderHotel, ProviderRoom, CreateRoomPayload, PropertyPhoto } from "@/lib/api/provider"
 import { amenityLabel } from "@/lib/api/provider"
 import { formatRating } from "@/lib/utils"
+import { toastDeleteError, toastPublishError } from "@/lib/utils/listing-toasts"
 
 const HOTEL_PHOTO_TYPES = ["exterior", "lobby", "room", "bathroom", "facilities", "dining", "other"]
 
@@ -975,8 +976,7 @@ export default function HotelDetailPage({ params }: { params: Promise<{ id: stri
       toast.success("Hotel deleted successfully")
       router.push("/provider/properties")
     } catch (error) {
-      console.error("[v0] Failed to delete hotel:", error)
-      toast.error("Failed to delete hotel")
+      toastDeleteError(error)
     } finally {
       setIsDeleting(false)
       setShowDeleteDialog(false)
@@ -996,7 +996,7 @@ export default function HotelDetailPage({ params }: { params: Promise<{ id: stri
       setHotel((prev) => prev ? { ...prev, is_active: data?.is_published ?? true, is_verified: data?.is_verified ?? prev.is_verified } : prev)
       toast.success(data?.is_verified ? "Hotel published" : "Hotel published — pending verification")
     } catch (error) {
-      toast.error(listingActionError(error, "Failed to publish"))
+      toastPublishError(error)
     } finally {
       setIsPublishing(false)
     }

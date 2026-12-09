@@ -36,6 +36,7 @@ import {
 import { getCities, type City } from "@/lib/api/content"
 import { toast } from "sonner"
 import { RequestVerificationButton } from "@/components/provider/request-verification-button"
+import { toastDeleteError, toastPublishError } from "@/lib/utils/listing-toasts"
 
 const API_BASE = "https://api.aman.yichalal.ai"
 
@@ -188,7 +189,7 @@ export default function EditGuidePage() {
       setGuide(prev => prev ? { ...prev, is_published: result.is_published } : prev)
       toast.success(result.is_published ? "Guide published!" : "Guide unpublished")
     } catch (error) {
-      toast.error("Failed to update publish status")
+      toastPublishError(error)
     }
   }
 

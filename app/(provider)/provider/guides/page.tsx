@@ -41,6 +41,7 @@ import {
 import { toast } from "sonner"
 import { listingActionError } from "@/lib/utils/errors"
 import { formatRating, toNumber } from "@/lib/utils"
+import { toastDeleteError, toastPublishError } from "@/lib/utils/listing-toasts"
 
 const API_BASE = "https://api.aman.yichalal.ai"
 
@@ -87,7 +88,7 @@ export default function ProviderGuidesPage() {
       ))
       toast.success("Guide published")
     } catch (error) {
-      toast.error(listingActionError(error, "Failed to publish"))
+      toastPublishError(error)
     }
   }
 
@@ -115,7 +116,7 @@ export default function ProviderGuidesPage() {
       setGuides(guides.filter(g => g.id !== guide.id))
       toast.success("Guide deleted successfully")
     } catch (error) {
-      toast.error("Failed to delete guide")
+      toastDeleteError(error)
     }
   }
 

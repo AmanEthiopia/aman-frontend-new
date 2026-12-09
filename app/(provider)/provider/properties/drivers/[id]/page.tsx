@@ -37,6 +37,7 @@ import { PropertyPhotosCard } from "@/components/provider/property-photos-card"
 import * as providerAPI from "@/lib/api/provider"
 import { listingActionError } from "@/lib/utils/errors"
 import type { ProviderDriver } from "@/lib/api/provider"
+import { toastDeleteError, toastPublishError } from "@/lib/utils/listing-toasts"
 
 const vehicleTypeLabels: Record<string, string> = {
   sedan: "Sedan",
@@ -91,8 +92,7 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
       toast.success("Driver service deleted successfully")
       router.push("/provider/properties")
     } catch (error) {
-      console.error("[v0] Failed to delete driver:", error)
-      toast.error("Failed to delete driver service")
+      toastDeleteError(error)
     } finally {
       setIsDeleting(false)
       setShowDeleteDialog(false)
@@ -112,7 +112,7 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
       setDriver((prev) => prev ? { ...prev, is_active: data?.is_published ?? true, is_verified: data?.is_verified ?? prev.is_verified } : prev)
       toast.success("Driver service published")
     } catch (error) {
-      toast.error(listingActionError(error, "Failed to publish"))
+      toastPublishError(error)
     } finally {
       setIsPublishing(false)
     }
