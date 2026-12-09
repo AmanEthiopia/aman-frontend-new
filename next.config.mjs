@@ -1,3 +1,5 @@
+import { withSentryConfig } from "@sentry/nextjs/config"
+
 /** @type {import('next').NextConfig} */
 const BACKEND_URL = process.env.BACKEND_PROXY_URL || "https://api.aman.yichalal.ai"
 
@@ -51,4 +53,24 @@ const nextConfig = {
   },
 }
 
-export default nextConfig
+// Source maps for Sentry, so errors from the live site show the real code.
+// Only on builds that have SENTRY_AUTH_TOKEN (set in Vercel for Production);
+// other builds are unchanged. The maps are uploaded to Sentry and then deleted,
+// so they are never served to visitors.
+const sentryBuildOptions = {
+  org: "alga-alle",
+  project: "algalle-web",
+  authToken: process.env.SENTRY_AUTH_TOKEN,
+  silent: !process.env.CI,
+  telemetry: false,
+  widenClientFileUpload: true,
+  sourcemaps: { deleteSourcemapsAfterUpload: true },
+  // Error reporting starts in instrumentation*.ts; don't wrap the app's code
+  autoInstrumentServerFunctions: false,
+  autoInstrumentMiddleware: false,
+  autoInstrumentAppDirectory: false,
+  // A Sentry outage or a bad token must never stop a deploy
+  errorHandler: (err) => console.warn("[sentry] source map upload failed:", err.message),
+}
+
+export default process.env.SENTRY_AUTH_TOKEN ? withSentryConfig(nextConfig, sentryBuildOptions) : nextConfig

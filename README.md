@@ -40,6 +40,7 @@ NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | — | Google sign-in. The **web** OAuth client that the backend checks; add your origin (e.g. `http://localhost:3000`) to it in Google Cloud |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | — | Google Analytics (optional) |
 | `NEXT_PUBLIC_SENTRY_DSN` | — | Error reports to Sentry (optional; off when empty). No personal data or console logs are sent |
+| `SENTRY_AUTH_TOKEN` | — | Build-time only, never `NEXT_PUBLIC_`. A Sentry organization token; when set, the build uploads source maps to Sentry (project `algalle-web`) and deletes them, so live errors show the real code. A failed upload only warns |
 
 `NEXT_PUBLIC_*` values are built into the page, so a change needs a new build.
 
