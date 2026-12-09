@@ -2,13 +2,13 @@
 
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
-import { Building2, CalendarCheck, Flag, Lock, MessageSquareWarning, Quote, UserPlus, Users } from "lucide-react"
+import { Building2, CalendarCheck, Clock, Flag, Lock, MessageSquareWarning, Quote, UserPlus, Users } from "lucide-react"
 import { Shield } from "@/components/brand/icons"
 import { Loader2 } from "@/components/brand/bed-loader"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { getAdminStats } from "@/lib/api/admin-stats"
-import type { AdminStats, ListingKind } from "@/lib/api/admin-stats"
+import type { AdminStats, ListingKind, ScheduledJob } from "@/lib/api/admin-stats"
 import { getVerificationRequests, getEntityTypeLabel } from "@/lib/api/verification"
 import type { VerificationRequest } from "@/lib/api/verification"
 
@@ -21,6 +21,62 @@ const LISTING_LABELS: Record<ListingKind, string> = {
 }
 
 const number = (n: number) => n.toLocaleString("en-US")
+
+function ago(iso: string | null) {
+  if (!iso) return "never"
+  const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60000)
+  if (minutes < 1) return "just now"
+  if (minutes < 60) return `${minutes} min ago`
+  const hours = Math.round(minutes / 60)
+  if (hours < 48) return `${hours} h ago`
+  return `${Math.round(hours / 24)} days ago`
+}
+
+/** Is the scheduled job running? Red when it is late or the last run failed. */
+function JobCard({ job }: { job: ScheduledJob }) {
+  const trouble = job.late || !job.ok || job.backup_late
+  const s = job.summary
+  const expired = Object.values(s.requests_expired ?? {}).reduce((a, b) => a + b, 0)
+  let headline = `Running. Last good run ${ago(job.last_ok_at)}.`
+  if (!job.last_run_at) headline = "Has never run. Start the scheduler service on the server."
+  else if (!job.ok) headline = `The last run failed (${ago(job.last_run_at)}).`
+  else if (job.late) headline = `Late: the last good run was ${ago(job.last_ok_at)}. Check the scheduler service.`
+
+  return (
+    <Card className={trouble ? "border-destructive/60 bg-destructive/5" : undefined}>
+      <CardHeader className="pb-3">
+        <CardTitle className="flex items-center gap-2 text-base">
+          <Clock className={trouble ? "h-5 w-5 text-destructive" : "h-5 w-5 text-primary"} />
+          Scheduled job
+        </CardTitle>
+        <CardDescription>
+          Every 30 minutes: closes finished stays, asks guests how it went, makes monthly statements and expires
+          requests nobody answered.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-2 text-sm">
+        <p className={trouble ? "font-medium text-destructive" : "font-medium"}>{headline}</p>
+        {job.last_run_at && job.ok && (
+          <p className="text-muted-foreground">
+            Last run: {s.stays_closed ?? 0} stays closed, {s.guests_asked ?? 0} guests asked,{" "}
+            {s.statements_made ?? 0} statements made, {expired} requests expired.
+          </p>
+        )}
+        {job.error && (
+          <pre className="whitespace-pre-wrap rounded-md bg-muted p-3 text-xs">{job.error}</pre>
+        )}
+        {job.backup && (
+          <p className={job.backup_late ? "font-medium text-destructive" : "text-muted-foreground"}>
+            {job.backup.at
+              ? `Last database backup ${ago(job.backup.at)} (${job.backup.size_mb} MB).`
+              : "No database backup yet."}
+            {job.backup_late && " Backups should run every night: check the backup service."}
+          </p>
+        )}
+      </CardContent>
+    </Card>
+  )
+}
 
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState<AdminStats | null>(null)
@@ -87,6 +143,8 @@ export default function AdminDashboardPage() {
           </Link>
         ))}
       </div>
+
+      {stats.scheduled_job && <JobCard job={stats.scheduled_job} />}
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         {totals.map((item) => (
