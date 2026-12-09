@@ -39,6 +39,7 @@ NEXT_PUBLIC_API_URL=http://localhost:8000/api/v1
 | `NEXT_PUBLIC_SITE_URL` | `https://www.algalle.com` | Canonical URL, sitemap, robots |
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID` | — | Google sign-in. The **web** OAuth client that the backend checks; add your origin (e.g. `http://localhost:3000`) to it in Google Cloud |
 | `NEXT_PUBLIC_GA_MEASUREMENT_ID` | — | Google Analytics (optional) |
+| `NEXT_PUBLIC_SENTRY_DSN` | — | Error reports to Sentry (optional; off when empty). No personal data or console logs are sent |
 
 `NEXT_PUBLIC_*` values are built into the page, so a change needs a new build.
 
