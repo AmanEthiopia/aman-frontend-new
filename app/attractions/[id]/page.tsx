@@ -19,9 +19,8 @@ import { getMediaUrl } from "@/lib/utils/media"
 import { addRecentlyViewed } from "@/lib/utils/recently-viewed"
 import type { Attraction } from "@/lib/api/content"
 import { Phone, Mail, ArrowLeft, AlertCircle, Clock, Banknote, Users, Star } from "lucide-react"
-import { Globe, Heart } from "@/components/brand/icons"
+import { Globe } from "@/components/brand/icons"
 import { Skeleton } from "@/components/ui/skeleton"
-import { useApp } from "@/lib/contexts/app-context"
 import { AddToItineraryButton } from "@/components/itinerary/add-to-itinerary-button"
 import { ReviewsSection } from "@/components/reviews/reviews-section"
 import { LocationMap } from "@/components/location/location-map"
@@ -34,7 +33,6 @@ export default function AttractionDetailPage() {
   const [attraction, setAttraction] = useState<Attraction | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const { toggleSavedItem, isItemSaved } = useApp()
 
   useEffect(() => {
     async function loadAttraction() {
@@ -123,7 +121,6 @@ export default function AttractionDetailPage() {
 
   if (!attraction) return null
 
-  const isSaved = isItemSaved(`attraction-${attraction.id}`)
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -145,13 +142,6 @@ export default function AttractionDetailPage() {
               )}
             </div>
             <div className="flex items-center gap-2">
-              <Button
-                variant="outline"
-                size="icon"
-                onClick={() => toggleSavedItem(`attraction-${attraction.id}`)}
-              >
-                <Heart className={`h-4 w-4 ${isSaved ? "fill-current text-red-500" : ""}`} />
-              </Button>
               <ShareButton title={attraction.name} />
               <AddToItineraryButton
                 itemType="attraction"

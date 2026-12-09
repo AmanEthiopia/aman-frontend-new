@@ -40,7 +40,7 @@ export function useAllBookings() {
       try {
         return await bookingsAPI.getAllMyBookings()
       } catch (err) {
-        console.error("[v0] Failed to fetch all bookings:", err)
+        console.error("Failed to fetch all bookings:", err)
         return { hotel: [], restaurant: [], package: [], driver: [], transport: [] }
       }
     },
@@ -75,7 +75,7 @@ export function useHotelBookings(status?: BookingStatus) {
       try {
         return await bookingsAPI.getMyHotelBookings(status)
       } catch (err) {
-        console.error("[v0] Failed to fetch hotel bookings:", err)
+        console.error("Failed to fetch hotel bookings:", err)
         return []
       }
     },
@@ -103,7 +103,7 @@ export function useHotelBooking(id: string | null) {
       try {
         return await bookingsAPI.getHotelBookingById(id)
       } catch (err) {
-        console.error("[v0] Failed to fetch hotel booking:", err)
+        console.error("Failed to fetch hotel booking:", err)
         return null
       }
     }
@@ -127,7 +127,7 @@ export function useRestaurantReservations(status?: BookingStatus) {
       try {
         return await bookingsAPI.getMyRestaurantReservations(status)
       } catch (err) {
-        console.error("[v0] Failed to fetch restaurant reservations:", err)
+        console.error("Failed to fetch restaurant reservations:", err)
         return []
       }
     },
@@ -154,7 +154,7 @@ export function usePackageBookings(status?: BookingStatus) {
       try {
         return await bookingsAPI.getMyPackageBookings(status)
       } catch (err) {
-        console.error("[v0] Failed to fetch package bookings:", err)
+        console.error("Failed to fetch package bookings:", err)
         return []
       }
     },
@@ -181,7 +181,7 @@ export function useTransportBookings(status?: BookingStatus) {
       try {
         return await bookingsAPI.getMyTransportBookings(status)
       } catch (err) {
-        console.error("[v0] Failed to fetch transport bookings:", err)
+        console.error("Failed to fetch transport bookings:", err)
         return []
       }
     },
@@ -342,8 +342,8 @@ export function useProviderDashboard() {
       try {
         return await bookingsAPI.getProviderDashboard()
       } catch (err) {
-        console.error("[v0] Failed to fetch provider dashboard:", err)
-        // Return mock data for development
+        console.error("Failed to fetch provider dashboard:", err)
+        // Show zeros rather than break the dashboard
         return {
           pending_bookings: 0,
           confirmed_bookings_this_month: 0,
@@ -377,7 +377,7 @@ export function useProviderCalendar(params?: { year?: number; month?: number; ho
       try {
         return await bookingsAPI.getProviderCalendar(params)
       } catch (err) {
-        console.error("[v0] Failed to fetch provider calendar:", err)
+        console.error("Failed to fetch provider calendar:", err)
         return {
           bookings: [],
           month_stats: { total_nights: 0, total_guests: 0, revenue: "0.00" },
@@ -407,7 +407,7 @@ export function useProviderEarnings(params?: { period?: "this_month" | "last_mon
       try {
         return await bookingsAPI.getProviderEarnings(params)
       } catch (err) {
-        console.error("[v0] Failed to fetch provider earnings:", err)
+        console.error("Failed to fetch provider earnings:", err)
         return {
           period: params?.period || "this_month",
           total_revenue: "0.00",
@@ -442,7 +442,7 @@ export function useProviderHotelBookings(params?: { status?: BookingStatus; hote
       try {
         return await bookingsAPI.getProviderHotelBookings(params)
       } catch (err) {
-        console.error("[v0] Failed to fetch provider hotel bookings:", err)
+        console.error("Failed to fetch provider hotel bookings:", err)
         return []
       }
     },
@@ -469,7 +469,7 @@ export function useProviderRestaurantReservations(params?: { status?: BookingSta
       try {
         return await bookingsAPI.getProviderRestaurantReservations(params)
       } catch (err) {
-        console.error("[v0] Failed to fetch provider restaurant reservations:", err)
+        console.error("Failed to fetch provider restaurant reservations:", err)
         return []
       }
     },

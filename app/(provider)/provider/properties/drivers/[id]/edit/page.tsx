@@ -137,7 +137,7 @@ export default function EditDriverPage({ params }: { params: Promise<{ id: strin
         is_available_24h: driverData.is_available_24h || false,
       })
     } catch (error) {
-      console.error("[v0] Failed to load driver:", error)
+      console.error("Failed to load driver:", error)
       toast.error("Failed to load driver data")
     } finally {
       setIsLoading(false)
@@ -195,7 +195,7 @@ export default function EditDriverPage({ params }: { params: Promise<{ id: strin
       toast.success("Driver service updated successfully")
       router.push(`/provider/properties/drivers/${resolvedParams.id}`)
     } catch (error) {
-      console.error("[v0] Failed to update driver:", error)
+      console.error("Failed to update driver:", error)
       toast.error("Failed to update driver service")
     } finally {
       setIsSubmitting(false)

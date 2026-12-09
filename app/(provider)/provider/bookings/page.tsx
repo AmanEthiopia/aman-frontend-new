@@ -818,7 +818,7 @@ export default function ProviderBookingsPage() {
       const data = await getAllProviderBookings()
       setBookings(data)
     } catch (error) {
-      console.error("[v0] Failed to load bookings:", error)
+      console.error("Failed to load bookings:", error)
       toast.error("Failed to load bookings")
     } finally {
       setIsLoading(false)

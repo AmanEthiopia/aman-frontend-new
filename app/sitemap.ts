@@ -14,7 +14,6 @@ const ROUTES: { path: string; priority: number; changeFrequency: MetadataRoute.S
   { path: "/attractions", priority: 0.8, changeFrequency: "weekly" },
   { path: "/cities", priority: 0.8, changeFrequency: "weekly" },
   { path: "/planner", priority: 0.7, changeFrequency: "monthly" },
-  { path: "/assistant", priority: 0.7, changeFrequency: "monthly" },
   { path: "/concierge", priority: 0.6, changeFrequency: "monthly" },
   { path: "/host", priority: 0.6, changeFrequency: "monthly" },
   { path: "/business", priority: 0.6, changeFrequency: "monthly" },

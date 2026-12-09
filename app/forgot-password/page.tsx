@@ -34,7 +34,7 @@ export default function ForgotPasswordPage() {
       await forgotPassword(email)
       setSuccess(true)
     } catch (err: any) {
-      console.error("[v0] Forgot password error:", err)
+      console.error("Forgot password error:", err)
       // Always show success to avoid account enumeration
       setSuccess(true)
     } finally {

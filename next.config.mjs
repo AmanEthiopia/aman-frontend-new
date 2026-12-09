@@ -43,6 +43,10 @@ const nextConfig = {
       },
     ]
   },
+  async redirects() {
+    // The old /assistant page was a demo with made-up hotels; the real AI planner lives at /planner.
+    return [{ source: "/assistant", destination: "/planner", permanent: true }]
+  },
   async rewrites() {
     return [
       {

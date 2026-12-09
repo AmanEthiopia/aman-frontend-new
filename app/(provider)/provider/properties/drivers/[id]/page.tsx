@@ -78,7 +78,7 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
       const data = await providerAPI.getMyDriver(resolvedParams.id)
       setDriver(data)
     } catch (error) {
-      console.error("[v0] Failed to load driver:", error)
+      console.error("Failed to load driver:", error)
       toast.error("Failed to load driver service")
     } finally {
       setIsLoading(false)

@@ -32,7 +32,7 @@ import {
 } from "lucide-react"
 import { MapPin, Heart, Calendar, X, Hotel, Utensils, Globe, CalendarDays, AlertTriangle } from "@/components/brand/icons"
 import { Skeleton } from "@/components/ui/skeleton"
-import { useApp } from "@/lib/contexts/app-context"
+import { useWishlist } from "@/lib/hooks/use-wishlist"
 import { AddToItineraryButton } from "@/components/itinerary/add-to-itinerary-button"
 import { ReviewsSection } from "@/components/reviews/reviews-section"
 import { LocationMap } from "@/components/location/location-map"
@@ -249,7 +249,7 @@ export default function ExperienceDetailPage() {
   const [pkg, setPkg] = useState<Package | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const { toggleSavedItem, isItemSaved } = useApp()
+  const wishlist = useWishlist("experience", pkg?.id)
 
   useEffect(() => {
     async function loadPackage() {
@@ -315,7 +315,7 @@ export default function ExperienceDetailPage() {
 
   if (!pkg) return null
 
-  const isSaved = isItemSaved(`experience-${pkg.id}`)
+  const isSaved = wishlist.saved
   const sortedDays = pkg.days?.sort((a, b) => a.day_number - b.day_number) || []
   const primaryPhoto = getMediaUrl(pkg.primary_photo?.photo_url || pkg.photos?.[0]?.photo_url)
 
@@ -634,7 +634,9 @@ export default function ExperienceDetailPage() {
                     <Button
                       variant="outline"
                       size="icon"
-                      onClick={() => toggleSavedItem(`experience-${pkg.id}`)}
+                      onClick={wishlist.toggle}
+                      disabled={wishlist.busy}
+                      aria-label={isSaved ? "Remove from wishlist" : "Save to wishlist"}
                     >
                       <Heart className={`h-4 w-4 ${isSaved ? "fill-current text-red-500" : ""}`} />
                     </Button>

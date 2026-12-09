@@ -633,7 +633,7 @@ function AddRoomModal({
       onSuccess()
       handleClose()
     } catch (error) {
-      console.error("[v0] Failed to create room:", error)
+      console.error("Failed to create room:", error)
       toast.error("Failed to add room")
     } finally {
       setIsSubmitting(false)
@@ -962,7 +962,7 @@ export default function HotelDetailPage({ params }: { params: Promise<{ id: stri
       setHotel(data)
       loadHeroPhotos(resolvedParams.id)
     } catch (error) {
-      console.error("[v0] Failed to load hotel:", error)
+      console.error("Failed to load hotel:", error)
       toast.error("Failed to load hotel data")
     } finally {
       setIsLoading(false)
@@ -1023,7 +1023,7 @@ export default function HotelDetailPage({ params }: { params: Promise<{ id: stri
       toast.success("Room deleted successfully")
       loadHotel()
     } catch (error) {
-      console.error("[v0] Failed to delete room:", error)
+      console.error("Failed to delete room:", error)
       toast.error("Failed to delete room")
     }
   }

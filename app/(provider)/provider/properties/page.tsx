@@ -347,7 +347,7 @@ function ProviderPropertiesContent() {
       // API returns data as a direct array (not PaginatedResponse.results)
       setProperties(Array.isArray(response) ? response : (response?.results ?? []))
     } catch (error) {
-      console.error("[v0] Failed to load properties:", error)
+      console.error("Failed to load properties:", error)
       toast.error("We couldn't load your properties. Please refresh the page.")
       setProperties([])
     } finally {

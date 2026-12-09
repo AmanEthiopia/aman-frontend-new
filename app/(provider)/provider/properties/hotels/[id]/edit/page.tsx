@@ -90,7 +90,7 @@ export default function EditHotelPage({ params }: { params: Promise<{ id: string
         amenities: (hotelData.amenities || []).map(amenityLabel),
       })
     } catch (error) {
-      console.error("[v0] Failed to load hotel:", error)
+      console.error("Failed to load hotel:", error)
       toast.error("Failed to load hotel data")
     } finally {
       setIsLoading(false)
@@ -118,7 +118,7 @@ export default function EditHotelPage({ params }: { params: Promise<{ id: string
       toast.success("Hotel updated successfully")
       router.push(`/provider/properties/hotels/${resolvedParams.id}`)
     } catch (error) {
-      console.error("[v0] Failed to update hotel:", error)
+      console.error("Failed to update hotel:", error)
       toast.error("Failed to update hotel")
     } finally {
       setIsSubmitting(false)

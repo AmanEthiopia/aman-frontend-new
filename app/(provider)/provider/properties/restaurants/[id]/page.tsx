@@ -545,7 +545,7 @@ export default function RestaurantDetailPage({ params }: { params: Promise<{ id:
       const data = await providerAPI.getMyRestaurant(resolvedParams.id)
       setRestaurant(data)
     } catch (error) {
-      console.error("[v0] Failed to load restaurant:", error)
+      console.error("Failed to load restaurant:", error)
       toast.error("Failed to load restaurant")
     } finally {
       setIsLoading(false)

@@ -336,7 +336,7 @@ export function ReviewsSection({
         }
         setHasMore(response.hasMore)
       } catch (err: any) {
-        console.error("[v0] Error loading reviews:", err)
+        console.error("Error loading reviews:", err)
         setError(err.message || "Failed to load reviews")
         // Set empty arrays to prevent crashes
         if (page === 1) {
