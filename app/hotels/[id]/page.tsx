@@ -46,6 +46,7 @@ import { useApp } from "@/lib/contexts/app-context"
 import { AddToItineraryButton } from "@/components/itinerary/add-to-itinerary-button"
 import { formatRating } from "@/lib/utils"
 import { getMediaUrl } from "@/lib/utils/media"
+import { ReportButton } from "@/components/trust/report-button"
 
 function getRoomPrice(room: Room): number {
   if (room.base_price !== undefined && room.base_price !== null) {
@@ -609,6 +610,7 @@ export default function HotelDetailPage() {
                   averageRating={hotel.average_rating || hotel.rating || 0}
                   reviewCount={hotel.review_count || hotel.reviewCount || 0}
                 />
+                <ReportButton listingType="hotel" listingId={hotel.id} listingName={hotel.name} className="mt-6 -ml-3" />
               </div>
             </div>
 

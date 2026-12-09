@@ -56,6 +56,7 @@ import { AddToItineraryButton } from "@/components/itinerary/add-to-itinerary-bu
 import { ReviewsSection } from "@/components/reviews/reviews-section"
 import { LocationMap } from "@/components/location/location-map"
 import { toast } from "sonner"
+import { ReportButton } from "@/components/trust/report-button"
 
 // ─── helpers ────────────────────────────────────────────────────────────────
 
@@ -769,6 +770,7 @@ export default function RestaurantDetailPage() {
                 averageRating={rating ?? 0}
                 reviewCount={restaurant.review_count ?? 0}
               />
+              <ReportButton listingType="restaurant" listingId={restaurant.id} listingName={restaurant.name} className="mt-6 -ml-3" />
             </div>
 
             {/* Right sidebar */}

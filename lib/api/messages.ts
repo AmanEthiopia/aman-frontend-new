@@ -175,13 +175,17 @@ export async function getFlaggedConversations(filters?: {
 
   try {
     const raw = await apiGet<any>(`/messages/admin/flagged/?${params.toString()}`)
-    return { data: raw?.results ?? raw?.data ?? [], count: raw?.count ?? 0 }
+    // The client unwraps the envelope, so a page arrives as the array itself
+    const data: Conversation[] = Array.isArray(raw) ? raw : raw?.results ?? raw?.data ?? []
+    return { data, count: raw?.count ?? data.length }
   } catch {
     return { data: [], count: 0 }
   }
 }
 
-export async function getAdminConversation(conversationId: string): Promise<ConversationDetail & { messages: Message[] }> {
+export async function getAdminConversation(
+  conversationId: string,
+): Promise<ConversationDetail & { messages: Message[]; flag_reason?: string }> {
   return apiGet(`/messages/admin/${conversationId}/`)
 }
 

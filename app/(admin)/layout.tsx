@@ -4,7 +4,7 @@ import type { ReactNode } from "react"
 import { useState } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { LayoutDashboard, LogOut, Menu, Receipt, Lock, Quote } from "lucide-react"
+import { Flag, LayoutDashboard, LogOut, Menu, Receipt, Lock, Quote } from "lucide-react"
 import { Crown, Shield, Home, ChevronDown } from "@/components/brand/icons"
 import { cn } from "@/lib/utils"
 import { getMediaUrl } from "@/lib/utils/media"
@@ -33,6 +33,7 @@ interface NavItem {
 // Only pages that exist. Routine data (users, listings, content) is managed in the Django admin.
 const sidebarItems: NavItem[] = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/admin/reports", label: "Reports and disputes", icon: Flag },
   { href: "/admin/verifications", label: "Verifications", icon: Shield },
   { href: "/admin/stays", label: "Stays and commission", icon: Receipt },
   { href: "/admin/private-stays", label: "Private stays", icon: Lock },

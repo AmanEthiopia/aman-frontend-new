@@ -40,6 +40,7 @@ import { Separator } from "@/components/ui/separator"
 import { getHotelBookingById, cancelHotelBooking, type HotelBooking, type BookingStatus } from "@/lib/api/bookings"
 import { getMediaUrl } from "@/lib/utils/media"
 import { toast } from "sonner"
+import { ReportButton } from "@/components/trust/report-button"
 
 const statusConfig: Record<BookingStatus, { label: string; icon: typeof Clock; variant: "default" | "secondary" | "destructive" | "outline"; color: string }> = {
   pending:   { label: "Pending Confirmation", icon: Clock,         variant: "secondary",   color: "text-yellow-600" },
@@ -401,6 +402,8 @@ export default function HotelBookingDetailPage() {
           </Button>
         )}
       </div>
+
+      <ReportButton bookingNumber={booking.booking_number} label="Report a problem with this booking" className="-mt-4 mb-6 -ml-3" />
 
       {/* Cancel Dialog */}
       <Dialog open={cancelDialog} onOpenChange={(open) => { if (!open) { setCancelDialog(false); setCancelReason("") } }}>

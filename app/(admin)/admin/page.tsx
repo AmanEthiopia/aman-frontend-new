@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
-import { Building2, CalendarCheck, Lock, Quote, UserPlus, Users } from "lucide-react"
+import { Building2, CalendarCheck, Flag, Lock, MessageSquareWarning, Quote, UserPlus, Users } from "lucide-react"
 import { Shield } from "@/components/brand/icons"
 import { Loader2 } from "@/components/brand/bed-loader"
 import { Button } from "@/components/ui/button"
@@ -50,6 +50,8 @@ export default function AdminDashboardPage() {
   if (!stats) return <Loader2 className="mx-auto h-8 w-8" />
 
   const waiting = [
+    { label: "Open reports", value: stats.waiting.reports, href: "/admin/reports", icon: Flag },
+    { label: "Flagged conversations", value: stats.waiting.flagged_conversations, href: "/admin/reports", icon: MessageSquareWarning },
     { label: "Verifications to review", value: stats.waiting.verifications, href: "/admin/verifications", icon: Shield },
     { label: "New private stay requests", value: stats.waiting.private_stay_requests, href: "/admin/private-stays", icon: Lock },
     { label: "Testimonials to review", value: stats.waiting.testimonials, href: "/admin/testimonials", icon: Quote },
@@ -68,7 +70,7 @@ export default function AdminDashboardPage() {
         <p className="text-muted-foreground">What needs your attention, and how Alga Alle is doing. Numbers are live.</p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {waiting.map((item) => (
           <Link key={item.label} href={item.href}>
             <Card className={item.value ? "border-primary/40 transition-shadow hover:shadow-md" : "transition-shadow hover:shadow-md"}>

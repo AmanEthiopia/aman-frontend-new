@@ -37,6 +37,7 @@ import { AddToItineraryButton } from "@/components/itinerary/add-to-itinerary-bu
 import { ReviewsSection } from "@/components/reviews/reviews-section"
 import { LocationMap } from "@/components/location/location-map"
 import { formatRating } from "@/lib/utils"
+import { ReportButton } from "@/components/trust/report-button"
 
 const CATEGORY_LABELS: Record<string, string> = {
   city_tour: "City Tour",
@@ -688,6 +689,7 @@ export default function ExperienceDetailPage() {
                 averageRating={pkg.average_rating ? parseFloat(pkg.average_rating) : 0}
                 reviewCount={pkg.review_count || 0}
               />
+              <ReportButton listingType="experience" listingId={pkg.id} listingName={pkg.title} className="mt-6 -ml-3" />
             </div>
           </div>
         </div>

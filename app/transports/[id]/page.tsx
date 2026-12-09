@@ -22,6 +22,7 @@ import { getTransportById } from "@/lib/api/transport"
 import { getMediaUrl } from "@/lib/utils/media"
 import { useApp } from "@/lib/contexts/app-context"
 import type { Transport } from "@/lib/types"
+import { ReportButton } from "@/components/trust/report-button"
 
 const vehicleTypeLabels: Record<string, string> = {
   sedan: "Sedan",
@@ -403,6 +404,8 @@ export default function TransportDetailPage({ params }: { params: Promise<{ id: 
                       </a>
                     </Button>
                   )}
+
+                  <ReportButton listingType="transport" listingId={transport.id} listingName={transport.name} className="w-full" />
                 </CardContent>
               </Card>
             </div>

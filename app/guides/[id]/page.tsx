@@ -42,6 +42,7 @@ import { ReviewsSection } from "@/components/reviews/reviews-section"
 import { LocationMap } from "@/components/location/location-map"
 import { ContactDialog } from "@/components/messaging/contact-dialog"
 import { formatRating, toNumber } from "@/lib/utils"
+import { ReportButton } from "@/components/trust/report-button"
 
 const API_BASE = "https://api.aman.yichalal.ai"
 
@@ -423,6 +424,7 @@ export default function GuideDetailPage() {
                 averageRating={guide.average_rating ? parseFloat(guide.average_rating) : 0}
                 reviewCount={guide.review_count || 0}
               />
+              <ReportButton listingType="guide" listingId={guide.id} listingName={guide.title} className="mt-6 -ml-3" />
             </div>
           </div>
         </div>
