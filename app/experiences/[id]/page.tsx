@@ -1,5 +1,7 @@
 "use client"
 
+import { OfferList, Price } from "@/components/shared/price"
+import { useMoney } from "@/lib/hooks/use-money"
 import { useEffect, useState } from "react"
 import { useParams } from "next/navigation"
 import Link from "next/link"
@@ -17,32 +19,25 @@ import { ShareButton } from "@/components/shared/share-button"
 import { APIError } from "@/lib/api/client"
 import { getMediaUrl } from "@/lib/utils/media"
 import {
-  MapPin,
   ArrowLeft,
-  Heart,
   AlertCircle,
   Clock,
   Users,
   Star,
-  Calendar,
   Check,
-  X,
-  Hotel,
-  Utensils,
   Landmark,
   Activity,
-  Globe,
   ChevronRight,
   Backpack,
-  CalendarDays,
-  AlertTriangle,
 } from "lucide-react"
+import { MapPin, Heart, Calendar, X, Hotel, Utensils, Globe, CalendarDays, AlertTriangle } from "@/components/brand/icons"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useApp } from "@/lib/contexts/app-context"
 import { AddToItineraryButton } from "@/components/itinerary/add-to-itinerary-button"
 import { ReviewsSection } from "@/components/reviews/reviews-section"
 import { LocationMap } from "@/components/location/location-map"
 import { formatRating } from "@/lib/utils"
+import { ReportButton } from "@/components/trust/report-button"
 
 const CATEGORY_LABELS: Record<string, string> = {
   city_tour: "City Tour",
@@ -60,16 +55,6 @@ const ITEM_TYPE_ICONS: Record<string, React.ReactNode> = {
   restaurant: <Utensils className="h-4 w-4" />,
   attraction: <Landmark className="h-4 w-4" />,
   activity: <Activity className="h-4 w-4" />,
-}
-
-function formatCurrency(amount: string | number, currency = "ETB"): string {
-  const num = typeof amount === "string" ? parseFloat(amount) : amount
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(num)
 }
 
 function DayItemCard({ item }: { item: PackageDayItem }) {
@@ -234,7 +219,7 @@ function DepartureSelector({ pkg }: { pkg: Package }) {
                         {dep.available_seats} left
                       </Badge>
                     ) : (
-                      <Badge variant="outline" className="text-xs text-green-600 border-green-300">
+                      <Badge variant="outline" className="text-xs text-primary border-primary/30">
                         {dep.available_seats} seats
                       </Badge>
                     )}
@@ -258,6 +243,7 @@ function DepartureSelector({ pkg }: { pkg: Package }) {
 }
 
 export default function ExperienceDetailPage() {
+  const money = useMoney()
   const params = useParams()
   const slug = params.id as string
   const [pkg, setPkg] = useState<Package | null>(null)
@@ -292,7 +278,7 @@ export default function ExperienceDetailPage() {
       <div className="flex min-h-screen flex-col">
         <Header />
         <main className="flex-1">
-          <div className="container mx-auto px-4 py-8">
+          <div className="px-4 md:px-[5%] py-8">
             <Skeleton className="mb-4 h-6 w-32" />
             <Skeleton className="mb-4 h-[400px] w-full rounded-xl" />
             <div className="grid gap-8 lg:grid-cols-3">
@@ -301,7 +287,7 @@ export default function ExperienceDetailPage() {
             </div>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -311,7 +297,7 @@ export default function ExperienceDetailPage() {
       <div className="flex min-h-screen flex-col">
         <Header />
         <main className="flex-1">
-          <div className="container mx-auto px-4 py-12">
+          <div className="px-4 md:px-[5%] py-12">
             <Link href="/experiences" className="mb-6 flex items-center gap-2 text-primary hover:underline">
               <ArrowLeft className="h-4 w-4" />
               Back to Experiences
@@ -322,7 +308,7 @@ export default function ExperienceDetailPage() {
             </Alert>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -332,7 +318,6 @@ export default function ExperienceDetailPage() {
   const isSaved = isItemSaved(`experience-${pkg.id}`)
   const sortedDays = pkg.days?.sort((a, b) => a.day_number - b.day_number) || []
   const primaryPhoto = getMediaUrl(pkg.primary_photo?.photo_url || pkg.photos?.[0]?.photo_url)
-  const priceDisplay = formatCurrency(pkg.price_per_person, pkg.price_currency)
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -391,7 +376,7 @@ export default function ExperienceDetailPage() {
           </div>
         </div>
 
-        <div className="container mx-auto px-4 py-8">
+        <div className="px-4 md:px-[5%] py-8">
           <div className="grid gap-8 lg:grid-cols-3">
             {/* Left Column - Main Content */}
             <div className="lg:col-span-2">
@@ -428,7 +413,7 @@ export default function ExperienceDetailPage() {
                           <ul className="space-y-2">
                             {pkg.what_included.map((item, i) => (
                               <li key={i} className="flex items-start gap-2 text-sm">
-                                <Check className="h-4 w-4 text-green-500 mt-0.5 shrink-0" />
+                                <Check className="h-4 w-4 text-primary mt-0.5 shrink-0" />
                                 {item}
                               </li>
                             ))}
@@ -604,15 +589,17 @@ export default function ExperienceDetailPage() {
                   <div className="mb-4">
                     <p className="text-sm text-muted-foreground">From</p>
                     <p className="text-3xl font-bold">
-                      {priceDisplay}
+                      <Price amount={pkg.price_per_person} offers={pkg.offers} />
                       <span className="text-base font-normal text-muted-foreground"> / person</span>
                     </p>
                     {pkg.child_price && parseFloat(pkg.child_price) > 0 && (
                       <p className="text-sm text-muted-foreground">
-                        Children: {formatCurrency(pkg.child_price, pkg.price_currency)}
+                        Children: <Price amount={pkg.child_price} offers={pkg.offers} />
                       </p>
                     )}
                   </div>
+
+                  <OfferList offers={pkg.offers} className="mb-4" />
 
                   <div className="mb-4 space-y-2 border-t pt-4 text-sm">
                     <div className="flex items-center justify-between">
@@ -702,12 +689,13 @@ export default function ExperienceDetailPage() {
                 averageRating={pkg.average_rating ? parseFloat(pkg.average_rating) : 0}
                 reviewCount={pkg.review_count || 0}
               />
+              <ReportButton listingType="experience" listingId={pkg.id} listingName={pkg.title} className="mt-6 -ml-3" />
             </div>
           </div>
         </div>
       </main>
       <FloatingAIAssistant />
-      <Footer />
+      <Footer className="mt-16 lg:mt-24" />
     </div>
   )
 }

@@ -1,30 +1,31 @@
 "use client"
 
+import { PriceLines } from "@/components/shared/price"
+import { BookingPdf, GuestStayPanel, GuestStays } from "@/components/booking/guest-stay"
+import { useMoney } from "@/lib/hooks/use-money"
 import { useState, useEffect } from "react"
 import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
 import {
   ArrowLeft,
-  Calendar,
   Clock,
-  MapPin,
   Users,
-  BedDouble,
   Star,
   Phone,
   Mail,
-  MessageSquare,
   CheckCircle2,
   XCircle,
   AlertCircle,
-  Loader2,
   Ban,
   CreditCard,
   ExternalLink,
 } from "lucide-react"
+import { MapPin, BedDouble, MessageSquare } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { StayPrivacyPanel } from "@/components/booking/private-stay"
 import { Badge } from "@/components/ui/badge"
 import {
   Dialog,
@@ -39,10 +40,11 @@ import { Separator } from "@/components/ui/separator"
 import { getHotelBookingById, cancelHotelBooking, type HotelBooking, type BookingStatus } from "@/lib/api/bookings"
 import { getMediaUrl } from "@/lib/utils/media"
 import { toast } from "sonner"
+import { ReportButton } from "@/components/trust/report-button"
 
 const statusConfig: Record<BookingStatus, { label: string; icon: typeof Clock; variant: "default" | "secondary" | "destructive" | "outline"; color: string }> = {
   pending:   { label: "Pending Confirmation", icon: Clock,         variant: "secondary",   color: "text-yellow-600" },
-  confirmed: { label: "Confirmed",             icon: CheckCircle2,  variant: "default",     color: "text-green-600"  },
+  confirmed: { label: "Confirmed",             icon: CheckCircle2,  variant: "default",     color: "text-primary"  },
   rejected:  { label: "Rejected",              icon: XCircle,       variant: "destructive", color: "text-red-600"    },
   cancelled: { label: "Cancelled",             icon: Ban,           variant: "destructive", color: "text-red-600"    },
   completed: { label: "Completed",             icon: CheckCircle2,  variant: "outline",     color: "text-muted-foreground" },
@@ -51,6 +53,7 @@ const statusConfig: Record<BookingStatus, { label: string; icon: typeof Clock; v
 }
 
 export default function HotelBookingDetailPage() {
+  const money = useMoney()
   const params = useParams()
   const router = useRouter()
   const id = params.id as string
@@ -114,6 +117,7 @@ export default function HotelBookingDetailPage() {
   const heroPhoto = booking.hotel?.photo_url ?? booking.hotel?.cover_photo_url
 
   return (
+    <GuestStays>
     <div className="mx-auto max-w-3xl space-y-6">
       {/* Back button */}
       <Button variant="ghost" size="sm" onClick={() => router.back()} className="-ml-2">
@@ -141,7 +145,7 @@ export default function HotelBookingDetailPage() {
           {(booking.hotel?.star_rating ?? 0) > 0 && (
             <div className="mt-1 flex items-center gap-1">
               {Array.from({ length: booking.hotel!.star_rating! }).map((_, i) => (
-                <Star key={i} className="h-3.5 w-3.5 fill-yellow-400 text-yellow-400" />
+                <Star key={i} className="h-3.5 w-3.5 fill-adey text-adey" />
               ))}
             </div>
           )}
@@ -189,12 +193,16 @@ export default function HotelBookingDetailPage() {
               <CreditCard className="h-4 w-4 text-muted-foreground" />
               <span className="text-sm">
                 Payment status:{" "}
-                <span className={booking.payment_status === "paid" ? "font-medium text-green-600" : "font-medium text-yellow-600"}>
+                <span className={booking.payment_status === "paid" ? "font-medium text-primary" : "font-medium text-yellow-600"}>
                   {booking.payment_status === "paid" ? "Paid" : "Payment required"}
                 </span>
               </span>
             </div>
           )}
+          <GuestStayPanel booking={booking} />
+          <div className="mt-4 empty:hidden">
+            <BookingPdf kind="hotel" booking={booking} />
+          </div>
         </CardContent>
       </Card>
 
@@ -243,10 +251,10 @@ export default function HotelBookingDetailPage() {
                     </div>
                     <div className="mt-3 flex items-center justify-between border-t pt-3">
                       <div className="text-sm text-muted-foreground">
-                        {booking.currency} {parseFloat(room.price_per_night).toLocaleString()} × {room.num_nights} nights
+                        {money(room.price_per_night, booking.currency)} × {room.num_nights} nights
                       </div>
                       <div className="font-semibold">
-                        {booking.currency} {parseFloat(room.subtotal).toLocaleString()}
+                        {money(room.subtotal, booking.currency)}
                       </div>
                     </div>
                   </div>
@@ -266,13 +274,14 @@ export default function HotelBookingDetailPage() {
           {booking.rooms.map((room) => (
             <div key={room.id} className="flex items-center justify-between text-sm">
               <span className="text-muted-foreground">{room.room_name} × {room.quantity} ({room.num_nights} nights)</span>
-              <span>{booking.currency} {parseFloat(room.subtotal).toLocaleString()}</span>
+              <span>{money(room.subtotal, booking.currency)}</span>
             </div>
           ))}
           <Separator />
+          <PriceLines price={booking.price_breakdown} withNormal={false} />
           <div className="flex items-center justify-between font-bold">
             <span>Total</span>
-            <span className="text-lg">{booking.currency} {parseFloat(booking.total_price).toLocaleString()}</span>
+            <span className="text-lg">{money(booking.total_price, booking.currency)}</span>
           </div>
         </CardContent>
       </Card>
@@ -335,6 +344,17 @@ export default function HotelBookingDetailPage() {
         </CardContent>
       </Card>
 
+      {booking.is_private !== undefined && (
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base">Privacy</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <StayPrivacyPanel kind="hotel" id={booking.id} />
+          </CardContent>
+        </Card>
+      )}
+
       {/* Cancellation info */}
       {(booking.cancellation_reason || booking.cancelled_at) && (
         <Card className="border-destructive/20">
@@ -383,6 +403,8 @@ export default function HotelBookingDetailPage() {
         )}
       </div>
 
+      <ReportButton bookingNumber={booking.booking_number} label="Report a problem with this booking" className="-mt-4 mb-6 -ml-3" />
+
       {/* Cancel Dialog */}
       <Dialog open={cancelDialog} onOpenChange={(open) => { if (!open) { setCancelDialog(false); setCancelReason("") } }}>
         <DialogContent>
@@ -413,5 +435,6 @@ export default function HotelBookingDetailPage() {
         </DialogContent>
       </Dialog>
     </div>
+    </GuestStays>
   )
 }

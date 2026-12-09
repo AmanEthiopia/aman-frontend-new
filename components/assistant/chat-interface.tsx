@@ -1,11 +1,14 @@
 "use client"
 
+import { useMoney } from "@/lib/hooks/use-money"
 import { useState, useRef, useEffect } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Send, Loader2, User, MapPin, Shield } from "lucide-react"
+import { Send } from "lucide-react"
+import { User, MapPin, Shield } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import Link from "next/link"
 import type { Hotel } from "@/lib/types/index"
 import { mockHotels } from "@/lib/mock-data/hotels"
@@ -18,7 +21,7 @@ interface Message {
 }
 
 const suggestedQueries = [
-  "Best hotel near Bole Airport under $100",
+  "Best hotel near Bole Airport under ETB 15,000",
   "Safe luxury hotel for foreigners in Addis",
   "Budget-friendly stay in Bahir Dar",
   "Hotel with pool and spa in Addis Ababa",
@@ -82,6 +85,7 @@ function generateMockResponse(query: string): { response: string; hotels: Hotel[
 }
 
 export function ChatInterface() {
+  const money = useMoney()
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState("")
   const [isLoading, setIsLoading] = useState(false)
@@ -118,8 +122,8 @@ export function ChatInterface() {
   }
 
   const priceRangeLabels: Record<string, { label: string; color: string }> = {
-    budget: { label: "Budget", color: "bg-green-100 text-green-800" },
-    "mid-range": { label: "Mid-Range", color: "bg-blue-100 text-blue-800" },
+    budget: { label: "Budget", color: "bg-accent text-accent-foreground" },
+    "mid-range": { label: "Mid-Range", color: "bg-accent text-accent-foreground" },
     luxury: { label: "Luxury", color: "bg-amber-100 text-amber-800" },
   }
 
@@ -203,7 +207,7 @@ export function ChatInterface() {
                                     </div>
                                   </div>
                                   <Badge variant="outline" className={priceInfo.color}>
-                                    ${hotel.priceMin}-${hotel.priceMax}
+                                    {money(hotel.priceMin)}-{money(hotel.priceMax)}
                                   </Badge>
                                 </div>
                               </CardContent>

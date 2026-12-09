@@ -4,8 +4,6 @@ import { useState } from "react"
 import { Header } from "@/components/ui/header"
 import { Footer } from "@/components/ui/footer"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
@@ -13,13 +11,14 @@ import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import {
-  Car, Utensils, Map, Clock, Building2, Phone, Mail, MessageSquare,
-  Sparkles, CheckCircle, Star, Shield, Users, Loader2, AlertCircle, CheckCircle2,
-} from "lucide-react"
+import { Clock, Building2, Phone, Mail, CheckCircle, Star, Users, AlertCircle, CheckCircle2 } from "lucide-react"
+import { Car, Utensils, Map, MessageSquare, Sparkles, Shield } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { submitInquiry } from "@/lib/api/inquiries"
 import { useAuth } from "@/contexts/auth-context"
 import { friendlyError } from "@/lib/utils/errors"
+import { CardGrid, ForestBand, IconTile, PageHero, PageSection, cta } from "@/components/shared/page-blocks"
+import { cn } from "@/lib/utils"
 
 const SUPPORT_WHATSAPP = "251708029422"
 const SUPPORT_PHONE = "+251708029422"
@@ -64,7 +63,7 @@ const services = [
 ]
 
 const benefits = [
-  { icon: Shield, title: "Verified Partners", description: "All service providers are thoroughly vetted" },
+  { icon: Shield, title: "Trusted Partners", description: "Providers our team has worked with and reviewed" },
   { icon: Star, title: "Premium Quality", description: "Only the highest standard of service" },
   { icon: Clock, title: "Time Saving", description: "We handle the details so you can enjoy" },
   { icon: CheckCircle, title: "Guaranteed Service", description: "Full satisfaction or your money back" },
@@ -134,131 +133,104 @@ export default function ConciergePage() {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-1">
-        {/* Hero Section */}
-        <section className="relative overflow-hidden bg-primary py-20 text-primary-foreground">
-          <div className="absolute inset-0 opacity-10">
-            <div className="absolute inset-0 bg-[url('/abstract-geometric-pattern.png')] bg-cover bg-center" />
-          </div>
-          <div className="container relative mx-auto px-4">
-            <div className="mx-auto max-w-3xl text-center">
-              <Badge variant="secondary" className="mb-4 bg-white/10 text-primary-foreground">
-                <Sparkles className="mr-1 h-3 w-3" />
-                Premium Service · One-time booking
-              </Badge>
-              <h1 className="mb-6 text-4xl font-bold tracking-tight md:text-5xl">
-                Premium Concierge Services
-              </h1>
-              <p className="mb-8 text-lg text-primary-foreground/80">
-                Experience Ethiopia with personalized support every step of the way. Our dedicated team
-                handles everything from airport transfers to restaurant reservations, ensuring your
-                journey is seamless and memorable.
-              </p>
-              <div className="flex flex-wrap justify-center gap-4">
-                <Button size="lg" variant="secondary" className="bg-white text-primary hover:bg-white/90" onClick={() => openRequest()}>
-                  <Sparkles className="mr-2 h-4 w-4" />
-                  Request Concierge
-                </Button>
-                <Button size="lg" variant="outline" className="border-white/30 bg-transparent text-white hover:bg-white/10 hover:text-white" asChild>
-                  <a href={waHref} target="_blank" rel="noopener noreferrer">
-                    <MessageSquare className="mr-2 h-4 w-4" />
-                    Chat on WhatsApp
-                  </a>
-                </Button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Benefits */}
-        <section className="border-b py-12">
-          <div className="container mx-auto px-4">
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        <PageHero
+          eyebrow={
+            <span className="inline-flex items-center gap-1.5">
+              <Sparkles className="size-4" />
+              Premium service · One-time booking
+            </span>
+          }
+          title="Premium concierge services"
+          actions={
+            <>
+              <button type="button" onClick={() => openRequest()} className={cn(cta.base, cta.forest)}>
+                <Sparkles className="size-4" />
+                Request concierge
+              </button>
+              <a href={waHref} target="_blank" rel="noopener noreferrer" className={cn(cta.base, cta.outline, "border-forest/30")}>
+                <MessageSquare className="size-4" />
+                Chat on WhatsApp
+              </a>
+            </>
+          }
+          aside={
+            <ul className="flex w-full flex-col justify-center gap-5 rounded-3xl bg-adey p-6 text-ink md:p-8">
               {benefits.map((benefit) => (
-                <div key={benefit.title} className="flex items-start gap-3">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10">
-                    <benefit.icon className="h-5 w-5 text-primary" />
-                  </div>
+                <li key={benefit.title} className="flex items-start gap-3">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-ink/10">
+                    <benefit.icon className="size-5" />
+                  </span>
                   <div>
-                    <h3 className="font-semibold">{benefit.title}</h3>
-                    <p className="text-sm text-muted-foreground">{benefit.description}</p>
+                    <p className="font-semibold">{benefit.title}</p>
+                    <p className="text-sm text-ink/75">{benefit.description}</p>
                   </div>
-                </div>
+                </li>
               ))}
-            </div>
-          </div>
-        </section>
+            </ul>
+          }
+        >
+          <p className="text-muted-foreground">
+            Experience Ethiopia with personalized support every step of the way. Our dedicated team handles
+            everything from airport transfers to restaurant reservations, so your journey is seamless and memorable.
+          </p>
+        </PageHero>
 
-        {/* Services */}
-        <section className="py-16">
-          <div className="container mx-auto px-4">
-            <div className="mb-12 text-center">
-              <h2 className="mb-4 text-3xl font-bold">Our Services</h2>
-              <p className="mx-auto max-w-2xl text-muted-foreground">
-                From the moment you land to the day you depart, our concierge team is dedicated
-                to making your Ethiopian experience exceptional.
-              </p>
-            </div>
-            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {services.map((service) => (
-                <Card key={service.title} className="flex flex-col overflow-hidden">
-                  <CardHeader>
-                    <div className="mb-3 flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10">
-                      <service.icon className="h-6 w-6 text-primary" />
-                    </div>
-                    <CardTitle>{service.title}</CardTitle>
-                    <CardDescription>{service.description}</CardDescription>
-                  </CardHeader>
-                  <CardContent className="flex flex-1 flex-col">
-                    <ul className="mb-4 space-y-2">
-                      {service.features.map((feature) => (
-                        <li key={feature} className="flex items-center gap-2 text-sm">
-                          <CheckCircle className="h-4 w-4 text-green-500" />
-                          {feature}
-                        </li>
-                      ))}
-                    </ul>
-                    <Button variant="outline" className="mt-auto w-full" onClick={() => openRequest(service.title)}>
-                      Request This Service
-                    </Button>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* CTA */}
-        <section className="bg-muted/30 py-16">
-          <div className="container mx-auto px-4">
-            <div className="mx-auto max-w-2xl text-center">
-              <h2 className="mb-4 text-2xl font-bold">Ready to Experience Premium Travel?</h2>
-              <p className="mb-8 text-muted-foreground">
-                Send a request and our concierge team will reach out within 24 hours to confirm the details.
-                Prefer to talk first? Call or message us anytime.
-              </p>
-              <div className="flex flex-wrap justify-center gap-4">
-                <Button size="lg" onClick={() => openRequest()}>
-                  <Sparkles className="mr-2 h-4 w-4" />
-                  Request Concierge
-                </Button>
-                <Button size="lg" variant="outline" className="bg-transparent" asChild>
-                  <a href={`tel:${SUPPORT_PHONE}`}>
-                    <Phone className="mr-2 h-4 w-4" />
-                    +251 708 029 422
-                  </a>
-                </Button>
-                <Button size="lg" variant="outline" className="bg-transparent" asChild>
-                  <a href="mailto:team@yichalal.ai">
-                    <Mail className="mr-2 h-4 w-4" />
-                    team@yichalal.ai
-                  </a>
-                </Button>
+        <PageSection
+          title="Our services"
+          lead="From the moment you land to the day you depart, our concierge team is dedicated to making your Ethiopian experience exceptional."
+        >
+          <CardGrid>
+            {services.map((service) => (
+              <div key={service.title} className="flex flex-col gap-3 rounded-3xl bg-muted p-6 md:p-8">
+                <IconTile icon={service.icon} />
+                <h3 className="mt-1 text-xl font-semibold">{service.title}</h3>
+                <p className="leading-relaxed text-muted-foreground">{service.description}</p>
+                <ul className="mb-2 flex flex-col gap-2">
+                  {service.features.map((feature) => (
+                    <li key={feature} className="flex items-center gap-2 text-sm">
+                      <CheckCircle className="size-4 text-primary" />
+                      {feature}
+                    </li>
+                  ))}
+                </ul>
+                <button
+                  type="button"
+                  onClick={() => openRequest(service.title)}
+                  className="mt-auto w-full rounded-md border border-forest/25 bg-card px-4 py-3 font-semibold transition-colors hover:bg-forest hover:text-white dark:border-white/20"
+                >
+                  Request this service
+                </button>
               </div>
-            </div>
-          </div>
-        </section>
+            ))}
+          </CardGrid>
+        </PageSection>
+
+        <ForestBand
+          title="Ready to experience premium travel?"
+          actions={
+            <>
+              <button type="button" onClick={() => openRequest()} className={cn(cta.base, cta.light)}>
+                <Sparkles className="size-4" />
+                Request concierge
+              </button>
+              <a href={`tel:${SUPPORT_PHONE}`} className={cn(cta.base, cta.outline)}>
+                <Phone className="size-4" />
+                +251 708 029 422
+              </a>
+              <a href="mailto:team@algalle.com" className={cn(cta.base, cta.outline)}>
+                <Mail className="size-4" />
+                team@algalle.com
+              </a>
+            </>
+          }
+        >
+          <p>
+            Send a request and our concierge team will reach out within 24 hours to confirm the details. Prefer to
+            talk first? Call or message us anytime.
+          </p>
+        </ForestBand>
       </main>
-      <Footer />
+      <Footer className="mt-20 lg:mt-28" />
 
       {/* Concierge request dialog */}
       <Dialog open={open} onOpenChange={setOpen}>
@@ -275,7 +247,7 @@ export default function ConciergePage() {
 
           {submitted ? (
             <div className="py-8 text-center">
-              <CheckCircle2 className="mx-auto mb-3 h-12 w-12 text-green-600" />
+              <CheckCircle2 className="mx-auto mb-3 h-12 w-12 text-primary" />
               <p className="text-lg font-semibold">Request sent!</p>
               <p className="mt-1 text-sm text-muted-foreground">
                 Our concierge team will reach out within 24 hours.

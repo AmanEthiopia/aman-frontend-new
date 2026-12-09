@@ -1,5 +1,11 @@
 "use client"
 
+import { PriceLines } from "@/components/shared/price"
+import { ConfirmationButton, PayAheadOption, usePayAhead } from "@/components/booking/guest-stay"
+import { useQuote } from "@/lib/hooks/use-quote"
+import { ethiopiaToday } from "@/lib/utils/offers"
+import { UsdNote } from "@/components/shared/usd-note"
+import { useMoney } from "@/lib/hooks/use-money"
 import { useParams, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import Link from "next/link"
@@ -12,10 +18,9 @@ import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
-import {
-  ArrowLeft, MapPin, Star, Shield, Car,
-  Loader2, CheckCircle, AlertCircle,
-} from "lucide-react"
+import { ArrowLeft, Star, CheckCircle, AlertCircle } from "lucide-react"
+import { MapPin, Shield, Car } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import {
   Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog"
@@ -24,11 +29,13 @@ import { createDriverBooking, getMyDriverBookings } from "@/lib/api/bookings"
 import { trackBookingRequest } from "@/lib/analytics"
 import type { Transport } from "@/lib/types"
 import { useAuth } from "@/contexts/auth-context"
+import { PrivateStayOption, usePrivateStay } from "@/components/booking/private-stay"
 import { toast } from "sonner"
 import { getMediaUrl } from "@/lib/utils/media"
 import { formatRating } from "@/lib/utils"
 
 export default function BookDriverPage() {
+  const money = useMoney()
   const params = useParams()
   const router = useRouter()
   const idOrSlug = params.id as string
@@ -40,9 +47,11 @@ export default function BookDriverPage() {
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
   const [bookingNumber, setBookingNumber] = useState<string | null>(null)
+  const [bookingId, setBookingId] = useState("")
   const [existingBookings, setExistingBookings] = useState<any[]>([])
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null)
 
+  const privateStay = usePrivateStay()
   const [formData, setFormData] = useState({
     trip_date: "",
     pickup_time: "09:00",
@@ -90,12 +99,17 @@ export default function BookDriverPage() {
   const rateDisplay = (() => {
     const t = transport as any
     if (!t) return null
-    if (t.price_per_day) return `$${t.price_per_day} / day`
-    if (t.price_per_hour) return `$${t.price_per_hour} / hour`
-    if (t.pricePerTrip) return `$${t.pricePerTrip} / trip`
-    if (t.pricePerDay) return `$${t.pricePerDay} / day`
+    if (t.price_per_day) return `${money(t.price_per_day)} / day`
+    if (t.price_per_hour) return `${money(t.price_per_hour)} / hour`
+    if (t.pricePerTrip) return `${money(t.pricePerTrip)} / trip`
+    if (t.pricePerDay) return `${money(t.pricePerDay)} / day`
     return null
   })()
+
+  const payAhead = usePayAhead(transport?.offers)
+  const quote = useQuote(
+    transport ? { kind: "driver", listing_id: transport.id, date: formData.trip_date || ethiopiaToday(), pay_ahead: payAhead.value } : null,
+  )
 
   const doSubmit = async () => {
     if (!transport) return
@@ -113,8 +127,12 @@ export default function BookDriverPage() {
         guest_email: formData.guest_email,
         guest_phone: formData.guest_phone || undefined,
         special_requests: formData.special_requests || undefined,
+        is_private: privateStay.value,
+        expected_total: quote.price?.total,
+        pay_ahead: payAhead.value,
       })
       setBookingNumber(response.booking_number)
+      setBookingId(response.id)
       trackBookingRequest("transport")
       setSuccess(true)
       toast.success("Booking request submitted!")
@@ -122,6 +140,7 @@ export default function BookDriverPage() {
       const message = err?.message || "Failed to submit booking. Please try again."
       setError(message)
       toast.error(message)
+      quote.refresh()
     } finally {
       setSubmitting(false)
     }
@@ -171,7 +190,7 @@ export default function BookDriverPage() {
             </div>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </>
     )
   }
@@ -191,7 +210,7 @@ export default function BookDriverPage() {
             </Button>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </>
     )
   }
@@ -202,7 +221,7 @@ export default function BookDriverPage() {
         <Header />
         <main className="flex min-h-screen items-center justify-center bg-background">
           <div className="max-w-md text-center">
-            <CheckCircle className="mx-auto mb-4 h-16 w-16 text-green-500" />
+            <CheckCircle className="mx-auto mb-4 h-16 w-16 text-primary" />
             <h1 className="mb-2 text-2xl font-bold">Booking Submitted!</h1>
             <p className="mb-2 text-muted-foreground">
               Your request has been sent to the driver for confirmation.
@@ -210,11 +229,12 @@ export default function BookDriverPage() {
             {bookingNumber && <p className="mb-6 font-mono text-lg">{bookingNumber}</p>}
             <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
               <Button asChild><Link href="/bookings">View My Bookings</Link></Button>
+              <ConfirmationButton kind="driver" id={bookingId} />
               <Button variant="outline" asChild><Link href="/transport">Browse More Transport</Link></Button>
             </div>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </>
     )
   }
@@ -350,13 +370,16 @@ export default function BookDriverPage() {
                       />
                     </div>
 
+                    <PayAheadOption {...payAhead} isPrivate={privateStay.value} />
+                    <PrivateStayOption {...privateStay} />
+
                     {error && (
                       <div className="rounded-lg bg-destructive/10 p-3 text-destructive">
                         <AlertCircle className="mb-1 inline h-4 w-4" /> {error}
                       </div>
                     )}
 
-                    <Button type="submit" size="lg" className="w-full" disabled={submitting}>
+                    <Button type="submit" size="lg" className="w-full" disabled={submitting || quote.loading}>
                       {submitting ? (
                         <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Submitting...</>
                       ) : (
@@ -377,7 +400,7 @@ export default function BookDriverPage() {
                 <CardContent className="p-4">
                   <div className="mb-4 overflow-hidden rounded-lg">
                     <img
-                      src={photoUrl || "/car-driver.jpg"}
+                      src={photoUrl || "/placeholder.svg"}
                       alt={transport?.name || "Driver"}
                       className="h-40 w-full object-cover"
                     />
@@ -418,9 +441,15 @@ export default function BookDriverPage() {
                         <span className="text-muted-foreground">Rate</span>
                         <span className="font-semibold">{rateDisplay}</span>
                       </div>
+                      {quote.price && quote.price.lines.length > 0 && (
+                        <div className="mt-3">
+                          <PriceLines price={quote.price} normalLabel="Normal price, one day" withTotal />
+                        </div>
+                      )}
                       <p className="mt-2 text-xs text-muted-foreground">
                         Final fare is confirmed by the driver based on your route.
                       </p>
+                      <UsdNote className="mt-2 text-xs text-muted-foreground" />
                     </>
                   )}
                 </CardContent>
@@ -429,7 +458,7 @@ export default function BookDriverPage() {
           </div>
         </div>
       </main>
-      <Footer />
+      <Footer className="mt-16 lg:mt-24" />
 
       {/* Duplicate booking warning */}
       <Dialog open={!!duplicateWarning} onOpenChange={(open) => { if (!open) setDuplicateWarning(null) }}>

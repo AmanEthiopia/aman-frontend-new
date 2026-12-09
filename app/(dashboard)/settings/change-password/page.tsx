@@ -68,8 +68,8 @@ export default function ChangePasswordPage() {
       <div className="mx-auto max-w-2xl">
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12">
-            <div className="mb-4 rounded-full bg-green-100 p-4 dark:bg-green-900">
-              <Check className="h-8 w-8 text-green-600 dark:text-green-400" />
+            <div className="mb-4 rounded-full bg-accent p-4">
+              <Check className="h-8 w-8 text-primary" />
             </div>
             <h3 className="mb-2 text-lg font-semibold">Password Changed Successfully</h3>
             <p className="text-sm text-muted-foreground">Redirecting to settings...</p>

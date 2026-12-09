@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useCallback } from "react"
 import Link from "next/link"
-import { Heart, MapPin, Star, Trash2 } from "lucide-react"
+import { Star, Trash2 } from "lucide-react"
+import { Heart, MapPin } from "@/components/brand/icons"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -49,7 +50,7 @@ function WishlistCard({
   const rating = parseFloat(detail.average_rating || "0")
 
   return (
-    <Card className="group overflow-hidden transition-shadow hover:shadow-lg">
+    <Card className="group gap-0 overflow-hidden py-0 transition-shadow hover:shadow-lg">
       <div className="relative">
         <Link href={href}>
           <SafeCardImage
@@ -86,7 +87,7 @@ function WishlistCard({
         </div>
         {rating > 0 && (
           <div className="mt-2 flex items-center gap-1">
-            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+            <Star className="h-3.5 w-3.5 fill-adey text-adey" />
             <span className="text-sm font-medium">{rating.toFixed(1)}</span>
           </div>
         )}
@@ -97,7 +98,7 @@ function WishlistCard({
 
 function WishlistSkeleton() {
   return (
-    <Card className="overflow-hidden">
+    <Card className="gap-0 overflow-hidden py-0">
       <Skeleton className="aspect-[4/3] w-full" />
       <CardContent className="p-4 space-y-2">
         <Skeleton className="h-4 w-3/4" />

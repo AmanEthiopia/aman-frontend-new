@@ -3,16 +3,9 @@
 import { useState, useEffect, use } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import {
-  ArrowLeft,
-  Loader2,
-  Check,
-  Map,
-  Users,
-  DollarSign,
-  Plus,
-  X,
-} from "lucide-react"
+import { ArrowLeft, Check, Users, Banknote, Plus } from "lucide-react"
+import { Map, X } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -283,14 +276,14 @@ export default function EditTripPage({ params }: { params: Promise<{ id: string 
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <DollarSign className="h-5 w-5" />
+              <Banknote className="h-5 w-5" />
               Pricing & Group Size
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-2">
-                <Label htmlFor="price_per_person">Price per Person ($) *</Label>
+                <Label htmlFor="price_per_person">Price per Person (ETB) *</Label>
                 <Input
                   id="price_per_person"
                   type="number"

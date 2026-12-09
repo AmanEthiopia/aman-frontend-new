@@ -1,7 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { Star, Loader2 } from "lucide-react"
+import { Star } from "lucide-react"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -72,7 +73,7 @@ function RatingInput({
                 className={cn(
                   "h-6 w-6 transition-colors",
                   isFilled
-                    ? "fill-yellow-400 text-yellow-400"
+                    ? "fill-adey text-adey"
                     : "text-muted-foreground/30 hover:text-yellow-400/50"
                 )}
               />

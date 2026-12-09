@@ -3,7 +3,9 @@
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
-import { Loader2, MapPin, Navigation, X } from "lucide-react"
+import { Navigation } from "lucide-react"
+import { MapPin, X } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { toast } from "sonner"
 import {
   type Coords,

@@ -1,29 +1,29 @@
 /**
- * Alga Alle brand logo — the bed mark + wordmark.
- * Single source of truth for traveler + provider.
+ * Alga Alle logo system (brand file, December 2026).
+ * Single source of truth for traveler + provider + admin.
  *
- * The mark is a 2:1 inline SVG so it can take any of the brand tones:
- *   - "brand"   green on light surfaces, light in dark mode (default)
- *   - "green"   always green (#278733)
- *   - "light"   always light (#F5F5F5) — for dark / green backgrounds
- *   - "mono"    always black — one-colour print / stamps
- *   - "current" inherits text colour (e.g. inside a bg-primary avatar)
- *
- * The standalone <AlgaAleMark/> renders just the mark (no text).
+ * Colour pairing:
+ *   on white / paper   bed + lettering Alga green, Latin name Forest
+ *   on Forest / Night  bed + lettering Mint, Latin name off-white
+ *   on Alga green      everything off-white (never green on green)
+ *   on Mint            everything Forest
  */
+import { BedThinking } from "./bed-loader"
+import { LOCKUPS } from "./lockups"
 
 /** Official Latin spelling of the brand (Amharic: አልጋ አለ). Change it here only. */
 export const BRAND_WORDMARK = "Alga Alle"
 
 const MARK_PATH =
-  "M0 0H142A152 152 0 0 1 294 152H1098A236 236 0 0 1 1334 388V668H1192V516H142V668H0V374H1191A94 94 0 0 0 1098 294H0Z"
+  "M1431.02 818.65H624.6C624.51 735.28 557.29 667.66 474.08 666.89V666.85H333.29V959.44H1431.02C1478.65 959.44 1518.15 994.92 1524.47 1040.85H333.29V1333.44H474.08V1181.63H1525.36V1333.44H1666.15V1053.78C1666.15 924.13 1560.67 818.65 1431.02 818.65Z"
 
-export type AlgaAleTone = "brand" | "green" | "light" | "mono" | "current"
+export type AlgaAleTone = "brand" | "green" | "light" | "mint" | "mono" | "current"
 
-const TONE_CLASS: Record<AlgaAleTone, string> = {
-  brand: "fill-[#278733] dark:fill-[#F5F5F5]",
+const MARK_TONE: Record<AlgaAleTone, string> = {
+  brand: "fill-[#278733] dark:fill-[#7BD389]",
   green: "fill-[#278733]",
   light: "fill-[#F5F5F5]",
+  mint: "fill-[#7BD389]",
   mono: "fill-black",
   current: "fill-current",
 }
@@ -40,7 +40,7 @@ interface MarkProps {
 export function AlgaAleMark({ size = 36, tone = "brand", title = "Alga Alle", className = "" }: MarkProps) {
   return (
     <svg
-      viewBox="0 0 1334 668"
+      viewBox="333 666 1334 668"
       width={size}
       height={size / 2}
       // inline style so parent rules like Button's `[&_svg]:size-4` can't squash it
@@ -48,66 +48,81 @@ export function AlgaAleMark({ size = 36, tone = "brand", title = "Alga Alle", cl
       role={title ? "img" : undefined}
       aria-label={title ?? undefined}
       aria-hidden={title ? undefined : true}
-      className={`shrink-0 ${TONE_CLASS[tone]} ${className}`}
+      className={`shrink-0 ${MARK_TONE[tone]} ${className}`}
     >
       <path d={MARK_PATH} />
     </svg>
   )
 }
 
-/**
- * Mark that gently "breathes" — use whenever an AI request is in flight
- * (AI Planner, AI Assistant streaming).
- */
+/** AI request in flight (planner, assistant). */
 export function AlgaAleMarkLoader({
   size = 32,
-  tone = "brand",
   label = "Alga Alle AI is thinking",
   className = "",
 }: {
+  /** Bed width in px. */
   size?: number
   tone?: AlgaAleTone
   label?: string
   className?: string
 }) {
+  return <BedThinking size={size / 2} label={label} showLabel={false} className={className} />
+}
+
+export type LockupSurface = "auto" | "light" | "dark" | "green" | "mint"
+
+const SURFACE: Record<LockupSurface, { mark: string; name: string }> = {
+  auto: { mark: "fill-[#278733] dark:fill-[#7BD389]", name: "fill-[#0F3B1C] dark:fill-[#F5F5F5]" },
+  light: { mark: "fill-[#278733]", name: "fill-[#0F3B1C]" },
+  dark: { mark: "fill-[#7BD389]", name: "fill-[#F5F5F5]" },
+  green: { mark: "fill-[#F5F5F5]", name: "fill-[#F5F5F5]" },
+  mint: { mark: "fill-[#0F3B1C]", name: "fill-[#0F3B1C]" },
+}
+
+/**
+ * Logo lockup.
+ *   wordmark  bed + Alga Alle (headers, sign-in)
+ *   full      bed + አልጋ አለ! + Alga Alle (footers, brand moments)
+ *   stacked   for squares and avatars
+ */
+export function AlgaAleLockup({
+  variant = "wordmark",
+  surface = "auto",
+  height = 32,
+  className = "",
+}: {
+  variant?: keyof typeof LOCKUPS
+  /** What the logo sits on. "auto" follows light / dark mode. */
+  surface?: LockupSurface
+  height?: number
+  className?: string
+}) {
+  const lockup = LOCKUPS[variant]
   return (
-    <span role="status" aria-live="polite" className={`inline-flex items-center ${className}`}>
-      <AlgaAleMark size={size} tone={tone} title={null} className="animate-pulse" />
-      <span className="sr-only">{label}</span>
-    </span>
+    <svg
+      viewBox={lockup.viewBox}
+      style={{ height, width: height * lockup.ratio }}
+      role="img"
+      aria-label={`${BRAND_WORDMARK} — አልጋ አለ`}
+      className={`max-w-full shrink-0 ${className}`}
+    >
+      {lockup.shapes.map(({ el: El, role, attrs }, i) => (
+        <El key={i} {...attrs} className={SURFACE[surface][role]} />
+      ))}
+    </svg>
   )
 }
 
 interface AlgaAleWordmarkProps {
-  /** Lockup height in px (mark and text scale with it). */
+  /** Lockup height in px. */
   size?: number
-  /** Show the Amharic አልጋ አለ subtitle. */
-  showAmharic?: boolean
-  /** Use on dark/green backgrounds: light mark + light text. */
+  /** Use on dark/green backgrounds. */
   reverse?: boolean
   className?: string
 }
 
-export function AlgaAleWordmark({ size = 36, showAmharic = true, reverse = false, className = "" }: AlgaAleWordmarkProps) {
-  return (
-    <span className={`inline-flex items-center gap-2 ${className}`}>
-      <AlgaAleMark size={Math.round(size * 1.33)} tone={reverse ? "light" : "brand"} title={null} />
-      <span className="flex flex-col leading-none">
-        <span
-          className={`whitespace-nowrap font-bold tracking-tight ${reverse ? "text-white" : "text-foreground"}`}
-          style={{ fontSize: Math.round(size * 0.5) }}
-        >
-          {BRAND_WORDMARK}
-        </span>
-        {showAmharic && (
-          <span
-            className={`font-serif ${reverse ? "text-white/70" : "text-muted-foreground"}`}
-            style={{ fontSize: Math.round(size * 0.34) }}
-          >
-            አልጋ አለ
-          </span>
-        )}
-      </span>
-    </span>
-  )
+/** Bed + Latin name: the everyday header logo. */
+export function AlgaAleWordmark({ size = 36, reverse = false, className = "" }: AlgaAleWordmarkProps) {
+  return <AlgaAleLockup height={size} surface={reverse ? "dark" : "auto"} className={className} />
 }

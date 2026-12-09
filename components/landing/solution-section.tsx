@@ -1,7 +1,8 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { CheckCircle2, Shield, Sparkles, Users, Hotel, Utensils, Car, Compass } from "lucide-react"
+import { CheckCircle2, Users } from "lucide-react"
+import { Shield, Sparkles, Hotel, Utensils, Car, Compass } from "@/components/brand/icons"
 import Link from "next/link"
 import { searchHotels } from "@/lib/api/hotels"
 import { getRestaurantsPaginated } from "@/lib/api/restaurants"

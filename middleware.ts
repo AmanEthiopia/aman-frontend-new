@@ -3,7 +3,7 @@ import type { NextRequest } from "next/server"
 
 const TRAVELER_ONLY = ["/home", "/bookings", "/book/", "/wishlist"]
 const PROVIDER_ONLY = ["/provider"]
-const AUTH_REQUIRED = ["/home", "/bookings", "/book/", "/wishlist", "/provider"]
+const AUTH_REQUIRED = ["/home", "/bookings", "/book/", "/wishlist", "/provider", "/admin"]
 const AUTH_REDIRECT = ["/login", "/register"]
 
 export function middleware(request: NextRequest) {

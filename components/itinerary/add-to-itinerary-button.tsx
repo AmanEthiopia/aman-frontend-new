@@ -2,7 +2,9 @@
 
 import { useState, useEffect, useCallback } from "react"
 import { useRouter, usePathname } from "next/navigation"
-import { Calendar, Plus, Loader2, Check, CalendarDays } from "lucide-react"
+import { Plus, Check } from "lucide-react"
+import { Calendar, CalendarDays } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -246,8 +248,8 @@ export function AddToItineraryButton({
 
           {added ? (
             <div className="flex flex-col items-center justify-center py-8">
-              <div className="mb-4 rounded-full bg-green-100 p-3">
-                <Check className="h-6 w-6 text-green-600" />
+              <div className="mb-4 rounded-full bg-accent p-3">
+                <Check className="h-6 w-6 text-primary" />
               </div>
               <p className="text-center font-medium">Added to your itinerary!</p>
             </div>

@@ -3,7 +3,9 @@
 import { useState, useEffect, useCallback, useRef } from "react"
 import Link from "next/link"
 import { useTheme } from "next-themes"
-import { User, Bell, Globe, Shield, CreditCard, HelpCircle, LogOut, ChevronRight, Sun, Key, Moon, Check, Loader2, AlertTriangle } from "lucide-react"
+import { Bell, CreditCard, HelpCircle, LogOut, ChevronRight, Sun, Key, Moon, Check } from "lucide-react"
+import { User, Globe, Shield, AlertTriangle } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -41,7 +43,7 @@ const settingsGroups = [
 export default function SettingsPage() {
   const { userProfile, logout, refreshUser } = useAuth()
   const { theme, setTheme } = useTheme()
-  const { language: appLanguage, setLanguage: setAppLanguage, currency: appCurrency, setCurrency: setAppCurrency } = useApp()
+  const { language: appLanguage, setLanguage: setAppLanguage, currency, setCurrency } = useApp()
   const [mounted, setMounted] = useState(false)
   const [savingNotif, setSavingNotif] = useState(false)
 
@@ -81,8 +83,6 @@ export default function SettingsPage() {
       syncedPrefsRef.current = true
       const lang = profile.preferred_language
       if (lang === "en" || lang === "am") setAppLanguage(lang as "en" | "am")
-      const curr = profile.preferred_currency
-      if (curr === "USD" || curr === "ETB") setAppCurrency(curr as "USD" | "ETB")
       const expectedTheme = profile.dark_mode ? "dark" : "light"
       if (theme !== expectedTheme) setTheme(expectedTheme)
     }
@@ -108,16 +108,6 @@ export default function SettingsPage() {
       // silent
     }
   }, [setAppLanguage])
-
-  const handleCurrencyChange = useCallback(async (newCurrency: "USD" | "ETB") => {
-    setAppCurrency(newCurrency)
-    toast.success(`Currency changed to ${newCurrency}`)
-    try {
-      await updateMyProfile({ preferred_currency: newCurrency })
-    } catch {
-      // silent
-    }
-  }, [setAppCurrency])
 
   const handleNotifChange = async (field: keyof typeof notif, checked: boolean) => {
     const updated = { ...notif, [field]: checked }
@@ -171,7 +161,7 @@ export default function SettingsPage() {
             <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
               <Badge variant="secondary">{userProfile?.role.is_provider ? "Provider" : "Traveler"}</Badge>
               {user?.is_email_verified && (
-                <Badge variant="outline" className="gap-1 text-green-600 border-green-200">
+                <Badge variant="outline" className="gap-1 text-primary border-primary/30">
                   <Check className="h-3 w-3" />
                   Verified
                 </Badge>
@@ -241,16 +231,16 @@ export default function SettingsPage() {
               <CreditCard className="h-5 w-5 text-muted-foreground" />
               <div>
                 <Label>Currency</Label>
-                <p className="text-xs text-muted-foreground">Display prices in</p>
+                <p className="text-xs text-muted-foreground">Show prices in birr or dollars. Bookings are paid in birr.</p>
               </div>
             </div>
-            <Select value={appCurrency} onValueChange={handleCurrencyChange}>
-              <SelectTrigger className="w-32">
+            <Select value={currency} onValueChange={(v) => setCurrency(v as "ETB" | "USD")}>
+              <SelectTrigger className="w-32" aria-label="Currency">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
+                <SelectItem value="ETB">Birr (ETB)</SelectItem>
                 <SelectItem value="USD">USD ($)</SelectItem>
-                <SelectItem value="ETB">ETB (Br)</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -365,7 +355,7 @@ export default function SettingsPage() {
             <div>
               <p className="font-medium text-destructive text-sm">Delete Account</p>
               <p className="text-xs text-muted-foreground">
-                Permanently delete your account and all your data
+                Delete your account. We keep the records of your bookings.
               </p>
             </div>
             <Button
@@ -388,7 +378,7 @@ export default function SettingsPage() {
               Delete Account
             </DialogTitle>
             <DialogDescription>
-              This action cannot be undone. Your account and all associated data will be permanently deleted.
+              You can&apos;t undo this. Your profile, reviews, messages and saved places are deleted. We keep the records of your bookings. Cancel upcoming bookings first.
               Enter your password to confirm.
             </DialogDescription>
           </DialogHeader>

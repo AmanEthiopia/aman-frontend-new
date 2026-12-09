@@ -5,14 +5,13 @@ import type React from "react"
 import { useState } from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { Header } from "@/components/ui/header"
-import { Footer } from "@/components/ui/footer"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { AuthShell } from "@/components/auth/auth-shell"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Mail, Loader2, AlertCircle, CheckCircle, Clock } from "lucide-react"
+import { Mail, AlertCircle, CheckCircle, Clock } from "lucide-react"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { verifyEmail, resendVerification } from "@/lib/api/auth"
 import { friendlyError } from "@/lib/utils/errors"
 
@@ -83,30 +82,20 @@ function VerifyEmailForm() {
 
   if (success) {
     return (
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <CheckCircle className="mx-auto h-12 w-12 text-green-500 mb-4" />
-          <CardTitle className="text-2xl">Email Verified!</CardTitle>
-          <CardDescription>Your account has been successfully verified</CardDescription>
-        </CardHeader>
-        <CardContent className="text-center space-y-4">
+      <AuthShell title="Email verified." description="Your account has been successfully verified">
+        <div className="space-y-4">
           <p className="text-sm text-muted-foreground">You can now log in to your Alga Alle account</p>
           <Button asChild className="w-full">
             <Link href={`/login?email=${encodeURIComponent(email)}${redirectParam ? `&redirect=${encodeURIComponent(redirectParam)}` : ""}`}>Go to Login</Link>
           </Button>
-        </CardContent>
-      </Card>
+        </div>
+    </AuthShell>
     )
   }
 
   return (
-    <Card className="w-full max-w-md">
-      <CardHeader className="text-center">
-        <Mail className="mx-auto h-12 w-12 text-primary mb-4" />
-        <CardTitle className="text-2xl">Verify Your Email</CardTitle>
-        <CardDescription>Enter the 6-digit code sent to your email</CardDescription>
-      </CardHeader>
-      <CardContent>
+    <AuthShell title="Verify your email." description="Enter the 6-digit code sent to your email">
+      <div>
         {error && (
           <Alert variant="destructive" className="mb-4">
             <AlertCircle className="h-4 w-4" />
@@ -115,9 +104,9 @@ function VerifyEmailForm() {
         )}
 
         {resendSuccess && (
-          <Alert className="mb-4 border-green-500 bg-green-50 dark:bg-green-950">
-            <CheckCircle className="h-4 w-4 text-green-600" />
-            <AlertDescription className="text-green-600">
+          <Alert className="mb-4 border-primary/30 bg-accent">
+            <CheckCircle className="h-4 w-4 text-primary" />
+            <AlertDescription className="text-primary">
               Verification code sent! Please check your email.
             </AlertDescription>
           </Alert>
@@ -205,21 +194,15 @@ function VerifyEmailForm() {
             Back to Login
           </Link>
         </p>
-      </CardContent>
-    </Card>
+      </div>
+  </AuthShell>
   )
 }
 
 export default function VerifyEmailPage() {
   return (
-    <div className="flex min-h-screen flex-col">
-      <Header />
-      <main className="flex flex-1 items-center justify-center px-4 py-12">
-        <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<div className="min-h-screen bg-forest" />}>
           <VerifyEmailForm />
         </Suspense>
-      </main>
-      <Footer />
-    </div>
   )
 }

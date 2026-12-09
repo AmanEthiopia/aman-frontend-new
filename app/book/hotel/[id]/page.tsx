@@ -1,5 +1,10 @@
 "use client"
 
+import { PriceLines } from "@/components/shared/price"
+import { ConfirmationButton, PayAheadOption, usePayAhead } from "@/components/booking/guest-stay"
+import { useQuote } from "@/lib/hooks/use-quote"
+import { UsdNote } from "@/components/shared/usd-note"
+import { useMoney } from "@/lib/hooks/use-money"
 import type React from "react"
 import { useState, useEffect, useCallback } from "react"
 import { useParams, useRouter, useSearchParams } from "next/navigation"
@@ -18,27 +23,23 @@ import { getHotelById, getHotelRooms } from "@/lib/api/hotels"
 import { createHotelBooking, getMyHotelBookings, type GuestInfo, type HotelBooking, type HotelBookingListItem } from "@/lib/api/bookings"
 import { trackBookingRequest } from "@/lib/analytics"
 import { useAuth } from "@/contexts/auth-context"
+import { PrivateStayOption, usePrivateStay } from "@/components/booking/private-stay"
 import type { Hotel, Room } from "@/lib/types"
 import {
-  Calendar,
-  Loader2,
-  User,
   Mail,
   Phone,
   Users,
-  MessageSquare,
   ArrowLeft,
-  Shield,
-  MapPin,
   Star,
   CheckCircle,
   AlertCircle,
-  BedDouble,
   Minus,
   Plus,
   XCircle,
   UserCheck,
 } from "lucide-react"
+import { Calendar, User, MessageSquare, Shield, MapPin, BedDouble } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import {
   Select,
   SelectContent,
@@ -64,6 +65,7 @@ interface SelectedRoom {
 }
 
 export default function BookHotelPage() {
+  const money = useMoney()
   const params = useParams()
   const router = useRouter()
   const searchParams = useSearchParams()
@@ -78,12 +80,14 @@ export default function BookHotelPage() {
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
   const [bookingNumber, setBookingNumber] = useState<string | null>(null)
+  const [bookingId, setBookingId] = useState("")
   const [existingBookings, setExistingBookings] = useState<HotelBookingListItem[]>([])
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null)
 
   // Selected rooms: room_id → quantity
   const [selectedRooms, setSelectedRooms] = useState<Record<string, number>>({})
 
+  const privateStay = usePrivateStay()
   const [formData, setFormData] = useState({
     guestName: "",
     guestEmail: "",
@@ -192,13 +196,29 @@ export default function BookHotelPage() {
     return Math.max(0, Math.floor(diff / 86400000))
   })()
 
-  const estimatedTotal = (() => {
+  const payAhead = usePayAhead(hotel?.offers)
+  const quote = useQuote(
+    hotel && totalNights > 0 && roomsPayload.length > 0
+      ? {
+          kind: "hotel",
+          listing_id: hotel.id,
+          date: formData.checkInDate,
+          check_out: formData.checkOutDate,
+          rooms: roomsPayload,
+          pay_ahead: payAhead.value,
+        }
+      : null,
+  )
+
+  const normalTotal = (() => {
     if (totalNights === 0) return 0
     return roomsPayload.reduce((sum, { room_id, quantity }) => {
       const room = rooms.find((r) => r.id === room_id)
-      return sum + (room?.price_per_night ?? 0) * quantity * totalNights
+      return sum + Number(room?.base_price ?? room?.price_per_night ?? 0) * quantity * totalNights
     }, 0)
   })()
+
+  const total = quote.price?.total ?? normalTotal
 
   // Total capacity of selected rooms
   const totalRoomCapacity = roomsPayload.reduce((sum, { room_id, quantity }) => {
@@ -238,14 +258,19 @@ export default function BookHotelPage() {
         guest_email: formData.guestEmail,
         guest_phone: formData.guestPhone || undefined,
         special_requests: formData.message || undefined,
+        is_private: privateStay.value,
         guests: guests.length > 0 ? guests : undefined,
+        expected_total: total,
+        pay_ahead: payAhead.value,
       })
       setBookingNumber(response.booking?.booking_number ?? null)
+      setBookingId(response.booking?.id ?? "")
       trackBookingRequest("hotel")
       setSuccess(true)
     } catch (err: any) {
       console.error("Booking error:", err)
       setError(err.message || "Failed to submit booking request. Please try again.")
+      quote.refresh()
     } finally {
       setIsSubmitting(false)
     }
@@ -315,7 +340,7 @@ export default function BookHotelPage() {
       <div className="flex min-h-screen flex-col">
         <Header />
         <main className="flex-1">
-          <div className="container mx-auto px-4 py-8">
+          <div className="px-4 md:px-[5%] py-8">
             <Skeleton className="mb-8 h-8 w-48" />
             <div className="grid gap-8 lg:grid-cols-3">
               <div className="lg:col-span-2">
@@ -327,7 +352,7 @@ export default function BookHotelPage() {
             </div>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -337,14 +362,14 @@ export default function BookHotelPage() {
       <div className="flex min-h-screen flex-col">
         <Header />
         <main className="flex-1">
-          <div className="container mx-auto px-4 py-12 text-center">
+          <div className="px-4 md:px-[5%] py-12 text-center">
             <h1 className="mb-4 text-2xl font-bold">Hotel not found</h1>
             <Button asChild>
               <Link href="/hotels">Browse Hotels</Link>
             </Button>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -354,10 +379,10 @@ export default function BookHotelPage() {
       <div className="flex min-h-screen flex-col">
         <Header />
         <main className="flex-1">
-          <div className="container mx-auto px-4 py-12">
+          <div className="px-4 md:px-[5%] py-12">
             <div className="mx-auto max-w-lg text-center">
-              <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-green-100">
-                <CheckCircle className="h-10 w-10 text-green-600" />
+              <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-accent">
+                <CheckCircle className="h-10 w-10 text-primary" />
               </div>
               <h1 className="mb-4 text-3xl font-bold">Booking Request Submitted!</h1>
               <p className="mb-6 text-muted-foreground">
@@ -376,7 +401,7 @@ export default function BookHotelPage() {
                       <p key={room_id}><strong>{room.name}:</strong> {quantity} room{quantity !== 1 ? "s" : ""}</p>
                     ) : null
                   })}
-                  {estimatedTotal > 0 && <p><strong>Estimated Total:</strong> ${estimatedTotal.toLocaleString()}</p>}
+                  {total > 0 && <p><strong>Total:</strong> {money(total)}</p>}
                 </CardContent>
               </Card>
 
@@ -385,6 +410,7 @@ export default function BookHotelPage() {
                 <Button asChild>
                   <Link href="/bookings">View My Bookings</Link>
                 </Button>
+                {bookingId && <ConfirmationButton kind="hotel" id={bookingId} />}
                 <Button variant="outline" asChild>
                   <Link href="/hotels">Browse More Hotels</Link>
                 </Button>
@@ -392,7 +418,7 @@ export default function BookHotelPage() {
             </div>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -403,9 +429,9 @@ export default function BookHotelPage() {
       <main className="flex-1">
         {/* Back Navigation */}
         <div className="border-b border-border bg-muted/30">
-          <div className="container mx-auto px-4 py-4">
+          <div className="px-4 md:px-[5%] py-4">
             <Link
-              href={`/hotels/${hotel.id}`}
+              href={`/hotels/${hotel.slug || hotel.id}`}
               className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
             >
               <ArrowLeft className="h-4 w-4" />
@@ -415,7 +441,7 @@ export default function BookHotelPage() {
         </div>
 
         <section className="py-8">
-          <div className="container mx-auto px-4">
+          <div className="px-4 md:px-[5%]">
             <h1 className="mb-8 text-2xl font-bold md:text-3xl">Book Your Stay</h1>
 
             {!isAuthenticated && (
@@ -435,7 +461,7 @@ export default function BookHotelPage() {
 
             <div className="grid gap-8 lg:grid-cols-3">
               {/* Booking Form */}
-              <div className="lg:col-span-2 space-y-6">
+              <div className="min-w-0 space-y-6 lg:col-span-2">
 
                 {/* Stay Dates */}
                 <Card>
@@ -539,7 +565,7 @@ export default function BookHotelPage() {
                                   </Badge>
                                 )}
                                 {hasDateRange && !allBooked && available !== null && available !== undefined && (
-                                  <Badge variant="outline" className="text-xs text-green-700 bg-green-50 border-green-200">
+                                  <Badge variant="outline" className="text-xs text-accent-foreground bg-accent border-primary/30">
                                     {available} available
                                   </Badge>
                                 )}
@@ -554,10 +580,15 @@ export default function BookHotelPage() {
                                   const p = room.base_price !== undefined ? parseFloat(String(room.base_price)) : (room.price_per_night ?? 0)
                                   return (
                                     <span className="font-semibold text-foreground">
-                                      ${p}/night
+                                      {money(p)}/night
                                       {qty > 0 && totalNights > 0 && (
                                         <span className="ml-1 font-normal text-muted-foreground">
-                                          = ${(p * qty * totalNights).toLocaleString()} total
+                                          = {money(p * qty * totalNights)} total
+                                        </span>
+                                      )}
+                                      {hotel.offers && Number(room.weekend_price) > 0 && Number(room.weekend_price) !== p && (
+                                        <span className="block text-xs font-normal text-muted-foreground">
+                                          {money(room.weekend_price)} on Friday and Saturday nights
                                         </span>
                                       )}
                                     </span>
@@ -576,7 +607,7 @@ export default function BookHotelPage() {
                                         title={isAvail ? "Available" : "Booked"}
                                         className={`h-5 w-5 rounded text-[10px] flex items-center justify-center ${
                                           isAvail
-                                            ? "bg-green-100 text-green-700 border border-green-200"
+                                            ? "bg-accent text-accent-foreground border border-primary/30"
                                             : "bg-red-100 text-red-600 border border-red-200"
                                         }`}
                                       >
@@ -725,7 +756,7 @@ export default function BookHotelPage() {
 
                       {/* Gender restriction notice */}
                       {genderRestrictions.length > 0 && (
-                        <div className="rounded-lg border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800 flex gap-2">
+                        <div className="rounded-lg border border-primary/30 bg-accent p-3 text-sm text-accent-foreground flex gap-2">
                           <Shield className="h-4 w-4 flex-shrink-0 mt-0.5" />
                           <div>
                             {genderRestrictions.map((r) => (
@@ -815,6 +846,9 @@ export default function BookHotelPage() {
                         </div>
                       </div>
 
+                      <PayAheadOption {...payAhead} isPrivate={privateStay.value} />
+                      <PrivateStayOption {...privateStay} />
+
                       {error && (
                         <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">
                           <div className="flex gap-2">
@@ -824,7 +858,7 @@ export default function BookHotelPage() {
                         </div>
                       )}
 
-                      <Button type="submit" className="w-full" size="lg" disabled={isSubmitting || roomsPayload.length === 0 || tooManyRooms || capacityWarning}>
+                      <Button type="submit" className="w-full" size="lg" disabled={isSubmitting || quote.loading || roomsPayload.length === 0 || tooManyRooms || capacityWarning}>
                         {isSubmitting ? (
                           <>
                             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -834,7 +868,7 @@ export default function BookHotelPage() {
                           <>
                             <Calendar className="mr-2 h-4 w-4" />
                             Submit Booking Request
-                            {estimatedTotal > 0 && ` — $${estimatedTotal.toLocaleString()}`}
+                            {total > 0 && !quote.loading && ` — ${money(total)}`}
                           </>
                         )}
                       </Button>
@@ -842,6 +876,7 @@ export default function BookHotelPage() {
                       <p className="text-center text-xs text-muted-foreground">
                         This is a booking request. The hotel will contact you within 24–48 hours to confirm.
                       </p>
+                      <UsdNote className="text-center text-xs text-muted-foreground" />
                     </form>
                   </CardContent>
                 </Card>
@@ -897,16 +932,19 @@ export default function BookHotelPage() {
                                 <span className="text-muted-foreground">{room.name} × {quantity}</span>
                                 {totalNights > 0 && (
                                   <span className="font-medium">
-                                    ${((room.base_price !== undefined ? parseFloat(String(room.base_price)) : (room.price_per_night ?? 0)) * quantity * totalNights).toLocaleString()}
+                                    {money((room.base_price !== undefined ? parseFloat(String(room.base_price)) : (room.price_per_night ?? 0)) * quantity * totalNights)}
                                   </span>
                                 )}
                               </div>
                             )
                           })}
                           {totalNights > 0 && (
-                            <div className="flex justify-between text-sm text-muted-foreground pt-1 border-t border-border">
-                              <span>{totalNights} night{totalNights !== 1 ? "s" : ""}</span>
-                              <span className="font-bold text-foreground">${estimatedTotal.toLocaleString()}</span>
+                            <div className="space-y-2 border-t border-border pt-2">
+                              <PriceLines price={quote.price} withNormal={false} />
+                              <div className="flex justify-between text-sm text-muted-foreground">
+                                <span>Total for {totalNights} night{totalNights !== 1 ? "s" : ""}</span>
+                                <span className="font-bold text-foreground">{quote.loading ? "…" : money(total)}</span>
+                              </div>
                             </div>
                           )}
                         </div>
@@ -934,7 +972,7 @@ export default function BookHotelPage() {
           </div>
         </section>
       </main>
-      <Footer />
+      <Footer className="mt-16 lg:mt-24" />
       <FloatingAIAssistant />
 
       {/* Duplicate booking warning */}

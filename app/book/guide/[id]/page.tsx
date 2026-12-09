@@ -1,5 +1,11 @@
 "use client"
 
+import { PriceLines } from "@/components/shared/price"
+import { ConfirmationButton, PayAheadOption, usePayAhead } from "@/components/booking/guest-stay"
+import { useQuote } from "@/lib/hooks/use-quote"
+import { ethiopiaToday } from "@/lib/utils/offers"
+import { UsdNote } from "@/components/shared/usd-note"
+import { useMoney } from "@/lib/hooks/use-money"
 import { useParams, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import Link from "next/link"
@@ -13,10 +19,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Badge } from "@/components/ui/badge"
-import {
-  ArrowLeft, Calendar, Clock, Users, MapPin, Star, Shield,
-  Loader2, CheckCircle, AlertCircle, Compass
-} from "lucide-react"
+import { ArrowLeft, Clock, Users, Star, CheckCircle, AlertCircle } from "lucide-react"
+import { MapPin, Shield } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import {
   Dialog,
   DialogContent,
@@ -35,9 +40,10 @@ import {
   calculateTotalPrice
 } from "@/lib/api/guides"
 import { useAuth } from "@/contexts/auth-context"
+import { PrivateStayOption, usePrivateStay } from "@/components/booking/private-stay"
 import { toast } from "sonner"
 import { trackBookingRequest } from "@/lib/analytics"
-import { formatRating, formatPrice } from "@/lib/utils"
+import { formatRating } from "@/lib/utils"
 
 const API_BASE = "https://api.aman.yichalal.ai"
 
@@ -49,6 +55,7 @@ function getMediaUrl(path: string | null | undefined): string {
 }
 
 export default function BookGuidePage() {
+  const money = useMoney()
   const params = useParams()
   const router = useRouter()
   const slug = params.id as string
@@ -60,9 +67,11 @@ export default function BookGuidePage() {
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
   const [bookingNumber, setBookingNumber] = useState<string | null>(null)
+  const [bookingId, setBookingId] = useState("")
   const [existingBookings, setExistingBookings] = useState<any[]>([])
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null)
 
+  const privateStay = usePrivateStay()
   const [formData, setFormData] = useState({
     booking_date: "",
     start_time: "09:00",
@@ -107,7 +116,21 @@ export default function BookGuidePage() {
     setFormData(prev => ({ ...prev, [field]: value }))
   }
 
-  const totalPrice = guide ? calculateTotalPrice(
+  const payAhead = usePayAhead(guide?.offers)
+  const quote = useQuote(
+    guide
+      ? {
+          kind: "guide",
+          listing_id: guide.id,
+          date: formData.booking_date || ethiopiaToday(),
+          adults: formData.num_adults,
+          children: formData.num_children,
+          hours: guide.pricing_type === "hourly" ? formData.hours_requested : undefined,
+          pay_ahead: payAhead.value,
+        }
+      : null,
+  )
+  const totalPrice = quote.price?.total ?? (guide ? calculateTotalPrice(
     parseFloat(guide.price),
     guide.pricing_type,
     {
@@ -115,7 +138,7 @@ export default function BookGuidePage() {
       numAdults: formData.num_adults,
       numChildren: formData.num_children,
     }
-  ) : 0
+  ) : 0)
 
   const doSubmit = async () => {
     if (!guide) return
@@ -133,16 +156,21 @@ export default function BookGuidePage() {
         guest_email: formData.guest_email,
         guest_phone: formData.guest_phone || undefined,
         special_requests: formData.special_requests || undefined,
+        is_private: privateStay.value,
+        expected_total: totalPrice,
+        pay_ahead: payAhead.value,
       }
       const response = await createGuideBooking(payload)
       setSuccess(true)
       setBookingNumber(response.booking_number)
+      setBookingId(response.id)
       trackBookingRequest("guide")
       toast.success("Booking submitted successfully!")
     } catch (err: any) {
       const message = err.message || "Failed to submit booking"
       setError(message)
       toast.error(message)
+      quote.refresh()
     } finally {
       setSubmitting(false)
     }
@@ -193,7 +221,7 @@ export default function BookGuidePage() {
             </div>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </>
     )
   }
@@ -213,7 +241,7 @@ export default function BookGuidePage() {
             </Button>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </>
     )
   }
@@ -224,7 +252,7 @@ export default function BookGuidePage() {
         <Header />
         <main className="flex min-h-screen items-center justify-center bg-background">
           <div className="max-w-md text-center">
-            <CheckCircle className="mx-auto mb-4 h-16 w-16 text-green-500" />
+            <CheckCircle className="mx-auto mb-4 h-16 w-16 text-primary" />
             <h1 className="mb-2 text-2xl font-bold">Booking Submitted!</h1>
             <p className="mb-2 text-muted-foreground">
               Your booking request has been sent to the guide for confirmation.
@@ -236,13 +264,14 @@ export default function BookGuidePage() {
               <Button asChild>
                 <Link href="/bookings">View My Bookings</Link>
               </Button>
+              <ConfirmationButton kind="guide" id={bookingId} />
               <Button variant="outline" asChild>
                 <Link href="/guides">Browse More Guides</Link>
               </Button>
             </div>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </>
     )
   }
@@ -388,6 +417,9 @@ export default function BookGuidePage() {
                       />
                     </div>
 
+                    <PayAheadOption {...payAhead} isPrivate={privateStay.value} />
+                    <PrivateStayOption {...privateStay} />
+
                     {/* Error Message */}
                     {error && (
                       <div className="rounded-lg bg-destructive/10 p-3 text-destructive">
@@ -396,14 +428,14 @@ export default function BookGuidePage() {
                     )}
 
                     {/* Submit Button */}
-                    <Button type="submit" size="lg" className="w-full" disabled={submitting}>
+                    <Button type="submit" size="lg" className="w-full" disabled={submitting || quote.loading}>
                       {submitting ? (
                         <>
                           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                           Submitting...
                         </>
                       ) : (
-                        <>Confirm Booking - ${formatPrice(totalPrice)}</>
+                        <>Confirm Booking{!quote.loading && ` - ${money(totalPrice)}`}</>
                       )}
                     </Button>
                   </form>
@@ -446,7 +478,7 @@ export default function BookGuidePage() {
                       {cityNames}
                     </div>
                     <div className="flex items-center gap-2">
-                      <Compass className="h-4 w-4" />
+                      <MapPin className="h-4 w-4" />
                       {SERVICE_TYPE_LABELS[guide?.service_type || "private_tour"]}
                     </div>
                   </div>
@@ -457,7 +489,7 @@ export default function BookGuidePage() {
                   <div className="space-y-2 text-sm">
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Base Price</span>
-                      <span>${formatPrice(guide?.price)} {PRICING_TYPE_LABELS[guide?.pricing_type || "daily"].toLowerCase()}</span>
+                      <span>{money(guide?.price)} {PRICING_TYPE_LABELS[guide?.pricing_type || "daily"].toLowerCase()}</span>
                     </div>
                     {guide?.pricing_type === "hourly" && (
                       <div className="flex justify-between">
@@ -472,10 +504,12 @@ export default function BookGuidePage() {
                       </div>
                     )}
                     <Separator />
+                    <PriceLines price={quote.price} />
                     <div className="flex justify-between font-semibold">
                       <span>Total</span>
-                      <span>${formatPrice(totalPrice)}</span>
+                      <span>{quote.loading ? "…" : money(totalPrice)}</span>
                     </div>
+                    <UsdNote />
                   </div>
                 </CardContent>
               </Card>
@@ -483,7 +517,7 @@ export default function BookGuidePage() {
           </div>
         </div>
       </main>
-      <Footer />
+      <Footer className="mt-16 lg:mt-24" />
 
       {/* Duplicate booking warning */}
       <Dialog open={!!duplicateWarning} onOpenChange={(open) => { if (!open) setDuplicateWarning(null) }}>

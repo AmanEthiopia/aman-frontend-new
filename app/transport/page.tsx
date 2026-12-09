@@ -1,5 +1,8 @@
 "use client"
 
+import { PageHero } from "@/components/shared/page-blocks"
+import { Price } from "@/components/shared/price"
+import { useMoney } from "@/lib/hooks/use-money"
 import { useEffect, useState, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import { Header } from "@/components/ui/header"
@@ -40,6 +43,7 @@ function TransportLoading() {
 }
 
 function TransportContent() {
+  const money = useMoney()
   const searchParams = useSearchParams()
   const [transport, setTransport] = useState<Transport[]>([])
   const [loading, setLoading] = useState(true)
@@ -70,17 +74,12 @@ function TransportContent() {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-1">
-        <section className="bg-gradient-to-b from-primary/5 to-background py-12">
-          <div className="container mx-auto px-4">
-            <h1 className="mb-2 text-3xl font-bold tracking-tight md:text-4xl">Transport</h1>
-            <p className="text-muted-foreground">
-              Find verified drivers, airport transfers, and tour vehicles across Ethiopia
-            </p>
-          </div>
-        </section>
+        <PageHero compact title="Transport">
+          <p>Drivers, airport transfers and tour vehicles across Ethiopia.</p>
+        </PageHero>
 
         <section className="py-8">
-          <div className="container mx-auto px-4">
+          <div className="px-4 md:px-[5%]">
             <DiscoveryFilters
               basePath="/transport"
               additionalFilters={[{ name: "type", label: "Transport Type", options: transportTypeOptions }]}
@@ -113,20 +112,21 @@ function TransportContent() {
                         slug={item.slug}
                         type="transport"
                         name={item.name}
-                        imageUrl={getMediaUrl(item.cover_photo || item.images?.[0]?.url) || "/car-driver.jpg"}
+                        imageUrl={getMediaUrl(item.cover_photo || item.images?.[0]?.url) || "/placeholder.svg"}
                         location={item.city_name || item.city?.name || ""}
                         city={item.city_name || item.city?.name || ""}
                         description={item.description || ""}
                         priceRange={item.priceRange || item.price_range}
                         priceDisplay={
-                          item.price_per_day ? `$${item.price_per_day} / day` :
-                          item.price_per_hour ? `$${item.price_per_hour} / hour` :
-                          item.pricePerTrip ? `$${item.pricePerTrip} / trip` :
-                          item.pricePerDay ? `$${item.pricePerDay} / day` :
+                          item.price_per_day ? <><Price amount={item.price_per_day} offers={item.offers} /> / day</> :
+                          item.price_per_hour ? <><Price amount={item.price_per_hour} offers={item.offers} /> / hour</> :
+                          item.pricePerTrip ? `${money(item.pricePerTrip)} / trip` :
+                          item.pricePerDay ? `${money(item.pricePerDay)} / day` :
                           "Contact for price"
                         }
                         rating={item.average_rating ? parseFloat(item.average_rating) : item.rating || 0}
                         reviewCount={item.review_count || item.reviewCount || 0}
+                        offers={item.offers}
                         isVerified={item.is_verified ?? item.isVerified ?? true}
                         isFeatured={item.is_featured ?? item.isFeatured ?? false}
                         tags={[item.vehicle_type || item.type, ...(item.languages || []).slice(0, 2)].filter(Boolean)}
@@ -140,7 +140,7 @@ function TransportContent() {
           </div>
         </section>
       </main>
-      <Footer />
+      <Footer className="mt-16 lg:mt-24" />
       <FloatingAIAssistant />
     </div>
   )
@@ -148,7 +148,7 @@ function TransportContent() {
 
 export default function TransportPage() {
   return (
-    <Suspense fallback={<div className="flex min-h-screen flex-col"><main className="flex-1 py-8"><div className="container mx-auto px-4"><TransportLoading /></div></main></div>}>
+    <Suspense fallback={<div className="flex min-h-screen flex-col"><main className="flex-1 py-8"><div className="px-4 md:px-[5%]"><TransportLoading /></div></main></div>}>
       <TransportContent />
     </Suspense>
   )

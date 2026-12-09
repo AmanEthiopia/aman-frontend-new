@@ -4,26 +4,9 @@ import { useState, useEffect, useCallback } from "react"
 import { getMediaUrl } from "@/lib/utils/media"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import {
-  Plus,
-  Calendar,
-  MapPin,
-  Clock,
-  Sparkles,
-  Building2,
-  UtensilsCrossed,
-  Car,
-  Camera,
-  Map,
-  Compass,
-  Loader2,
-  MoreHorizontal,
-  Trash2,
-  Edit2,
-  Eye,
-  Archive,
-  CheckCircle,
-} from "lucide-react"
+import { Plus, Clock, Building2, MoreHorizontal, Trash2, Edit2, Eye, Archive, CheckCircle } from "lucide-react"
+import { Calendar, MapPin, Sparkles } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -67,7 +50,7 @@ function TripCard({
   }
 
   return (
-    <Card className="group overflow-hidden transition-all hover:shadow-md">
+    <Card className="group gap-0 overflow-hidden py-0 transition-all hover:shadow-md">
       <div className="relative h-40 bg-gradient-to-br from-primary/20 to-primary/5">
         {trip.cover_photo ? (
           <img
@@ -145,7 +128,7 @@ function TripCard({
             <MapPin className="h-3 w-3 text-muted-foreground" />
             <span>{trip.city_count} {trip.city_count === 1 ? "city" : "cities"}</span>
           </div>
-          <div className="flex items-center gap-1 text-green-600">
+          <div className="flex items-center gap-1 text-primary">
             <CheckCircle className="h-3 w-3" />
             <span>{trip.confirmed_count} confirmed</span>
           </div>

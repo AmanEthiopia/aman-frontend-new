@@ -10,7 +10,9 @@ import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Badge } from "@/components/ui/badge"
-import { ArrowLeft, Plus, X, Loader2 } from "lucide-react"
+import { ArrowLeft, Plus } from "lucide-react"
+import { X } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { useDuplicateGuard } from "@/components/provider/use-duplicate-guard"
 import { 
   createGuide,
@@ -229,7 +231,7 @@ export default function NewGuidePage() {
                   <div className="space-y-2">
                     <Label htmlFor="price">Price *</Label>
                     <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">ETB</span>
                       <Input
                         id="price"
                         type="number"
@@ -238,7 +240,7 @@ export default function NewGuidePage() {
                         placeholder="0.00"
                         value={formData.price}
                         onChange={(e) => handleChange("price", e.target.value)}
-                        className="pl-7"
+                        className="pl-12"
                         required
                       />
                     </div>

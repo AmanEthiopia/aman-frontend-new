@@ -1,7 +1,8 @@
 "use client"
 
 import { useState } from "react"
-import { Phone, Shield, MapPin, MessageSquare, ChevronUp, X } from "lucide-react"
+import { Phone, ChevronUp } from "lucide-react"
+import { Shield, MapPin, MessageSquare, X } from "@/components/brand/icons"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { cn } from "@/lib/utils"

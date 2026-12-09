@@ -3,7 +3,9 @@
 import { useState, useEffect, use } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import { ArrowLeft, Loader2, Check, Bed, Plus, X } from "lucide-react"
+import { ArrowLeft, Check, Plus } from "lucide-react"
+import { Bed, X } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -40,8 +42,8 @@ interface RoomFormData {
   name: string
   description: string
   room_type: "standard" | "deluxe" | "suite" | "executive" | "family"
-  price_usd: number | ""
   price_etb: number | ""
+  weekend_price: number | ""
   max_guests: number
   bed_type: string
   amenities: string[]
@@ -66,8 +68,8 @@ export default function EditRoomPage({
     name: "",
     description: "",
     room_type: "standard",
-    price_usd: "",
     price_etb: "",
+    weekend_price: "",
     max_guests: 2,
     bed_type: "Queen",
     amenities: [],
@@ -84,14 +86,13 @@ export default function EditRoomPage({
     try {
       const data = await providerAPI.getMyRoom(hotelId, roomId)
       setRoom(data)
-      const usdVal = Number(data.base_price ?? data.price_per_night ?? 0)
-      const etbVal = data.price_etb ? Number(data.price_etb) : ""
+      const price = Number(data.base_price ?? data.price_per_night ?? 0)
       setFormData({
         name: data.name || "",
         description: data.description || "",
         room_type: data.room_type || "standard",
-        price_usd: usdVal > 0 ? usdVal : "",
-        price_etb: etbVal,
+        price_etb: price > 0 ? price : "",
+        weekend_price: Number(data.weekend_price) || "",
         max_guests: data.max_adults ?? data.max_guests ?? 2,
         bed_type: data.bed_type || "Queen",
         amenities: (data.amenities || []).map(amenityLabel),
@@ -133,8 +134,8 @@ export default function EditRoomPage({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!formData.price_usd && !formData.price_etb) {
-      toast.error("Please enter at least one price (ETB or USD)")
+    if (!formData.price_etb) {
+      toast.error("Please enter a price per night")
       return
     }
     setIsSubmitting(true)
@@ -149,12 +150,9 @@ export default function EditRoomPage({
         quantity: formData.quantity,
         gender_restriction: formData.gender_restriction,
       }
-      if (formData.price_usd !== "" && Number(formData.price_usd) > 0) {
-        payload.price_per_night = Number(formData.price_usd)
-      }
-      if (formData.price_etb !== "" && Number(formData.price_etb) > 0) {
-        payload.price_etb = Number(formData.price_etb)
-      }
+      payload.price_per_night = Number(formData.price_etb)
+      payload.price_etb = Number(formData.price_etb)
+      payload.weekend_price = Number(formData.weekend_price) || null
       await providerAPI.updateRoom(hotelId, roomId, payload)
       toast.success("Room updated successfully")
       router.push(`/provider/properties/hotels/${hotelId}`)
@@ -256,54 +254,47 @@ export default function EditRoomPage({
 
             {/* Pricing */}
             <div className="space-y-2">
-              <Label>Price per Night</Label>
-              <p className="text-xs text-muted-foreground">Enter price in ETB, USD, or both — no conversion needed</p>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div className="space-y-1.5">
-                  <Label htmlFor="price_etb" className="text-sm font-normal text-muted-foreground">
-                    ETB (Ethiopian Birr)
-                  </Label>
-                  <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-medium text-muted-foreground select-none">
-                      ETB
-                    </span>
-                    <Input
-                      id="price_etb"
-                      type="number"
-                      min={0}
-                      step="0.01"
-                      className="pl-14"
-                      value={formData.price_etb}
-                      onChange={(e) =>
-                        updateField("price_etb", e.target.value === "" ? "" : Number(e.target.value))
-                      }
-                      placeholder="e.g., 5000"
-                    />
-                  </div>
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="price_usd" className="text-sm font-normal text-muted-foreground">
-                    USD (US Dollar)
-                  </Label>
-                  <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-medium text-muted-foreground select-none">
-                      $
-                    </span>
-                    <Input
-                      id="price_usd"
-                      type="number"
-                      min={0}
-                      step="0.01"
-                      className="pl-8"
-                      value={formData.price_usd}
-                      onChange={(e) =>
-                        updateField("price_usd", e.target.value === "" ? "" : Number(e.target.value))
-                      }
-                      placeholder="e.g., 120"
-                    />
-                  </div>
-                </div>
+              <Label htmlFor="price_etb">Price per Night</Label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-medium text-muted-foreground select-none">
+                  ETB
+                </span>
+                <Input
+                  id="price_etb"
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  className="pl-14"
+                  value={formData.price_etb}
+                  onChange={(e) =>
+                    updateField("price_etb", e.target.value === "" ? "" : Number(e.target.value))
+                  }
+                  placeholder="e.g., 5000"
+                />
               </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="weekend_price">Friday and Saturday nights (optional)</Label>
+              <div className="relative">
+                <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-medium text-muted-foreground select-none">
+                  ETB
+                </span>
+                <Input
+                  id="weekend_price"
+                  type="number"
+                  min={0}
+                  step="0.01"
+                  className="pl-14"
+                  value={formData.weekend_price}
+                  onChange={(e) =>
+                    updateField("weekend_price", e.target.value === "" ? "" : Number(e.target.value))
+                  }
+                />
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Leave empty to charge the same every night. For holidays, seasons and discounts, go to{" "}
+                <Link href="/provider/prices" className="text-primary hover:underline">Prices &amp; Discounts</Link>.
+              </p>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">

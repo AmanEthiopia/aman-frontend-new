@@ -1,8 +1,10 @@
+import { useMoney } from "@/lib/hooks/use-money"
 import type React from "react"
 import Link from "next/link"
 import { Badge } from "@/components/ui/badge"
+import { FeaturedBadge } from "@/components/shared/featured-badge"
 import { Card, CardContent } from "@/components/ui/card"
-import { Shield, MapPin, Wifi, Car, Utensils } from "lucide-react"
+import { Shield, MapPin, Wifi, Car, Utensils } from "@/components/brand/icons"
 import type { Hotel, City } from "@/lib/types"
 import { SafeCardImage } from "@/components/ui/safe-image"
 import { getMediaUrl } from "@/lib/utils/media"
@@ -18,18 +20,19 @@ const amenityIcons: Record<string, React.ReactNode> = {
 }
 
 const priceRangeLabels: Record<string, { label: string; color: string }> = {
-  budget: { label: "Budget", color: "bg-green-100 text-green-800" },
-  "mid-range": { label: "Mid-Range", color: "bg-blue-100 text-blue-800" },
+  budget: { label: "Budget", color: "bg-accent text-accent-foreground" },
+  "mid-range": { label: "Mid-Range", color: "bg-accent text-accent-foreground" },
   luxury: { label: "Luxury", color: "bg-amber-100 text-amber-800" },
 }
 
 export function HotelCard({ hotel }: HotelCardProps) {
+  const money = useMoney()
   const priceInfo = priceRangeLabels[hotel.price_range ?? ""] || priceRangeLabels["mid-range"]
   const displayAmenities = hotel.amenities?.slice(0, 4) || []
 
   return (
-    <Link href={`/hotels/${hotel.id}`}>
-      <Card className="group h-full overflow-hidden transition-shadow hover:shadow-lg">
+    <Link href={`/hotels/${hotel.slug || hotel.id}`}>
+      <Card className="group h-full gap-0 overflow-hidden py-0 transition-shadow hover:shadow-lg">
         <SafeCardImage
           src={getMediaUrl(hotel.images?.[0]?.image_url) || "/placeholder.svg?height=300&width=400&query=hotel room interior"}
           alt={hotel.name}
@@ -44,7 +47,7 @@ export function HotelCard({ hotel }: HotelCardProps) {
                     Verified
                   </Badge>
                 )}
-                {hotel.is_featured && <Badge variant="secondary">Featured</Badge>}
+                {hotel.is_featured && <FeaturedBadge />}
               </div>
               <div className={`absolute right-3 top-3 rounded-full px-2.5 py-1 text-xs font-medium ${priceInfo.color}`}>
                 {priceInfo.label}
@@ -96,7 +99,7 @@ export function HotelCard({ hotel }: HotelCardProps) {
           {/* Price */}
           <div className="flex items-baseline gap-1 border-t border-border pt-3">
             <span className="text-lg font-bold text-foreground">
-              ${hotel.price_min || 0} - ${hotel.price_max || 0}
+              {money(hotel.price_min)} - {money(hotel.price_max)}
             </span>
             <span className="text-sm text-muted-foreground">/ night</span>
           </div>

@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Search, X, SlidersHorizontal } from "lucide-react"
+import { SlidersHorizontal } from "lucide-react"
+import { Search, X } from "@/components/brand/icons"
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet"
 import { getCities, type City } from "@/lib/api/content"
 
@@ -170,7 +171,7 @@ export function DiscoveryFilters({ basePath, additionalFilters }: DiscoveryFilte
   return (
     <>
       {/* Desktop Filters */}
-      <div className="hidden rounded-xl border border-border bg-card p-4 shadow-sm lg:block">
+      <div className="hidden rounded-3xl bg-muted p-5 lg:block [&_input]:border-0 [&_input]:bg-card [&_[data-slot=select-trigger]]:border-0 [&_[data-slot=select-trigger]]:bg-card">
         <FilterContent />
         {hasFilters && (
           <div className="mt-4 flex items-center justify-end">

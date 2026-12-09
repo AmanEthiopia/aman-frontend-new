@@ -1,4 +1,6 @@
-import { apiFetch, apiPost, apiGet, apiPatch, apiDelete, apiPut } from "./client"
+import type { Offer, Price } from "./pricing"
+import { normalizeListing } from "@/lib/utils/money"
+import { apiFetch, apiPost, apiGet, apiPatch, apiDelete, apiPut, API_BASE_URL } from "./client"
 
 // ============================================================================
 // Types
@@ -16,7 +18,7 @@ export type GuideServiceType =
 
 export type GuidePricingType = "hourly" | "daily" | "per_person" | "per_group"
 
-export type GuideBookingStatus = "pending" | "confirmed" | "rejected" | "cancelled" | "completed" | "expired"
+export type GuideBookingStatus = "pending" | "confirmed" | "rejected" | "cancelled" | "completed" | "expired" | "no_show"
 
 export interface GuideCity {
   id: string
@@ -64,6 +66,8 @@ export interface Guide {
   review_count?: number
   is_published: boolean
   is_verified?: boolean
+  is_featured?: boolean
+  offers?: Offer[]
   provider_id?: string
   organizer?: GuideOrganizer
   cities: GuideCity[]
@@ -82,7 +86,7 @@ export interface GuidesSearchParams {
   price_min?: number
   price_max?: number
   search?: string
-  sort?: "price_asc" | "price_desc" | "rating_desc" | "newest"
+  sort?: "recommended" | "price_asc" | "price_desc" | "rating_desc" | "newest"
   page?: number
   page_size?: number
 }
@@ -97,8 +101,6 @@ export interface PaginatedGuides {
 // ============================================================================
 // Public API - Browse & View Guides (no auth, plain DRF pagination)
 // ============================================================================
-
-const API_BASE_URL = "https://api.aman.yichalal.ai/api/v1"
 
 /**
  * Search/list guides — public endpoint, returns plain DRF pagination (no envelope)
@@ -124,7 +126,7 @@ export async function searchGuides(params: GuidesSearchParams = {}): Promise<Pag
 
     if (!response.ok) throw new Error(`Failed to fetch guides: ${response.statusText}`)
 
-    const data = await response.json()
+    const data = normalizeListing(await response.json())
 
     if (Array.isArray(data)) {
       return { results: data, count: data.length, next: null, previous: null }
@@ -164,6 +166,8 @@ export async function getGuideBySlug(slug: string): Promise<Guide> {
 // ============================================================================
 
 export interface CreateGuideBookingPayload {
+  expected_total?: number
+  pay_ahead?: boolean
   guide_id: string
   booking_date: string
   start_time?: string
@@ -174,6 +178,8 @@ export interface CreateGuideBookingPayload {
   guest_email: string
   guest_phone?: string
   special_requests?: string
+  is_private?: boolean
+  can_open_identity?: boolean
 }
 
 export interface GuideBookingGuide {
@@ -201,11 +207,14 @@ export interface GuideBooking {
   num_adults: number
   num_children: number
   total_price: string
+  price_breakdown?: Price | null
   currency: string
   guest_name: string
   guest_email: string
   guest_phone?: string
   special_requests?: string
+  is_private?: boolean
+  can_open_identity?: boolean
   confirmed_at?: string
   cancelled_at?: string
   cancellation_reason?: string
@@ -249,6 +258,8 @@ export interface ModifyGuideBookingPayload {
   num_adults?: number
   num_children?: number
   special_requests?: string
+  is_private?: boolean
+  can_open_identity?: boolean
 }
 
 export async function modifyGuideBooking(id: string, payload: ModifyGuideBookingPayload): Promise<GuideBooking> {

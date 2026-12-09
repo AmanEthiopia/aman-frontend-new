@@ -1,33 +1,33 @@
 "use client"
 
+import { PriceLines } from "@/components/shared/price"
+import { formatBirr } from "@/lib/utils/money"
 import { useState, useEffect } from "react"
 import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
 import {
   ArrowLeft,
-  Calendar,
   Clock,
-  MapPin,
   Users,
-  BedDouble,
   Star,
   Phone,
   Mail,
-  MessageSquare,
   CheckCircle2,
   XCircle,
   AlertCircle,
-  Loader2,
   Ban,
   CreditCard,
   Lock,
   Building2,
   Hash,
-  User,
 } from "lucide-react"
+import { Calendar, MapPin, BedDouble, MessageSquare, User } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { HostedStayPanel, HostedStays } from "@/components/booking/hosted-stay"
+import { PrivateGuestNotice } from "@/components/booking/private-stay"
 import { Badge } from "@/components/ui/badge"
 import {
   Dialog,
@@ -61,7 +61,7 @@ const statusConfig: Record<
   { label: string; icon: typeof Clock; variant: "default" | "secondary" | "destructive" | "outline"; color: string }
 > = {
   pending:   { label: "Awaiting Confirmation", icon: Clock,        variant: "secondary",   color: "text-yellow-600" },
-  confirmed: { label: "Confirmed",             icon: CheckCircle2, variant: "default",     color: "text-green-600"  },
+  confirmed: { label: "Confirmed",             icon: CheckCircle2, variant: "default",     color: "text-primary"  },
   rejected:  { label: "Rejected",              icon: XCircle,      variant: "destructive", color: "text-red-600"    },
   cancelled: { label: "Cancelled",             icon: Ban,          variant: "destructive", color: "text-red-600"    },
   completed: { label: "Completed",             icon: CheckCircle2, variant: "outline",     color: "text-muted-foreground" },
@@ -188,7 +188,7 @@ export default function ProviderHotelBookingDetailPage() {
   const checkIn = new Date(booking.check_in_date)
   const checkOut = new Date(booking.check_out_date)
   const heroPhoto = booking.hotel?.photo_url ?? booking.hotel?.cover_photo_url
-  const contactVisible = booking.status === "confirmed" || booking.status === "completed"
+  const contactVisible = !booking.is_private && (booking.status === "confirmed" || booking.status === "completed")
   const isWalkIn = booking.source === "manual"
   // A pending request whose check-in date has already passed can no longer be acted on.
   const todayStart = new Date(new Date().toDateString())
@@ -223,7 +223,7 @@ export default function ProviderHotelBookingDetailPage() {
           {(booking.hotel?.star_rating ?? 0) > 0 && (
             <div className="mt-1 flex items-center gap-1">
               {Array.from({ length: booking.hotel!.star_rating! }).map((_, i) => (
-                <Star key={i} className="h-3.5 w-3.5 fill-yellow-400 text-yellow-400" />
+                <Star key={i} className="h-3.5 w-3.5 fill-adey text-adey" />
               ))}
             </div>
           )}
@@ -277,8 +277,8 @@ export default function ProviderHotelBookingDetailPage() {
             <div className="flex items-center gap-2 text-sm flex-wrap">
               <span className="text-muted-foreground">Payment:</span>
               <span className={
-                booking.payment_status === "paid" ? "font-medium text-green-600" :
-                booking.payment_status === "refunded" ? "font-medium text-blue-600" :
+                booking.payment_status === "paid" ? "font-medium text-primary" :
+                booking.payment_status === "refunded" ? "font-medium text-primary" :
                 "font-medium text-yellow-600"
               }>
                 {booking.payment_status === "paid" ? "Paid" :
@@ -296,7 +296,7 @@ export default function ProviderHotelBookingDetailPage() {
               <span>Booked on {formatDateTime(booking.created_at)}</span>
             </div>
             {booking.confirmed_at && (
-              <div className="flex items-center gap-2 text-green-600">
+              <div className="flex items-center gap-2 text-primary">
                 <CheckCircle2 className="h-3.5 w-3.5 flex-shrink-0" />
                 <span>Confirmed on {formatDateTime(booking.confirmed_at)}</span>
               </div>
@@ -321,6 +321,10 @@ export default function ProviderHotelBookingDetailPage() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
+          <HostedStays reloadKey={booking.status}>
+            <HostedStayPanel id={booking.id} />
+          </HostedStays>
+          <PrivateGuestNotice kind="hotel" booking={booking} />
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="flex items-center gap-3">
               <div className="flex h-8 w-8 items-center justify-center rounded-full bg-muted flex-shrink-0">
@@ -343,7 +347,7 @@ export default function ProviderHotelBookingDetailPage() {
                 ) : (
                   <div className="flex items-center gap-1.5">
                     <Lock className="h-3.5 w-3.5 text-muted-foreground" />
-                    <p className="text-sm text-muted-foreground italic">Visible after confirmation</p>
+                    <p className="text-sm text-muted-foreground italic">{booking.is_private ? "Hidden by the guest" : "Visible after confirmation"}</p>
                   </div>
                 )}
               </div>
@@ -361,7 +365,7 @@ export default function ProviderHotelBookingDetailPage() {
                   ) : (
                     <div className="flex items-center gap-1.5">
                       <Lock className="h-3.5 w-3.5 text-muted-foreground" />
-                      <p className="text-sm text-muted-foreground italic">Visible after confirmation</p>
+                      <p className="text-sm text-muted-foreground italic">{booking.is_private ? "Hidden by the guest" : "Visible after confirmation"}</p>
                     </div>
                   )}
                 </div>
@@ -555,6 +559,7 @@ export default function ProviderHotelBookingDetailPage() {
             </div>
           ))}
           <Separator />
+          <PriceLines price={booking.price_breakdown} format={formatBirr} withNormal={false} forProvider />
           <div className="flex items-center justify-between font-bold">
             <span>Total</span>
             <span className="text-lg">ETB {parseFloat(booking.total_price).toLocaleString()}</span>

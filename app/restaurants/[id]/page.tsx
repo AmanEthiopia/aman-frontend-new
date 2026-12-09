@@ -1,5 +1,8 @@
 "use client"
 
+import { OfferList, PriceLines } from "@/components/shared/price"
+import { useQuote } from "@/lib/hooks/use-quote"
+import { useMoney } from "@/lib/hooks/use-money"
 import { useEffect, useRef, useState } from "react"
 import { useParams } from "next/navigation"
 import Link from "next/link"
@@ -8,6 +11,7 @@ import { Footer } from "@/components/ui/footer"
 import { ShareButton } from "@/components/shared/share-button"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { FeaturedBadge } from "@/components/shared/featured-badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -21,40 +25,38 @@ import { trackBookingRequest } from "@/lib/analytics"
 import { ContactDialog } from "@/components/messaging/contact-dialog"
 import { getRestaurantMenu } from "@/lib/api/restaurants"
 import type { MenuCategory } from "@/lib/api/restaurants"
+import { ConfirmationButton } from "@/components/booking/guest-stay"
 import { createRestaurantReservation } from "@/lib/api/bookings"
 import type { RestaurantReservation } from "@/lib/api/bookings"
 import { getMediaUrl } from "@/lib/utils/media"
 import { APIError } from "@/lib/api/client"
 import type { Restaurant } from "@/lib/types"
 import {
-  MapPin,
   Phone,
   Mail,
-  Globe,
   ArrowLeft,
-  Heart,
   AlertCircle,
   Clock,
   ChevronLeft,
   ChevronRight,
-  Wifi,
   ParkingCircle,
   Truck,
   CalendarCheck,
   Star,
-  Utensils,
-  Shield,
   Minus,
   Plus,
   CheckCircle2,
   Flame,
   ShoppingBag,
 } from "lucide-react"
+import { MapPin, Globe, Heart, Wifi, Utensils, Shield } from "@/components/brand/icons"
 import { useApp } from "@/lib/contexts/app-context"
+import { PrivateStayOption, usePrivateStay } from "@/components/booking/private-stay"
 import { AddToItineraryButton } from "@/components/itinerary/add-to-itinerary-button"
 import { ReviewsSection } from "@/components/reviews/reviews-section"
 import { LocationMap } from "@/components/location/location-map"
 import { toast } from "sonner"
+import { ReportButton } from "@/components/trust/report-button"
 
 // ─── helpers ────────────────────────────────────────────────────────────────
 
@@ -88,12 +90,13 @@ function addMinutes(time: string, minutes: number): string {
 
 function priceRangeDisplay(range?: string) {
   const map: Record<string, string> = {
-    budget: "$",
-    moderate: "$$",
-    mid_range: "$$",
-    upscale: "$$$",
-    fine_dining: "$$$$",
-    luxury: "$$$$",
+    budget: "Budget",
+    moderate: "Moderate",
+    expensive: "Expensive",
+    mid_range: "Mid-range",
+    upscale: "Upscale",
+    fine_dining: "Fine dining",
+    luxury: "Luxury",
   }
   return map[range ?? ""] ?? range ?? ""
 }
@@ -107,6 +110,7 @@ const DAY_LABELS: Record<string, string> = {
 // ─── MenuSection ─────────────────────────────────────────────────────────────
 
 function MenuSection({ slug }: { slug: string }) {
+  const money = useMoney()
   const [menu, setMenu] = useState<MenuCategory[]>([])
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState<string>("")
@@ -220,7 +224,7 @@ function MenuSection({ slug }: { slug: string }) {
                           {item.dietary_tags.map((tag) => (
                             <span
                               key={tag}
-                              className="rounded-full bg-green-100 px-2 py-0.5 text-xs text-green-700 dark:bg-green-900/30 dark:text-green-400"
+                              className="rounded-full bg-accent px-2 py-0.5 text-xs text-accent-foreground"
                             >
                               {tag === "vegan" ? "🌱" : tag === "vegetarian" ? "🥦" : "✓"} {tag}
                             </span>
@@ -229,7 +233,7 @@ function MenuSection({ slug }: { slug: string }) {
                       )}
                     </div>
                     <div className="mt-1 text-right font-semibold text-sm">
-                      {item.currency} {parseFloat(item.price).toLocaleString()}
+                      {money(item.price, item.currency)}
                     </div>
                   </div>
                 </div>
@@ -245,6 +249,7 @@ function MenuSection({ slug }: { slug: string }) {
 // ─── ReservationForm ──────────────────────────────────────────────────────────
 
 function ReservationForm({ restaurant }: { restaurant: Restaurant }) {
+  const money = useMoney()
   const today = new Date().toISOString().split("T")[0]
   const [date, setDate] = useState(today)
   const [time, setTime] = useState("19:00")
@@ -254,8 +259,12 @@ function ReservationForm({ restaurant }: { restaurant: Restaurant }) {
   const [guestEmail, setGuestEmail] = useState("")
   const [guestPhone, setGuestPhone] = useState("")
   const [specialRequests, setSpecialRequests] = useState("")
+  const privateStay = usePrivateStay()
   const [submitting, setSubmitting] = useState(false)
   const [confirmed, setConfirmed] = useState<RestaurantReservation | null>(null)
+
+  const quote = useQuote({ kind: "restaurant", listing_id: restaurant.id, date, adults: partySize })
+  const deposit = quote.price?.total ?? 0
 
   const endTime = addMinutes(time, duration)
 
@@ -277,12 +286,15 @@ function ReservationForm({ restaurant }: { restaurant: Restaurant }) {
         guest_email: guestEmail,
         guest_phone: guestPhone || undefined,
         special_requests: specialRequests || undefined,
+        is_private: privateStay.value,
+        expected_total: quote.price?.total,
       })
       setConfirmed(result.reservation)
       trackBookingRequest("restaurant")
       toast.success("Reservation submitted!")
     } catch (err) {
       toast.error(err instanceof APIError ? err.message : "Failed to submit reservation")
+      quote.refresh()
     } finally {
       setSubmitting(false)
     }
@@ -290,9 +302,9 @@ function ReservationForm({ restaurant }: { restaurant: Restaurant }) {
 
   if (confirmed) {
     return (
-      <Card className="border-green-200 bg-green-50 dark:border-green-800 dark:bg-green-950/30">
+      <Card className="border-primary/30 bg-accent">
         <CardContent className="pt-6">
-          <div className="mb-4 flex items-center gap-2 text-green-700 dark:text-green-400">
+          <div className="mb-4 flex items-center gap-2 text-accent-foreground">
             <CheckCircle2 className="h-6 w-6" />
             <span className="text-lg font-semibold">Reservation Submitted!</span>
           </div>
@@ -319,6 +331,7 @@ function ReservationForm({ restaurant }: { restaurant: Restaurant }) {
           <p className="mt-4 text-xs text-muted-foreground">
             The restaurant will confirm your reservation. Check your bookings page for updates.
           </p>
+          <ConfirmationButton kind="restaurant" id={confirmed.id} size="sm" className="mt-3 w-full" />
           <Link href="/bookings">
             <Button variant="outline" size="sm" className="mt-3 w-full">
               View My Bookings
@@ -433,9 +446,22 @@ function ReservationForm({ restaurant }: { restaurant: Restaurant }) {
                 rows={3}
               />
             </div>
+            <PrivateStayOption {...privateStay} />
           </div>
 
-          <Button type="submit" className="w-full" disabled={submitting}>
+          {quote.price && (deposit > 0 || quote.price.lines.length > 0) && (
+            <div className="space-y-2 border-t pt-4">
+              {deposit > 0 && (
+                <div className="flex justify-between gap-3 text-sm">
+                  <span className="text-muted-foreground">Deposit</span>
+                  <span className="font-semibold">{money(deposit)}</span>
+                </div>
+              )}
+              <PriceLines price={quote.price} />
+            </div>
+          )}
+
+          <Button type="submit" className="w-full" disabled={submitting || quote.loading}>
             {submitting ? "Submitting..." : "Request Reservation"}
           </Button>
         </form>
@@ -469,7 +495,7 @@ export default function RestaurantDetailPage() {
       <div className="flex min-h-screen flex-col">
         <Header />
         <main className="flex-1">
-          <div className="container mx-auto px-4 py-8">
+          <div className="px-4 md:px-[5%] py-8">
             <Skeleton className="mb-4 h-6 w-32" />
             <Skeleton className="mb-4 h-[400px] w-full rounded-xl" />
             <div className="grid gap-8 lg:grid-cols-3">
@@ -478,7 +504,7 @@ export default function RestaurantDetailPage() {
             </div>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -488,7 +514,7 @@ export default function RestaurantDetailPage() {
       <div className="flex min-h-screen flex-col">
         <Header />
         <main className="flex-1">
-          <div className="container mx-auto px-4 py-12">
+          <div className="px-4 md:px-[5%] py-12">
             <Link href="/restaurants" className="mb-6 flex items-center gap-2 text-primary hover:underline">
               <ArrowLeft className="h-4 w-4" />
               Back to Restaurants
@@ -499,7 +525,7 @@ export default function RestaurantDetailPage() {
             </Alert>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -518,7 +544,7 @@ export default function RestaurantDetailPage() {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-1">
-        <div className="container mx-auto px-4 py-8">
+        <div className="px-4 md:px-[5%] py-8">
           {/* Back link */}
           <Link href="/restaurants" className="mb-6 flex items-center gap-2 text-primary hover:underline">
             <ArrowLeft className="h-4 w-4" />
@@ -530,6 +556,7 @@ export default function RestaurantDetailPage() {
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-3xl font-bold">{restaurant.name}</h1>
+                {restaurant.is_featured && <FeaturedBadge />}
                 {restaurant.is_verified && (
                   <Badge className="flex items-center gap-1 bg-primary text-primary-foreground">
                     <Shield className="h-3 w-3" />
@@ -546,7 +573,7 @@ export default function RestaurantDetailPage() {
                 )}
                 {rating !== undefined && (
                   <span className="flex items-center gap-1">
-                    <Star className="h-3.5 w-3.5 fill-yellow-400 text-yellow-400" />
+                    <Star className="h-3.5 w-3.5 fill-adey text-adey" />
                     {rating.toFixed(1)}
                     {restaurant.review_count ? ` (${restaurant.review_count})` : ""}
                   </span>
@@ -743,10 +770,12 @@ export default function RestaurantDetailPage() {
                 averageRating={rating ?? 0}
                 reviewCount={restaurant.review_count ?? 0}
               />
+              <ReportButton listingType="restaurant" listingId={restaurant.id} listingName={restaurant.name} className="mt-6 -ml-3" />
             </div>
 
             {/* Right sidebar */}
             <div className="space-y-6">
+              <OfferList offers={restaurant.offers} onBill />
               {/* Reservation form — shown unless explicitly disabled */}
               {restaurant.accepts_reservations !== false && (
                 <ReservationForm restaurant={restaurant} />
@@ -790,7 +819,7 @@ export default function RestaurantDetailPage() {
         </div>
       </main>
       <FloatingAIAssistant />
-      <Footer />
+      <Footer className="mt-16 lg:mt-24" />
     </div>
   )
 }

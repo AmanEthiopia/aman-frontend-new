@@ -3,21 +3,9 @@
 import { useState, useEffect } from "react"
 import { getMediaUrl } from "@/lib/utils/media"
 import Link from "next/link"
-import {
-  ShieldCheck,
-  ShieldX,
-  Clock,
-  RefreshCw,
-  Send,
-  AlertTriangle,
-  CheckCircle2,
-  Building2,
-  Loader2,
-  ChevronRight,
-  Info,
-  FileText,
-  Camera,
-} from "lucide-react"
+import { ShieldX, Clock, RefreshCw, Send, CheckCircle2, Building2, ChevronRight, Info, FileText } from "lucide-react"
+import { ShieldCheck, AlertTriangle, Camera } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -64,12 +52,12 @@ function StatusIcon({ status }: { status: string | null }) {
   if (!status) return <Building2 className="h-5 w-5 text-muted-foreground" />
   switch (status) {
     case "approved":
-      return <ShieldCheck className="h-5 w-5 text-green-600" />
+      return <ShieldCheck className="h-5 w-5 text-primary" />
     case "pending":
     case "in_review":
-      return <Clock className="h-5 w-5 text-blue-500" />
+      return <Clock className="h-5 w-5 text-primary" />
     case "change_requested":
-      return <AlertTriangle className="h-5 w-5 text-orange-500" />
+      return <AlertTriangle className="h-5 w-5 text-amber-500" />
     case "rejected":
       return <ShieldX className="h-5 w-5 text-red-500" />
     default:
@@ -94,31 +82,31 @@ function ChangeRequestedBanner({
   const message = verification.admin_notes
 
   return (
-    <div className="mt-4 rounded-lg border border-orange-200 bg-orange-50 p-4 dark:border-orange-900/40 dark:bg-orange-950/20">
+    <div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/40 dark:bg-amber-950/20">
       <div className="flex items-start gap-3">
-        <AlertTriangle className="mt-0.5 h-5 w-5 flex-shrink-0 text-orange-600" />
+        <AlertTriangle className="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-600" />
         <div className="flex-1 space-y-3">
           <div>
-            <h4 className="font-semibold text-orange-800 dark:text-orange-300">Action Required</h4>
-            <p className="mt-1 text-sm text-orange-700 dark:text-orange-400">
+            <h4 className="font-semibold text-amber-800 dark:text-amber-300">Action Required</h4>
+            <p className="mt-1 text-sm text-amber-700 dark:text-amber-400">
               Our team has reviewed your submission and requires the following updates before we can proceed.
             </p>
           </div>
 
           {message && (
-            <div className="rounded-md bg-orange-100 p-3 dark:bg-orange-900/30">
-              <p className="text-sm text-orange-800 dark:text-orange-300">{message}</p>
+            <div className="rounded-md bg-amber-100 p-3 dark:bg-amber-900/30">
+              <p className="text-sm text-amber-800 dark:text-amber-300">{message}</p>
             </div>
           )}
 
           {requirements.length > 0 && (
             <div className="space-y-1.5">
-              <p className="text-xs font-semibold uppercase tracking-wide text-orange-700 dark:text-orange-400">
+              <p className="text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
                 Documents / Items Required
               </p>
               <ul className="space-y-1">
                 {requirements.map((req) => (
-                  <li key={req} className="flex items-center gap-2 text-sm text-orange-800 dark:text-orange-300">
+                  <li key={req} className="flex items-center gap-2 text-sm text-amber-800 dark:text-amber-300">
                     <ChevronRight className="h-3 w-3 flex-shrink-0" />
                     {getRequirementLabel(req)}
                   </li>
@@ -127,21 +115,21 @@ function ChangeRequestedBanner({
             </div>
           )}
 
-          <div className="space-y-2 border-t border-orange-200 pt-3 dark:border-orange-900/40">
-            <p className="text-xs font-semibold uppercase tracking-wide text-orange-700 dark:text-orange-400">
+          <div className="space-y-2 border-t border-amber-200 pt-3 dark:border-amber-900/40">
+            <p className="text-xs font-semibold uppercase tracking-wide text-amber-700 dark:text-amber-400">
               What to do next
             </p>
-            <ol className="space-y-1.5 text-sm text-orange-800 dark:text-orange-300">
+            <ol className="space-y-1.5 text-sm text-amber-800 dark:text-amber-300">
               <li className="flex items-start gap-2">
-                <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-orange-200 text-xs font-bold dark:bg-orange-900">1</span>
+                <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-amber-200 text-xs font-bold dark:bg-amber-900">1</span>
                 Go to your property settings and make the requested updates
               </li>
               <li className="flex items-start gap-2">
-                <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-orange-200 text-xs font-bold dark:bg-orange-900">2</span>
+                <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-amber-200 text-xs font-bold dark:bg-amber-900">2</span>
                 Add any missing photos or details to your property profile
               </li>
               <li className="flex items-start gap-2">
-                <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-orange-200 text-xs font-bold dark:bg-orange-900">3</span>
+                <span className="flex h-5 w-5 flex-shrink-0 items-center justify-center rounded-full bg-amber-200 text-xs font-bold dark:bg-amber-900">3</span>
                 Click "Resubmit for Verification" when you're ready
               </li>
             </ol>
@@ -151,7 +139,7 @@ function ChangeRequestedBanner({
             size="sm"
             onClick={onResubmit}
             disabled={isResubmitting}
-            className="bg-orange-600 hover:bg-orange-700 text-white"
+            className="bg-amber-600 hover:bg-amber-700 text-white"
           >
             {isResubmitting ? (
               <><Loader2 className="mr-2 h-4 w-4 animate-spin" />Resubmitting...</>
@@ -220,7 +208,7 @@ function PropertyCard({
                     <span className="ml-1.5">{getStatusLabel(status)}</span>
                   </Badge>
                 ) : property.is_verified ? (
-                  <Badge className="bg-green-100 text-green-800 border-0 dark:bg-green-950 dark:text-green-400">
+                  <Badge className="bg-accent text-accent-foreground border-0">
                     <ShieldCheck className="mr-1 h-3.5 w-3.5" />
                     Verified
                   </Badge>
@@ -253,12 +241,12 @@ function PropertyCard({
                 )}
                 {(status === "pending" || status === "in_review") && (
                   <p className="text-sm text-muted-foreground flex items-center gap-1.5">
-                    <Clock className="h-4 w-4 text-blue-500" />
+                    <Clock className="h-4 w-4 text-primary" />
                     Your request is being reviewed. We'll notify you once complete.
                   </p>
                 )}
                 {status === "approved" && (
-                  <p className="text-sm text-green-700 dark:text-green-400 flex items-center gap-1.5">
+                  <p className="text-sm text-accent-foreground flex items-center gap-1.5">
                     <CheckCircle2 className="h-4 w-4" />
                     Your property is verified and trusted by travelers.
                   </p>
@@ -447,8 +435,8 @@ export default function VerificationPage() {
         <div className="grid gap-4 sm:grid-cols-3">
           <Card>
             <CardContent className="flex items-center gap-3 p-4">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 dark:bg-green-950">
-                <ShieldCheck className="h-5 w-5 text-green-600" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent">
+                <ShieldCheck className="h-5 w-5 text-primary" />
               </div>
               <div>
                 <p className="text-2xl font-bold">{verifiedCount}</p>
@@ -458,8 +446,8 @@ export default function VerificationPage() {
           </Card>
           <Card>
             <CardContent className="flex items-center gap-3 p-4">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-950">
-                <Clock className="h-5 w-5 text-blue-600" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-accent">
+                <Clock className="h-5 w-5 text-primary" />
               </div>
               <div>
                 <p className="text-2xl font-bold">{pendingCount}</p>
@@ -469,8 +457,8 @@ export default function VerificationPage() {
           </Card>
           <Card>
             <CardContent className="flex items-center gap-3 p-4">
-              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-orange-100 dark:bg-orange-950">
-                <AlertTriangle className="h-5 w-5 text-orange-600" />
+              <div className="flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-950">
+                <AlertTriangle className="h-5 w-5 text-amber-600" />
               </div>
               <div>
                 <p className="text-2xl font-bold">{actionCount}</p>
@@ -502,7 +490,7 @@ export default function VerificationPage() {
           {/* Action required first */}
           {properties.filter((p) => p.verification?.status === "change_requested").length > 0 && (
             <div className="space-y-3">
-              <h2 className="text-sm font-semibold text-orange-700 dark:text-orange-400 uppercase tracking-wide">
+              <h2 className="text-sm font-semibold text-amber-700 dark:text-amber-400 uppercase tracking-wide">
                 Action Required
               </h2>
               {properties
@@ -561,7 +549,7 @@ export default function VerificationPage() {
                   "All room/service details filled in",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2">
-                    <CheckCircle2 className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" />
+                    <CheckCircle2 className="h-4 w-4 text-primary flex-shrink-0 mt-0.5" />
                     {item}
                   </li>
                 ))}

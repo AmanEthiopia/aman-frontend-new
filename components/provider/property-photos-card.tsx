@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { ImageIcon, Loader2, Star, Trash2, Upload } from "lucide-react"
+import { ImageIcon, Star, Trash2, Upload } from "lucide-react"
+import { BedProgress, Loader2 } from "@/components/brand/bed-loader"
 import { toast } from "sonner"
 import { getMediaUrl } from "@/lib/utils/media"
 import {
@@ -30,6 +31,7 @@ export function PropertyPhotosCard({ kind, propertyId, title = "Photos" }: Props
   const [photos, setPhotos] = useState<PropertyPhotoItem[]>([])
   const [loading, setLoading] = useState(true)
   const [uploading, setUploading] = useState(false)
+  const [queue, setQueue] = useState<{ name: string; done: boolean }[]>([])
   const [busyId, setBusyId] = useState<string | null>(null)
   const fileRef = useRef<HTMLInputElement>(null)
 
@@ -42,23 +44,28 @@ export function PropertyPhotosCard({ kind, propertyId, title = "Photos" }: Props
 
   const handleFiles = async (files: FileList | null) => {
     if (!files?.length) return
+    const accepted = Array.from(files).filter((file) => {
+      if (file.size <= 5 * 1024 * 1024) return true
+      toast.error(`${file.name} is over 5MB — skipped`)
+      return false
+    })
+    if (!accepted.length) return
     setUploading(true)
+    setQueue(accepted.map((f) => ({ name: f.name, done: false })))
     try {
-      for (const file of Array.from(files)) {
-        if (file.size > 5 * 1024 * 1024) {
-          toast.error(`${file.name} is over 5MB — skipped`)
-          continue
-        }
+      for (const [index, file] of accepted.entries()) {
         const photo = await uploadPropertyPhoto(kind, propertyId, file, {
           is_primary: photos.length === 0, // first photo becomes the cover
         })
         setPhotos((prev) => [...prev, photo])
+        setQueue((prev) => prev.map((q, i) => (i === index ? { ...q, done: true } : q)))
       }
-      toast.success("Photo uploaded")
+      toast.success(accepted.length === 1 ? "Photo uploaded" : `${accepted.length} photos uploaded`)
     } catch {
       toast.error("Upload failed. Please try again.")
     } finally {
       setUploading(false)
+      setQueue([])
       if (fileRef.current) fileRef.current.value = ""
     }
   }
@@ -118,6 +125,17 @@ export function PropertyPhotosCard({ kind, propertyId, title = "Photos" }: Props
         </div>
       </CardHeader>
       <CardContent>
+        {queue.length > 0 && (
+          <div className="mb-5 flex flex-col gap-2 text-sm">
+            <div className="flex justify-between gap-3">
+              <b className="truncate">{queue.find((q) => !q.done)?.name ?? "Finishing up"}</b>
+              <span className="shrink-0 text-muted-foreground">
+                {queue.filter((q) => q.done).length} of {queue.length} uploaded
+              </span>
+            </div>
+            <BedProgress value={(queue.filter((q) => q.done).length / queue.length) * 100} label="Photo upload" />
+          </div>
+        )}
         {loading ? (
           <div className="flex items-center justify-center py-8">
             <Loader2 className="h-6 w-6 animate-spin text-primary" />

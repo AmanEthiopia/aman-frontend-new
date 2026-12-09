@@ -1,7 +1,8 @@
 "use client"
 
 import { Button } from "@/components/ui/button"
-import { ExternalLink, MapPin, Navigation } from "lucide-react"
+import { ExternalLink, Navigation } from "lucide-react"
+import { MapPin } from "@/components/brand/icons"
 import { googleDirectionsLink, googleMapsLink, isValidCoords, osmEmbedUrl } from "@/lib/utils/geo"
 
 interface Props {

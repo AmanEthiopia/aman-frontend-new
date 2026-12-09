@@ -1,5 +1,6 @@
 "use client"
 
+import { formatBirr } from "@/lib/utils/money"
 import { useEffect, useState } from "react"
 import { getMediaUrl } from "@/lib/utils/media"
 import Link from "next/link"
@@ -33,20 +34,9 @@ import {
   deletePackage,
   type Package,
 } from "@/lib/api/experiences"
-import {
-  Plus,
-  MoreHorizontal,
-  Edit,
-  Eye,
-  Trash2,
-  Calendar,
-  MapPin,
-  AlertCircle,
-  Package as PackageIcon,
-  Globe,
-  GlobeLock,
-  Loader2,
-} from "lucide-react"
+import { Plus, MoreHorizontal, Edit, Eye, Trash2, AlertCircle, Package as PackageIcon, GlobeLock } from "lucide-react"
+import { Calendar, MapPin, Globe } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 
 const CATEGORY_LABELS: Record<string, string> = {
   city_tour: "City Tour",
@@ -57,15 +47,6 @@ const CATEGORY_LABELS: Record<string, string> = {
   nature: "Nature",
   spiritual: "Spiritual",
   historical: "Historical",
-}
-
-function formatCurrency(amount: string | number, currency = "ETB"): string {
-  const num = typeof amount === "string" ? parseFloat(amount) : amount
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-    minimumFractionDigits: 0,
-  }).format(num)
 }
 
 export default function ProviderPackagesPage() {
@@ -276,7 +257,7 @@ export default function ProviderPackagesPage() {
 
                 <div className="mt-3 pt-3 border-t flex items-center justify-between">
                   <span className="text-lg font-bold">
-                    {formatCurrency(pkg.price_per_person, pkg.price_currency)}
+                    {formatBirr(pkg.price_per_person)}
                     <span className="text-sm font-normal text-muted-foreground"> / person</span>
                   </span>
                   <Link href={`/provider/packages/${pkg.id}/edit`}>

@@ -1,5 +1,7 @@
 "use client"
 
+import { PageHero } from "@/components/shared/page-blocks"
+import { useMoney } from "@/lib/hooks/use-money"
 import { Suspense, useEffect, useState } from "react"
 import { useSearchParams } from "next/navigation"
 import { Header } from "@/components/ui/header"
@@ -44,6 +46,7 @@ function AttractionsLoading() {
 }
 
 function AttractionsContent() {
+  const money = useMoney()
   const searchParams = useSearchParams()
   const [attractions, setAttractions] = useState<Attraction[]>([])
   const [loading, setLoading] = useState(true)
@@ -108,7 +111,7 @@ function AttractionsContent() {
                   location={attraction.address || attraction.city_name || attraction.city || ""}
                   city={attraction.city_name || attraction.city || ""}
                   description={attraction.description || ""}
-                  priceDisplay={attraction.entry_fee ? `Entry: ${attraction.entry_fee}` : "Free"}
+                  priceDisplay={attraction.entry_fee ? `Entry: ${money(attraction.entry_fee)}` : "Free"}
                   rating={attraction.rating || 0}
                   reviewCount={0}
                   isVerified={true}
@@ -129,24 +132,19 @@ export default function AttractionsPage() {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-1">
-        <section className="bg-gradient-to-b from-primary/5 to-background py-12">
-          <div className="container mx-auto px-4">
-            <h1 className="mb-2 text-3xl font-bold tracking-tight md:text-4xl">Attractions</h1>
-            <p className="text-muted-foreground">
-              Discover historical sites, natural landmarks, and cultural attractions across Ethiopia
-            </p>
-          </div>
-        </section>
+        <PageHero compact title="Attractions">
+          <p>Historical sites, natural landmarks and cultural places across Ethiopia.</p>
+        </PageHero>
 
         <section className="py-8">
-          <div className="container mx-auto px-4">
+          <div className="px-4 md:px-[5%]">
             <Suspense fallback={<AttractionsLoading />}>
               <AttractionsContent />
             </Suspense>
           </div>
         </section>
       </main>
-      <Footer />
+      <Footer className="mt-16 lg:mt-24" />
       <FloatingAIAssistant />
     </div>
   )

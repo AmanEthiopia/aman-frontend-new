@@ -1,3 +1,4 @@
+import type { Offer } from "./pricing"
 import { apiFetch, apiPost, apiGet, apiPatch, apiDelete } from "./client"
 
 // ============================================================================
@@ -127,6 +128,8 @@ export interface Package {
   what_to_bring?: string[]
   cancellation_policy?: string
   average_rating?: string
+  offers?: Offer[]
+  is_featured?: boolean
   review_count?: number
   is_published: boolean
   provider_id?: string
@@ -153,7 +156,7 @@ export interface ExperienceFilters {
   price_min?: number
   price_max?: number
   search?: string
-  sort?: "price_asc" | "price_desc" | "rating_desc" | "duration_asc" | "newest"
+  sort?: "recommended" | "price_asc" | "price_desc" | "rating_desc" | "duration_asc" | "newest"
   page?: number
   page_size?: number
 }
@@ -248,7 +251,7 @@ export async function getExperienceBySlug(slug: string): Promise<Package> {
  * Get featured packages
  */
 export async function getFeaturedExperiences(): Promise<Package[]> {
-  return getExperiences({ page_size: 6, sort: "rating_desc" })
+  return getExperiences({ page_size: 6 })
 }
 
 // ============================================================================
@@ -256,6 +259,8 @@ export async function getFeaturedExperiences(): Promise<Package[]> {
 // ============================================================================
 
 export interface PackageBookingRequest {
+  expected_total?: number
+  pay_ahead?: boolean
   package_id: string
   /** Provide a scheduled departure, OR a preferred start_date for a flexible request. */
   departure_id?: string
@@ -266,6 +271,8 @@ export interface PackageBookingRequest {
   guest_email: string
   guest_phone?: string
   special_requests?: string
+  is_private?: boolean
+  can_open_identity?: boolean
 }
 
 export interface PackageBookingResponse {
@@ -327,6 +334,8 @@ export interface PackageBooking {
   guest_email: string
   guest_phone?: string
   special_requests?: string
+  is_private?: boolean
+  can_open_identity?: boolean
   created_at: string
   confirmed_at?: string
   cancelled_at?: string
@@ -348,6 +357,8 @@ export interface ModifyPackageBookingPayload {
   guest_email?: string
   guest_phone?: string
   special_requests?: string
+  is_private?: boolean
+  can_open_identity?: boolean
 }
 
 export async function modifyPackageBooking(id: string, payload: ModifyPackageBookingPayload): Promise<unknown> {

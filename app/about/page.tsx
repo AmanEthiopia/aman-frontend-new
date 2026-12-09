@@ -1,14 +1,17 @@
 import { Header } from "@/components/ui/header"
 import { Footer } from "@/components/ui/footer"
-import { Shield, Heart, Globe, Users, Sparkles, Building2 } from "lucide-react"
+import { Users, Building2 } from "lucide-react"
+import { Shield, Heart, Globe, Sparkles } from "@/components/brand/icons"
 import Link from "next/link"
+import { CardGrid, ForestBand, InfoCard, PageHero, PageSection, cta } from "@/components/shared/page-blocks"
+import { cn } from "@/lib/utils"
 
 const values = [
   {
     icon: Shield,
     title: "Trust & Verification",
     description:
-      "Every hotel, experience, and transport provider is verified through AI photo verification and manual review before appearing on our platform.",
+      "Our team reviews listings one by one, and the Verified badge appears only once a place has passed. Report anything that doesn't match what you were promised.",
   },
   {
     icon: Heart,
@@ -47,132 +50,68 @@ export default function AboutPage() {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-1">
-        {/* Hero */}
-        <section className="bg-gradient-to-b from-primary/5 to-background py-20">
-          <div className="container mx-auto px-4">
-            <div className="mx-auto max-w-3xl text-center">
-              <span className="mb-4 inline-block rounded-full bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary">
-                A Yichalal Family Initiative
-              </span>
-              <h1 className="mb-4 text-4xl font-bold tracking-tight md:text-5xl">
-                About Alga Alle
-                <span className="ml-3 font-serif text-muted-foreground">አልጋ አለ</span>
-              </h1>
-              <p className="text-lg text-muted-foreground">
-                Travel & Local Intelligence — Ethiopia&apos;s trust-first platform for verified hotels, experiences, and transport.
-              </p>
+        <PageHero
+          eyebrow="A Yichalal Family Initiative"
+          title="About Alga Alle"
+          amharic="አልጋ አለ"
+          aside={
+            <div className="flex w-full flex-col justify-end gap-3 rounded-3xl bg-forest p-6 text-white md:p-10">
+              <p lang="am" className="font-display text-5xl leading-none text-mint md:text-6xl">አልጋ አለ</p>
+              <p className="text-lg font-semibold">&ldquo;There is a bed.&rdquo;</p>
+              <p className="leading-relaxed text-mint-soft">A warm, ready place for you, wherever you travel in Ethiopia.</p>
             </div>
-          </div>
-        </section>
+          }
+        >
+          <p>Travel and local intelligence: Ethiopia&apos;s trust-first platform for hotels, restaurants, experiences and transport.</p>
+        </PageHero>
 
-        {/* Story */}
-        <section className="py-16">
-          <div className="container mx-auto px-4">
-            <div className="mx-auto max-w-3xl">
-              <h2 className="mb-6 text-2xl font-bold">Our Story</h2>
-              <div className="space-y-4 text-muted-foreground">
-                <p>
-                  Alga Alle (አልጋ አለ) — meaning "there is a bed" — was born from a simple but persistent frustration:
-                  finding reliable, verified travel information in Ethiopia was harder than it should be. Whether
-                  you&apos;re a local planning a domestic getaway, a member of the diaspora visiting family, or an
-                  international traveler discovering Ethiopia for the first time, the lack of transparent and
-                  trustworthy information made every booking feel like a gamble.
-                </p>
-                <p>
-                  As a Yichalal Family Initiative, we set out to change that. Alga Alle is a trust-first travel
-                  platform that connects locals, diaspora, and foreign travelers with verified hotels, experiences,
-                  and transport across Ethiopia. We combine rigorous verification — including AI photo verification
-                  and manual team reviews — with an AI-powered travel planner to make every trip simpler, safer,
-                  and more memorable.
-                </p>
-                <p>
-                  Starting in Addis Ababa and expanding across the country, we&apos;re building a comprehensive
-                  platform that showcases the incredible hospitality Ethiopia has to offer — from budget-friendly
-                  guesthouses in Lalibela to world-class luxury hotels in the capital, authentic restaurant
-                  experiences, and handcrafted cultural tours.
-                </p>
-              </div>
-            </div>
+        <PageSection title="Our story" narrow>
+          <div className="space-y-4 text-[17px] leading-relaxed text-muted-foreground">
+            <p>
+              Alga Alle (አልጋ አለ), &ldquo;there is a bed&rdquo;, was born from a simple but persistent frustration:
+              finding reliable travel information in Ethiopia was harder than it should be. Whether you&apos;re a local
+              planning a getaway, a member of the diaspora visiting family, or discovering Ethiopia for the first time,
+              the lack of clear, trustworthy information made every booking feel like a gamble.
+            </p>
+            <p>
+              As a Yichalal Family Initiative, we set out to change that. Alga Alle connects locals, diaspora and foreign
+              travellers with hotels, experiences and transport across Ethiopia. Our team reviews listings one by one,
+              and an AI travel planner helps make every trip simpler, safer and more memorable.
+            </p>
+            <p>
+              Starting in Addis Ababa and growing across the country, we&apos;re showcasing the hospitality Ethiopia has
+              to offer: from guesthouses in Lalibela to luxury hotels in the capital, restaurants, and cultural tours.
+            </p>
           </div>
-        </section>
+        </PageSection>
 
-        {/* Values */}
-        <section className="bg-muted/30 py-16">
-          <div className="container mx-auto px-4">
-            <h2 className="mb-12 text-center text-2xl font-bold">Our Values</h2>
-            <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-              {values.map((value) => (
-                <div key={value.title} className="rounded-xl border border-border bg-card p-6">
-                  <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-                    <value.icon className="h-6 w-6 text-primary" />
-                  </div>
-                  <h3 className="mb-2 font-semibold">{value.title}</h3>
-                  <p className="text-sm text-muted-foreground">{value.description}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+        <PageSection title="Our values">
+          <CardGrid>
+            {values.map((value) => (
+              <InfoCard key={value.title} icon={value.icon} title={value.title}>
+                {value.description}
+              </InfoCard>
+            ))}
+          </CardGrid>
+        </PageSection>
 
-        {/* Legal Links */}
-        <section className="border-t border-border py-12">
-          <div className="container mx-auto px-4">
-            <div className="mx-auto max-w-3xl text-center">
-              <h2 className="mb-4 text-xl font-semibold">Policies & Guidelines</h2>
-              <p className="mb-6 text-sm text-muted-foreground">
-                We believe in full transparency about how we operate and protect your data.
-              </p>
-              <div className="flex flex-wrap justify-center gap-4">
-                <Link
-                  href="/privacy"
-                  className="rounded-lg border border-border bg-card px-5 py-2.5 text-sm font-medium transition-shadow hover:shadow-md"
-                >
-                  Privacy Policy
-                </Link>
-                <Link
-                  href="/terms"
-                  className="rounded-lg border border-border bg-card px-5 py-2.5 text-sm font-medium transition-shadow hover:shadow-md"
-                >
-                  Terms of Service
-                </Link>
-                <Link
-                  href="/safety"
-                  className="rounded-lg border border-border bg-card px-5 py-2.5 text-sm font-medium transition-shadow hover:shadow-md"
-                >
-                  Safety Guidelines
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* Contact */}
-        <section className="py-16">
-          <div className="container mx-auto px-4">
-            <div className="mx-auto max-w-3xl text-center">
-              <h2 className="mb-4 text-2xl font-bold">Get In Touch</h2>
-              <p className="mb-6 text-muted-foreground">
-                Have questions, suggestions, or want to partner with us? We&apos;d love to hear from you.
-              </p>
-              <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-center">
-                <a
-                  href="mailto:team@yichalal.ai"
-                  className="rounded-lg border border-border bg-card px-6 py-3 font-medium transition-shadow hover:shadow-lg"
-                >
-                  team@yichalal.ai
-                </a>
-                <a
-                  href="tel:+251708029422"
-                  className="rounded-lg border border-border bg-card px-6 py-3 font-medium transition-shadow hover:shadow-lg"
-                >
-                  +251 708 029 422
-                </a>
-              </div>
-            </div>
-          </div>
-        </section>
+        <ForestBand
+          title="Get in touch."
+          actions={
+            <>
+              <a href="mailto:team@algalle.com" className={cn(cta.base, cta.light)}>team@algalle.com</a>
+              <a href="tel:+251708029422" className={cn(cta.base, cta.outline)}>+251 708 029 422</a>
+              <Link href="/privacy" className={cn(cta.base, "px-2 underline-offset-4 hover:underline")}>Privacy</Link>
+              <Link href="/terms" className={cn(cta.base, "px-2 underline-offset-4 hover:underline")}>Terms</Link>
+              <Link href="/safety" className={cn(cta.base, "px-2 underline-offset-4 hover:underline")}>Safety</Link>
+            </>
+          }
+        >
+          Questions, suggestions, or want to partner with us? We&apos;d love to hear from you. Our policies explain how we
+          operate and protect your data.
+        </ForestBand>
       </main>
-      <Footer />
+      <Footer className="mt-20 lg:mt-28" />
     </div>
   )
 }

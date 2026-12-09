@@ -1,24 +1,20 @@
 "use client"
 
+import { PriceLines, SavedNote } from "@/components/shared/price"
+import { useQuote } from "@/lib/hooks/use-quote"
+import { keepDiscounts } from "@/lib/utils/offers"
+import { useMoney } from "@/lib/hooks/use-money"
 import React, { useState, useEffect } from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { getMediaUrl } from "@/lib/utils/media"
 import {
-  Calendar,
-  MapPin,
   Clock,
   Filter,
   Building2,
   CheckCircle2,
   XCircle,
   AlertCircle,
-  Loader2,
-  MessageSquare,
-  Phone,
-  Utensils,
-  Car,
-  Compass,
   Package,
   Users,
   CreditCard,
@@ -26,8 +22,9 @@ import {
   Pencil,
   Minus,
   Plus,
-  BedDouble,
 } from "lucide-react"
+import { Calendar, MapPin, MessageSquare, Utensils, Car, Compass, BedDouble, Hotel } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -56,6 +53,8 @@ import { modifyHotelBooking, getHotelBookingById, cancelDriverBooking, modifyDri
 import { modifyPackageBooking } from "@/lib/api/experiences"
 import { getHotelById, getHotelRooms } from "@/lib/api/hotels"
 import type { Room } from "@/lib/types"
+import { BookingPdf, GuestStayPanel, GuestStays } from "@/components/booking/guest-stay"
+import { StayPrivacyButton } from "@/components/booking/private-stay"
 import { getMyGuideBookings, cancelGuideBooking, modifyGuideBooking, type GuideBooking, type ModifyGuideBookingPayload, SERVICE_TYPE_LABELS } from "@/lib/api/guides"
 import { ContactDialog } from "@/components/messaging/contact-dialog"
 import { toast } from "sonner"
@@ -71,7 +70,7 @@ const statusConfig: Record<BookingStatus, { label: string; icon: typeof Clock; v
     label: "Confirmed",
     icon: CheckCircle2,
     variant: "default",
-    color: "text-green-600",
+    color: "text-primary",
   },
   rejected: {
     label: "Rejected",
@@ -106,11 +105,11 @@ const statusConfig: Record<BookingStatus, { label: string; icon: typeof Clock; v
 }
 
 const bookingTypeConfig = {
-  hotel: { icon: Building2, label: "Hotel", color: "bg-blue-500" },
-  restaurant: { icon: Utensils, label: "Restaurant", color: "bg-orange-500" },
-  package: { icon: Package, label: "Package", color: "bg-green-500" },
-  transport: { icon: Car, label: "Transport", color: "bg-purple-500" },
-  experience: { icon: Compass, label: "Experience", color: "bg-pink-500" },
+  hotel: { icon: Hotel, label: "Hotel", color: "bg-forest" },
+  restaurant: { icon: Utensils, label: "Restaurant", color: "bg-forest" },
+  package: { icon: Package, label: "Package", color: "bg-forest" },
+  transport: { icon: Car, label: "Transport", color: "bg-forest" },
+  experience: { icon: Compass, label: "Experience", color: "bg-forest" },
 }
 
 function getBookingDate(booking: Booking): Date {
@@ -158,6 +157,7 @@ function ModifyHotelBookingDialog({
   onClose: () => void
   onSuccess: () => void
 }) {
+  const money = useMoney()
   const [saving, setSaving] = useState(false)
   const [rooms, setRooms] = useState<Room[]>([])
   const [roomsLoading, setRoomsLoading] = useState(false)
@@ -245,7 +245,14 @@ function ModifyHotelBookingDialog({
   }, 0)
   const tooManyRooms = totalRoomCount > 0 && totalRoomCount > totalGuests
   const capacityWarning = totalCapacity > 0 && totalGuests > totalCapacity
-  const estimatedTotal = roomsPayload.reduce((s, { room_id, quantity }) => {
+  const hotelId = booking.hotel_id ?? (rooms[0] as any)?.hotel_id ?? (rooms[0] as any)?.hotel
+  const quote = useQuote(
+    open && hotelId && totalNights > 0 && roomsPayload.length > 0
+      ? { kind: "hotel", listing_id: hotelId, date: form.check_in_date, check_out: form.check_out_date, rooms: roomsPayload }
+      : null,
+  )
+  const newPrice = quote.price && keepDiscounts(quote.price, booking.price_breakdown)
+  const normalTotal = roomsPayload.reduce((s, { room_id, quantity }) => {
     const room = rooms.find((r) => r.id === room_id)
     const price = room ? (room.base_price !== undefined ? parseFloat(String(room.base_price)) : (room.price_per_night ?? 0)) : 0
     return s + price * quantity * totalNights
@@ -364,7 +371,7 @@ function ModifyHotelBookingDialog({
                   <div key={room.id} className={`flex items-center justify-between gap-3 rounded-lg border p-3 ${qty > 0 ? "border-primary bg-primary/5" : "border-border"}`}>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium">{room.name}</p>
-                      <p className="text-xs text-muted-foreground">Up to {cap} guest{cap !== 1 ? "s" : ""} · ${price}/night</p>
+                      <p className="text-xs text-muted-foreground">Up to {cap} guest{cap !== 1 ? "s" : ""} · {money(price)}/night</p>
                     </div>
                     <div className="flex items-center gap-2 flex-shrink-0">
                       <button type="button" onClick={() => setRoomQty(room.id, -1)} disabled={qty === 0}
@@ -397,10 +404,13 @@ function ModifyHotelBookingDialog({
                 <p>Your {totalGuests} guest(s) exceed the selected room(s)' capacity ({totalCapacity}). Add another room first.</p>
               </div>
             )}
-            {estimatedTotal > 0 && (
-              <div className="flex items-center justify-between border-t pt-2 text-sm">
-                <span className="text-muted-foreground">{totalNights} night{totalNights !== 1 ? "s" : ""} · {totalRoomCount} room{totalRoomCount !== 1 ? "s" : ""}</span>
-                <span className="font-bold">${estimatedTotal.toLocaleString()}</span>
+            {normalTotal > 0 && (
+              <div className="space-y-2 border-t pt-2">
+                <PriceLines price={newPrice} />
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-muted-foreground">{totalNights} night{totalNights !== 1 ? "s" : ""} · {totalRoomCount} room{totalRoomCount !== 1 ? "s" : ""}</span>
+                  <span className="font-bold">{quote.loading ? "…" : money(newPrice?.total ?? normalTotal)}</span>
+                </div>
               </div>
             )}
           </div>
@@ -748,6 +758,7 @@ function ModifyPackageBookingDialog({ booking, open, onClose, onSuccess }: {
 }
 
 function HotelBookingCard({ booking, onCancel, onModified }: { booking: HotelBookingListItem; onCancel: () => void; onModified: () => void }) {
+  const money = useMoney()
   const status = statusConfig[booking.status]
   const StatusIcon = status.icon
   const checkIn = new Date(booking.check_in_date)
@@ -766,8 +777,8 @@ function HotelBookingCard({ booking, onCancel, onModified }: { booking: HotelBoo
               fill
               className="object-cover sm:rounded-l-lg"
             />
-            <div className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-blue-500 px-2 py-0.5 text-xs font-medium text-white">
-              <Building2 className="h-3 w-3" />
+            <div className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-forest px-2 py-0.5 text-xs font-medium text-white">
+              <Hotel className="h-3 w-3" />
               Hotel
             </div>
           </div>
@@ -832,15 +843,18 @@ function HotelBookingCard({ booking, onCancel, onModified }: { booking: HotelBoo
               )}
             </div>
 
-            <div className="mt-4 flex items-center justify-between border-t pt-4">
+            <GuestStayPanel booking={booking} />
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
               <div>
                 <span className="text-sm text-muted-foreground">Total</span>
-                <p className="text-lg font-bold">ETB {parseFloat(booking.total_price).toLocaleString()}</p>
+                <p className="text-lg font-bold">{money(booking.total_price)}</p>
+                <SavedNote price={booking.price_breakdown} />
               </div>
               <div className="flex flex-wrap gap-2">
                 <Link href={`/bookings/hotel/${booking.id}`}>
                   <Button variant="outline" size="sm">
-                    <Building2 className="mr-2 h-4 w-4" />
+                    <Hotel className="mr-2 h-4 w-4" />
                     View Booking
                   </Button>
                 </Link>
@@ -864,6 +878,8 @@ function HotelBookingCard({ booking, onCancel, onModified }: { booking: HotelBoo
                     </Button>
                   </ContactDialog>
                 )}
+                <BookingPdf kind="hotel" booking={booking} />
+                <StayPrivacyButton kind="hotel" booking={booking} />
                 {(booking.status === "pending" || booking.status === "confirmed") && !isPast && (
                   <Button variant="ghost" size="sm" onClick={onCancel} className="text-destructive hover:text-destructive">
                     <XCircle className="mr-2 h-4 w-4" />
@@ -888,6 +904,7 @@ function HotelBookingCard({ booking, onCancel, onModified }: { booking: HotelBoo
 }
 
 function RestaurantReservationCard({ booking, onCancel }: { booking: RestaurantReservationListItem; onCancel: () => void }) {
+  const money = useMoney()
   const status = statusConfig[booking.status]
   const StatusIcon = status.icon
   const reservationDate = new Date(booking.reservation_date)
@@ -904,7 +921,7 @@ function RestaurantReservationCard({ booking, onCancel }: { booking: RestaurantR
               fill
               className="object-cover sm:rounded-l-lg"
             />
-            <div className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-orange-500 px-2 py-0.5 text-xs font-medium text-white">
+            <div className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-forest px-2 py-0.5 text-xs font-medium text-white">
               <Utensils className="h-3 w-3" />
               Restaurant
             </div>
@@ -951,24 +968,29 @@ function RestaurantReservationCard({ booking, onCancel }: { booking: RestaurantR
               )}
             </div>
 
-            <div className="mt-4 flex items-center justify-between border-t pt-4">
+            <GuestStayPanel booking={booking} />
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
               <div>
                 {parseFloat(booking.total_price ?? "0") > 0 ? (
                   <>
                     <span className="text-sm text-muted-foreground">Deposit</span>
-                    <p className="text-lg font-bold">{booking.currency} {parseFloat(booking.total_price!).toLocaleString()}</p>
+                    <p className="text-lg font-bold">{money(booking.total_price!, booking.currency)}</p>
                   </>
                 ) : (
                   <span className="text-sm text-muted-foreground">No deposit required</span>
                 )}
+                <SavedNote price={booking.price_breakdown} />
               </div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 <Link href={`/bookings/restaurant/${booking.id}`}>
                   <Button variant="outline" size="sm">
                     <Utensils className="mr-2 h-4 w-4" />
                     View Details
                   </Button>
                 </Link>
+                <BookingPdf kind="restaurant" booking={booking} />
+                <StayPrivacyButton kind="restaurant" booking={booking} />
                 {(booking.status === "pending" || booking.status === "confirmed") && !isPast && (
                   <Button variant="ghost" size="sm" onClick={onCancel} className="text-destructive hover:text-destructive">
                     <XCircle className="mr-2 h-4 w-4" />
@@ -985,6 +1007,7 @@ function RestaurantReservationCard({ booking, onCancel }: { booking: RestaurantR
 }
 
 function PackageBookingCard({ booking, onCancel, onModified }: { booking: PackageBooking; onCancel: () => void; onModified: () => void }) {
+  const money = useMoney()
   const [showModify, setShowModify] = useState(false)
   const status = statusConfig[booking.status]
   const StatusIcon = status.icon
@@ -1007,7 +1030,7 @@ function PackageBookingCard({ booking, onCancel, onModified }: { booking: Packag
               fill
               className="object-cover sm:rounded-l-lg"
             />
-            <div className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-green-500 px-2 py-0.5 text-xs font-medium text-white">
+            <div className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-alga px-2 py-0.5 text-xs font-medium text-white">
               <Package className="h-3 w-3" />
               Package
             </div>
@@ -1062,10 +1085,13 @@ function PackageBookingCard({ booking, onCancel, onModified }: { booking: Packag
               )}
             </div>
 
-            <div className="mt-4 flex items-center justify-between border-t pt-4">
+            <GuestStayPanel booking={booking} />
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
               <div>
                 <span className="text-sm text-muted-foreground">Total</span>
-                <p className="text-lg font-bold">{booking.currency} {parseFloat(booking.total_price).toLocaleString()}</p>
+                <p className="text-lg font-bold">{money(booking.total_price, booking.currency)}</p>
+                <SavedNote price={booking.price_breakdown} />
               </div>
               <div className="flex flex-wrap gap-2">
                 {booking.package?.slug && (
@@ -1095,6 +1121,8 @@ function PackageBookingCard({ booking, onCancel, onModified }: { booking: Packag
                     Modify
                   </Button>
                 )}
+                <BookingPdf kind="trip" booking={booking} />
+                <StayPrivacyButton kind="trip" booking={booking} />
                 {(booking.status === "pending" || booking.status === "confirmed") && !isPast && (
                   <Button variant="ghost" size="sm" onClick={onCancel} className="text-destructive hover:text-destructive">
                     <XCircle className="mr-2 h-4 w-4" />
@@ -1119,6 +1147,7 @@ function PackageBookingCard({ booking, onCancel, onModified }: { booking: Packag
 }
 
 function TransportBookingCard({ booking, onCancel, onModified }: { booking: TransportBooking; onCancel: () => void; onModified: () => void }) {
+  const money = useMoney()
   const b = booking as any
   const [showModify, setShowModify] = useState(false)
   const status = statusConfig[booking.status]
@@ -1135,11 +1164,11 @@ function TransportBookingCard({ booking, onCancel, onModified }: { booking: Tran
             {photo ? (
               <Image src={photo} alt={b.driver_name || "Driver"} fill className="object-cover sm:rounded-l-lg" />
             ) : (
-              <div className="flex h-full w-full items-center justify-center bg-purple-50 sm:rounded-l-lg">
-                <Car className="h-12 w-12 text-purple-400" />
+              <div className="flex h-full w-full items-center justify-center bg-accent sm:rounded-l-lg">
+                <Car className="h-12 w-12 text-primary" />
               </div>
             )}
-            <div className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-purple-500 px-2 py-0.5 text-xs font-medium text-white">
+            <div className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-forest px-2 py-0.5 text-xs font-medium text-white">
               <Car className="h-3 w-3" />
               Transport
             </div>
@@ -1177,7 +1206,7 @@ function TransportBookingCard({ booking, onCancel, onModified }: { booking: Tran
                 <div className="mt-2 rounded-md bg-muted/50 p-2 text-sm">
                   {b.pickup_location && (
                     <div className="flex items-center gap-2">
-                      <MapPin className="h-4 w-4 text-green-600" />
+                      <MapPin className="h-4 w-4 text-primary" />
                       <span>{b.pickup_location}</span>
                     </div>
                   )}
@@ -1191,16 +1220,19 @@ function TransportBookingCard({ booking, onCancel, onModified }: { booking: Tran
               )}
             </div>
 
-            <div className="mt-4 flex items-center justify-between border-t pt-4">
+            <GuestStayPanel booking={booking} />
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
               <div>
                 {b.estimated_price ? (
                   <>
                     <span className="text-sm text-muted-foreground">Estimated</span>
-                    <p className="text-lg font-bold">{(b as any).currency ?? "ETB"} {Number(b.estimated_price).toLocaleString()}</p>
+                    <p className="text-lg font-bold">{money(b.estimated_price, (b as any).currency)}</p>
                   </>
                 ) : (
                   <span className="text-sm text-muted-foreground">Price TBD</span>
                 )}
+                <SavedNote price={b.price_breakdown} />
               </div>
               <div className="flex flex-wrap gap-2">
                 {b.provider_id && (
@@ -1217,20 +1249,14 @@ function TransportBookingCard({ booking, onCancel, onModified }: { booking: Tran
                     </Button>
                   </ContactDialog>
                 )}
-                {booking.status === "confirmed" && !isPast && b.guest_phone && (
-                  <Button variant="outline" size="sm" asChild>
-                    <a href={`tel:${b.guest_phone}`}>
-                      <Phone className="mr-2 h-4 w-4" />
-                      Call Driver
-                    </a>
-                  </Button>
-                )}
                 {booking.status === "pending" && !isPast && (
                   <Button variant="outline" size="sm" onClick={() => setShowModify(true)}>
                     <Pencil className="mr-2 h-4 w-4" />
                     Modify
                   </Button>
                 )}
+                <BookingPdf kind="driver" booking={booking} />
+                <StayPrivacyButton kind="driver" booking={booking} />
                 {(booking.status === "pending" || booking.status === "confirmed") && !isPast && (
                   <Button variant="ghost" size="sm" onClick={onCancel} className="text-destructive hover:text-destructive">
                     <XCircle className="mr-2 h-4 w-4" />
@@ -1255,17 +1281,19 @@ function TransportBookingCard({ booking, onCancel, onModified }: { booking: Tran
 }
 
 function GuideBookingCard({ booking, onCancel, onModified }: { booking: GuideBooking; onCancel: () => void; onModified: () => void }) {
+  const money = useMoney()
   const bookingDate = new Date(booking.booking_date)
   const isPast = bookingDate < new Date()
   const [showModify, setShowModify] = useState(false)
 
   const statusColors: Record<string, string> = {
     pending: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
-    confirmed: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
+    confirmed: "bg-accent text-accent-foreground",
     rejected: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
-    cancelled: "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400",
-    completed: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
+    cancelled: "bg-muted text-muted-foreground",
+    completed: "bg-accent text-accent-foreground",
     expired: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400",
+    no_show: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
   }
   const statusIcons: Record<string, typeof Clock> = {
     pending: Clock,
@@ -1274,6 +1302,7 @@ function GuideBookingCard({ booking, onCancel, onModified }: { booking: GuideBoo
     cancelled: Ban,
     completed: CheckCircle2,
     expired: AlertCircle,
+    no_show: AlertCircle,
   }
   const StatusIcon = statusIcons[booking.status] || Clock
 
@@ -1290,12 +1319,12 @@ function GuideBookingCard({ booking, onCancel, onModified }: { booking: GuideBoo
                 className="object-cover sm:rounded-l-lg"
               />
             ) : (
-              <div className="flex h-full w-full items-center justify-center bg-teal-50 dark:bg-teal-950/20 sm:rounded-l-lg">
-                <Compass className="h-12 w-12 text-teal-400" />
+              <div className="flex h-full w-full items-center justify-center bg-accent sm:rounded-l-lg">
+                <MapPin className="h-12 w-12 text-primary" />
               </div>
             )}
-            <div className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-teal-600 px-2 py-0.5 text-xs font-medium text-white">
-              <Compass className="h-3 w-3" />
+            <div className="absolute left-2 top-2 flex items-center gap-1 rounded-full bg-forest px-2 py-0.5 text-xs font-medium text-white">
+              <MapPin className="h-3 w-3" />
               Guide
             </div>
           </div>
@@ -1311,7 +1340,7 @@ function GuideBookingCard({ booking, onCancel, onModified }: { booking: GuideBoo
                 </div>
                 <Badge className={`gap-1 border-0 ${statusColors[booking.status] || statusColors.pending}`}>
                   <StatusIcon className="h-3 w-3" />
-                  {booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
+                  {booking.status.charAt(0).toUpperCase() + booking.status.slice(1).replace("_", " ")}
                 </Badge>
               </div>
 
@@ -1357,17 +1386,20 @@ function GuideBookingCard({ booking, onCancel, onModified }: { booking: GuideBoo
               )}
             </div>
 
-            <div className="mt-4 flex items-center justify-between border-t pt-4">
+            <GuestStayPanel booking={booking} />
+
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t pt-4">
               <div>
                 <span className="text-sm text-muted-foreground">Total</span>
                 <p className="text-lg font-bold">
-                  ETB {parseFloat(booking.total_price).toLocaleString()}
+                  {money(booking.total_price)}
                 </p>
+                <SavedNote price={booking.price_breakdown} />
               </div>
               <div className="flex flex-wrap gap-2">
                 <Link href={`/guides/${booking.guide.slug}`}>
                   <Button variant="outline" size="sm">
-                    <Compass className="mr-2 h-4 w-4" />
+                    <MapPin className="mr-2 h-4 w-4" />
                     View Guide
                   </Button>
                 </Link>
@@ -1391,6 +1423,8 @@ function GuideBookingCard({ booking, onCancel, onModified }: { booking: GuideBoo
                     </Button>
                   </ContactDialog>
                 )}
+                <BookingPdf kind="guide" booking={booking} />
+                <StayPrivacyButton kind="guide" booking={booking} />
                 {(booking.status === "pending" || booking.status === "confirmed") && !isPast && (
                   <Button variant="ghost" size="sm" onClick={onCancel} className="text-destructive hover:text-destructive">
                     <XCircle className="mr-2 h-4 w-4" />
@@ -1515,8 +1549,8 @@ export default function BookingsPage() {
       toast.success("Guide booking cancelled")
       setGuideCancelDialog({ open: false, booking: null })
       setGuideCancelReason("")
-    } catch {
-      toast.error("Failed to cancel booking. Please try again.")
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Failed to cancel booking. Please try again.")
     } finally {
       setIsCancellingGuide(false)
     }
@@ -1550,8 +1584,7 @@ export default function BookingsPage() {
       setCancelReason("")
       mutate()
     } catch (err) {
-      console.error("[v0] Failed to cancel booking:", err)
-      toast.error("Failed to cancel booking. Please try again.")
+      toast.error(err instanceof Error ? err.message : "Failed to cancel booking. Please try again.")
     }
   }
 
@@ -1590,7 +1623,7 @@ export default function BookingsPage() {
   
   const pastBookings = filteredBookings.filter((b: Booking) => {
     const endDate = getBookingEndDate(b)
-    return b.status === "completed" || b.status === "cancelled" || b.status === "rejected" || 
+    return b.status === "completed" || b.status === "cancelled" || b.status === "rejected" || b.status === "no_show" || b.status === "expired" ||
            (b.status === "confirmed" && endDate < now)
   })
 
@@ -1604,6 +1637,7 @@ export default function BookingsPage() {
   }
 
   return (
+    <GuestStays reloadKey={bookings}>
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
@@ -1623,7 +1657,7 @@ export default function BookingsPage() {
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => setActiveFilter("hotel")}>
-              <Building2 className="mr-2 h-4 w-4" />
+              <Hotel className="mr-2 h-4 w-4" />
               Hotels ({typeCounts.hotel})
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => setActiveFilter("restaurant")}>
@@ -1643,7 +1677,7 @@ export default function BookingsPage() {
       </div>
 
       <Tabs defaultValue="upcoming" className="space-y-6">
-        <TabsList>
+        <TabsList className="max-w-full justify-start overflow-x-auto">
           <TabsTrigger value="upcoming" className="gap-2">
             Upcoming
             {upcomingBookings.length > 0 && (
@@ -1732,7 +1766,7 @@ export default function BookingsPage() {
             ))
           ) : (
             <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed py-16 text-center">
-              <Compass className="mb-4 h-12 w-12 text-muted-foreground/50" />
+              <MapPin className="mb-4 h-12 w-12 text-muted-foreground/50" />
               <h3 className="mb-2 text-lg font-semibold">No guide bookings yet</h3>
               <p className="mb-6 max-w-sm text-sm text-muted-foreground">
                 Book a local tour guide, driver, photographer, or interpreter for your Ethiopian adventure.
@@ -1816,5 +1850,6 @@ export default function BookingsPage() {
         </DialogContent>
       </Dialog>
     </div>
+    </GuestStays>
   )
 }

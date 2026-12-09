@@ -1,29 +1,26 @@
 "use client"
 
+import { useMoney, type Money } from "@/lib/hooks/use-money"
+import { useApp } from "@/lib/contexts/app-context"
+import { escapeHtml } from "@/lib/utils/escape-html"
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import {
   ArrowLeft,
-  Sparkles,
-  Calendar,
   Users,
-  MapPin,
   Building2,
-  UtensilsCrossed,
-  Camera,
-  Car,
   Clock,
-  DollarSign,
-  Heart,
+  Banknote,
   RefreshCcw,
   Download,
   Share2,
   CheckCircle2,
   Plus,
   Info,
-  Loader2,
 } from "lucide-react"
+import { Sparkles, Calendar, MapPin, UtensilsCrossed, Camera, Car, Heart, Hotel } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -33,7 +30,8 @@ import { Textarea } from "@/components/ui/textarea"
 import { Slider } from "@/components/ui/slider"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Checkbox } from "@/components/ui/checkbox"
-import { Progress } from "@/components/ui/progress"
+import { BedProgress } from "@/components/brand/bed-loader"
+import { cn } from "@/lib/utils"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { AlgaAleMark } from "@/components/brand/alga-ale-logo"
 import {
@@ -79,19 +77,20 @@ const interests = [
 ]
 
 const travelStyles = [
-  { value: "budget", label: "Budget-Friendly", description: "< $50/day" },
-  { value: "comfort", label: "Comfortable", description: "$50-150/day" },
-  { value: "luxury", label: "Luxury", description: "> $150/day" },
+  { value: "budget", label: "Budget-Friendly", description: { ETB: "Under ETB 8,000/day", USD: "Under $50/day" } },
+  { value: "comfort", label: "Comfortable", description: { ETB: "ETB 8,000-25,000/day", USD: "$50-150/day" } },
+  { value: "luxury", label: "Luxury", description: { ETB: "Over ETB 25,000/day", USD: "Over $150/day" } },
 ]
 
 const activityTypeConfig = {
-  hotel: { icon: Building2, color: "bg-blue-500/10 text-blue-600" },
-  restaurant: { icon: UtensilsCrossed, color: "bg-orange-500/10 text-orange-600" },
-  experience: { icon: Camera, color: "bg-purple-500/10 text-purple-600" },
-  transport: { icon: Car, color: "bg-green-500/10 text-green-600" },
+  hotel: { icon: Hotel, color: "bg-accent text-primary" },
+  restaurant: { icon: UtensilsCrossed, color: "bg-accent text-primary" },
+  experience: { icon: Camera, color: "bg-accent text-primary" },
+  transport: { icon: Car, color: "bg-accent text-primary" },
 }
 
 function PlannerForm({ onGenerate }: { onGenerate: (payload: ItineraryRequest) => void }) {
+  const { currency } = useApp()
   const [selectedInterests, setSelectedInterests] = useState<string[]>(["history", "food"])
   const [duration, setDuration] = useState([5])
   const [travelers, setTravelers] = useState("2")
@@ -242,7 +241,7 @@ function PlannerForm({ onGenerate }: { onGenerate: (payload: ItineraryRequest) =
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <DollarSign className="h-5 w-5" />
+            <Banknote className="h-5 w-5" />
             Budget Style
           </CardTitle>
         </CardHeader>
@@ -259,7 +258,7 @@ function PlannerForm({ onGenerate }: { onGenerate: (payload: ItineraryRequest) =
                 }`}
               >
                 <p className={`font-medium ${budget === style.value ? "text-primary" : ""}`}>{style.label}</p>
-                <p className="mt-1 text-xs text-muted-foreground">{style.description}</p>
+                <p className="mt-1 text-xs text-muted-foreground">{style.description[currency]}</p>
               </button>
             ))}
           </div>
@@ -289,31 +288,29 @@ function PlannerForm({ onGenerate }: { onGenerate: (payload: ItineraryRequest) =
   )
 }
 
+const GENERATING_STEPS = ["Finding places to stay", "Adding transport and guides", "Pricing your trip"]
+
 function GeneratingState({ progress }: { progress: number }) {
-  const steps = [
-    "Analyzing your preferences...",
-    "Finding the best destinations...",
-    "Selecting verified accommodations...",
-    "Crafting unique experiences...",
-    "Optimizing your schedule...",
-    "Finalizing your perfect trip...",
-  ]
-  const currentStep = Math.min(Math.floor(progress / 18), steps.length - 1)
+  const pct = Math.round(progress)
+  const done = pct >= 100
+  const current = done ? GENERATING_STEPS.length : Math.min(Math.floor(pct / 34), GENERATING_STEPS.length - 1)
 
   return (
-    <div className="flex min-h-[60vh] flex-col items-center justify-center text-center">
-      <div className="mb-8 relative">
-        <div className="h-24 w-24 rounded-full bg-primary/10 flex items-center justify-center">
-          <AlgaAleMark size={56} title={null} className="animate-pulse" />
+    <div className="flex min-h-[60vh] items-center justify-center">
+      <div className="flex w-full max-w-2xl flex-col gap-[22px] rounded-2xl bg-muted p-6 md:p-8">
+        <div className="flex items-baseline justify-between gap-4">
+          <p role="status" className="text-lg font-semibold">{done ? "Your trip is ready" : "Making your bed…"}</p>
+          <span className="font-display text-[28px] font-bold text-primary">{pct}%</span>
         </div>
-        <div className="absolute inset-0 rounded-full border-4 border-primary/20 border-t-primary animate-spin" />
-      </div>
-      <h2 className="mb-2 text-2xl font-bold">Creating Your Perfect Trip</h2>
-      <p className="mb-2 text-muted-foreground">{steps[currentStep]}</p>
-      <p className="mb-8 text-xs text-muted-foreground">Matching verified hotels, transport, and experiences to your trip.</p>
-      <div className="w-full max-w-md">
-        <Progress value={progress} className="h-2" />
-        <p className="mt-2 text-sm text-muted-foreground">{progress}% complete</p>
+        <BedProgress value={pct} height={44} label="Planner progress" />
+        <ol className="grid gap-3 sm:grid-cols-3">
+          {GENERATING_STEPS.map((step, i) => (
+            <li key={step} className={cn("flex items-center gap-2 text-sm", i <= current ? "font-semibold" : "font-medium text-muted-foreground")}>
+              <span className={cn("size-2.5 shrink-0 rounded-full", i <= current ? "bg-primary" : "bg-[#D5D3CA] dark:bg-border")} />
+              {step}
+            </li>
+          ))}
+        </ol>
       </div>
     </div>
   )
@@ -323,20 +320,20 @@ function GeneratingState({ progress }: { progress: number }) {
 
 const PLANNER_STORAGE_KEY = "algaale_planner_result"
 
-function itineraryAsText(itinerary: GeneratedDay[]): string {
+function itineraryAsText(itinerary: GeneratedDay[], money: Money): string {
   const lines = ["My Ethiopia trip plan (via Alga Alle AI Planner):", ""]
   itinerary.forEach((day) => {
     lines.push(`Day ${day.day} — ${day.city}`)
     day.activities
       .filter((a) => a.selected)
-      .forEach((a) => lines.push(`  ${a.time}  ${a.title}${a.price ? ` ($${a.price})` : ""}`))
+      .forEach((a) => lines.push(`  ${a.time}  ${a.title}${a.price ? ` (${money(a.price)})` : ""}`))
     lines.push("")
   })
   lines.push("Plan yours at https://aman.yichalal.ai/planner")
   return lines.join("\n")
 }
 
-function exportItineraryToPrint(itinerary: GeneratedDay[]) {
+function exportItineraryToPrint(itinerary: GeneratedDay[], money: Money) {
   const dayBlocks = itinerary
     .map((day) => {
       const rows = day.activities
@@ -344,14 +341,14 @@ function exportItineraryToPrint(itinerary: GeneratedDay[]) {
         .map(
           (a) => `
             <tr>
-              <td style="white-space:nowrap">${a.time}</td>
-              <td><strong>${a.title}</strong><br/><span style="color:#6b7280">${a.description || ""}</span></td>
-              <td style="white-space:nowrap;text-align:right">${a.price ? `$${a.price}` : ""}</td>
+              <td style="white-space:nowrap">${escapeHtml(a.time)}</td>
+              <td><strong>${escapeHtml(a.title)}</strong><br/><span style="color:#6b7280">${escapeHtml(a.description)}</span></td>
+              <td style="white-space:nowrap;text-align:right">${a.price ? money(a.price) : ""}</td>
             </tr>`,
         )
         .join("")
       return `
-        <h2>Day ${day.day} — ${day.city}</h2>
+        <h2>Day ${escapeHtml(day.day)} — ${escapeHtml(day.city)}</h2>
         <table>${rows || "<tr><td colspan='3' style='color:#9ca3af'>No activities selected</td></tr>"}</table>`
     })
     .join("")
@@ -368,7 +365,7 @@ function exportItineraryToPrint(itinerary: GeneratedDay[]) {
   <h1>My Ethiopia Itinerary</h1>
   <p style="color:#6b7280">${itinerary.length} day${itinerary.length !== 1 ? "s" : ""} · Generated with Alga Alle AI Planner</p>
   ${dayBlocks}
-  <div class="footer">Alga Alle — Trust-first Ethiopian travel · aman.yichalal.ai</div>
+  <div class="footer">Alga Alle — Trust-first Ethiopian travel · algalle.com</div>
 </body></html>`
 
   const win = window.open("", "_blank", "width=900,height=700")
@@ -405,6 +402,7 @@ function GeneratedItinerary({
   savedTripId: string | null
   onSaved: (tripId: string) => void
 }) {
+  const money = useMoney()
   const router = useRouter()
   const { isAuthenticated } = useAuth()
 
@@ -549,7 +547,7 @@ function GeneratedItinerary({
   }
 
   // ── Share ──────────────────────────────────────────────────────────────────
-  const shareText = () => itineraryAsText(itinerary)
+  const shareText = () => itineraryAsText(itinerary, money)
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(shareText())
@@ -619,7 +617,7 @@ function GeneratedItinerary({
               </button>
             </PopoverContent>
           </Popover>
-          <Button variant="outline" size="sm" onClick={() => exportItineraryToPrint(itinerary)}>
+          <Button variant="outline" size="sm" onClick={() => exportItineraryToPrint(itinerary, money)}>
             <Download className="mr-2 h-4 w-4" />
             Export
           </Button>
@@ -639,7 +637,7 @@ function GeneratedItinerary({
               <p className="text-sm text-muted-foreground">Activities</p>
             </div>
             <div className="text-center">
-              <p className="text-3xl font-bold">${totalPrice}</p>
+              <p className="text-3xl font-bold">{money(totalPrice)}</p>
               <p className="text-sm text-muted-foreground">Est. Total</p>
             </div>
           </div>
@@ -706,7 +704,7 @@ function GeneratedItinerary({
                         )}
                         {activity.price ? (
                           <Badge variant="secondary" className="gap-1">
-                            <DollarSign className="h-3 w-3" />${activity.price}
+                            {money(activity.price)}
                           </Badge>
                         ) : null}
                       </div>
@@ -720,15 +718,15 @@ function GeneratedItinerary({
       </div>
 
       {/* Bottom CTA */}
-      <Card className="border-green-200 bg-green-50/50 dark:border-green-900 dark:bg-green-950/20">
+      <Card className="border-primary/30 bg-accent">
         <CardContent className="flex items-center justify-between py-4 flex-wrap gap-3">
           <div>
-            <h3 className="font-semibold text-green-800 dark:text-green-200">Ready to book?</h3>
-            <p className="text-sm text-green-700 dark:text-green-300">
+            <h3 className="font-semibold text-accent-foreground">Ready to book?</h3>
+            <p className="text-sm text-accent-foreground">
               Save this itinerary, then book hotels, guides, and experiences from your plan
             </p>
           </div>
-          <Button className="bg-green-600 hover:bg-green-700" onClick={handleSaveClick}>
+          <Button className="bg-alga hover:bg-forest" onClick={handleSaveClick}>
             <CheckCircle2 className="mr-2 h-4 w-4" />
             {savedTripId ? "View in My Itinerary" : "Save & Continue"}
           </Button>
@@ -987,7 +985,7 @@ export default function PlannerPage() {
             </CardContent>
           </Card>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -996,7 +994,7 @@ export default function PlannerPage() {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-1">
-        <div className="container mx-auto px-4 py-8">
+        <div className="px-4 md:px-[5%] py-8">
           {stage !== "form" && (
             <Button variant="ghost" className="mb-6" onClick={() => setStage("form")}>
               <ArrowLeft className="mr-2 h-4 w-4" />
@@ -1017,7 +1015,7 @@ export default function PlannerPage() {
           )}
         </div>
       </main>
-      <Footer />
+      <Footer className="mt-16 lg:mt-24" />
     </div>
   )
 }

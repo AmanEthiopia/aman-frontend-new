@@ -1,28 +1,29 @@
 "use client"
 
+import { PriceLines } from "@/components/shared/price"
+import { BookingPdf, GuestStayPanel, GuestStays } from "@/components/booking/guest-stay"
+import { useMoney } from "@/lib/hooks/use-money"
 import { useState, useEffect } from "react"
 import { useParams, useRouter } from "next/navigation"
 import Link from "next/link"
 import Image from "next/image"
 import {
   ArrowLeft,
-  Calendar,
   Clock,
-  MapPin,
   Users,
   Phone,
   Mail,
-  MessageSquare,
   CheckCircle2,
   XCircle,
   AlertCircle,
-  Loader2,
   Ban,
   ExternalLink,
-  Utensils,
 } from "lucide-react"
+import { MapPin, MessageSquare, Utensils } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { StayPrivacyPanel } from "@/components/booking/private-stay"
 import { Badge } from "@/components/ui/badge"
 import {
   Dialog,
@@ -36,6 +37,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { getRestaurantReservationById, cancelRestaurantReservation, type RestaurantReservation, type BookingStatus } from "@/lib/api/bookings"
 import { getMediaUrl } from "@/lib/utils/media"
 import { toast } from "sonner"
+import { ReportButton } from "@/components/trust/report-button"
 
 const statusConfig: Record<BookingStatus, { label: string; icon: typeof Clock; variant: "default" | "secondary" | "destructive" | "outline" }> = {
   pending:   { label: "Pending Confirmation", icon: Clock,        variant: "secondary"   },
@@ -48,6 +50,7 @@ const statusConfig: Record<BookingStatus, { label: string; icon: typeof Clock; v
 }
 
 export default function RestaurantBookingDetailPage() {
+  const money = useMoney()
   const params = useParams()
   const router = useRouter()
   const id = params.id as string
@@ -110,6 +113,7 @@ export default function RestaurantBookingDetailPage() {
   const heroPhoto = booking.restaurant?.photo_url ?? booking.restaurant?.cover_photo_url
 
   return (
+    <GuestStays>
     <div className="mx-auto max-w-3xl space-y-6">
       <Button variant="ghost" size="sm" onClick={() => router.back()} className="-ml-2">
         <ArrowLeft className="mr-2 h-4 w-4" />
@@ -126,8 +130,8 @@ export default function RestaurantBookingDetailPage() {
             className="object-cover"
           />
         ) : (
-          <div className="flex h-full w-full items-center justify-center bg-orange-50">
-            <Utensils className="h-20 w-20 text-orange-200" />
+          <div className="flex h-full w-full items-center justify-center bg-accent">
+            <Utensils className="h-20 w-20 text-primary" />
           </div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
@@ -191,10 +195,19 @@ export default function RestaurantBookingDetailPage() {
             <div className="mt-4 flex items-center justify-between rounded-lg bg-muted/50 p-3">
               <span className="text-sm text-muted-foreground">Deposit / Total</span>
               <span className="font-bold">
-                {booking.currency} {parseFloat(booking.total_price!).toLocaleString()}
+                {money(booking.total_price!, booking.currency)}
               </span>
             </div>
           )}
+          {!!booking.price_breakdown?.lines.length && (
+            <div className="mt-4">
+              <PriceLines price={booking.price_breakdown} />
+            </div>
+          )}
+          <GuestStayPanel booking={booking} />
+          <div className="mt-4 empty:hidden">
+            <BookingPdf kind="restaurant" booking={booking} />
+          </div>
         </CardContent>
       </Card>
 
@@ -243,6 +256,17 @@ export default function RestaurantBookingDetailPage() {
           )}
         </CardContent>
       </Card>
+
+      {booking.is_private !== undefined && (
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base">Privacy</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <StayPrivacyPanel kind="restaurant" id={booking.id} />
+          </CardContent>
+        </Card>
+      )}
 
       {/* Cancellation info */}
       {booking.cancelled_at && (
@@ -295,6 +319,8 @@ export default function RestaurantBookingDetailPage() {
         )}
       </div>
 
+      <ReportButton bookingNumber={booking.reservation_number} label="Report a problem with this booking" className="-mt-4 mb-6 -ml-3" />
+
       {/* Cancel Dialog */}
       <Dialog open={cancelDialog} onOpenChange={(open) => { if (!open) { setCancelDialog(false); setCancelReason("") } }}>
         <DialogContent>
@@ -325,5 +351,6 @@ export default function RestaurantBookingDetailPage() {
         </DialogContent>
       </Dialog>
     </div>
+    </GuestStays>
   )
 }

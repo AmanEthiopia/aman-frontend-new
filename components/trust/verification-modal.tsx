@@ -3,7 +3,9 @@
 import type React from "react"
 
 import { useState } from "react"
-import { Shield, CheckCircle2, Camera, FileText, Phone, Mail, Loader2 } from "lucide-react"
+import { CheckCircle2, FileText, Phone, Mail } from "lucide-react"
+import { Shield, Camera } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import {
   Dialog,
   DialogContent,
@@ -82,8 +84,8 @@ export function VerificationModal({ open, onClose }: { open: boolean; onClose: (
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <div className="flex items-center gap-3">
-            <div className="rounded-full bg-green-100 p-2 dark:bg-green-900">
-              <Shield className="h-5 w-5 text-green-600" />
+            <div className="rounded-full bg-accent p-2">
+              <Shield className="h-5 w-5 text-primary" />
             </div>
             <div>
               <DialogTitle>Verify Your Identity</DialogTitle>
@@ -130,7 +132,7 @@ export function VerificationModal({ open, onClose }: { open: boolean; onClose: (
                   key={step.id}
                   className={cn(
                     "flex items-center gap-4 rounded-lg border p-4 transition-all",
-                    step.completed && "bg-green-50/50 border-green-200 dark:bg-green-950/20 dark:border-green-900",
+                    step.completed && "bg-accent border-primary/30",
                     isActive && "ring-2 ring-primary",
                   )}
                 >
@@ -138,7 +140,7 @@ export function VerificationModal({ open, onClose }: { open: boolean; onClose: (
                     className={cn(
                       "rounded-full p-2",
                       step.completed
-                        ? "bg-green-100 text-green-600 dark:bg-green-900"
+                        ? "bg-accent text-primary"
                         : "bg-muted text-muted-foreground",
                     )}
                   >
@@ -156,7 +158,7 @@ export function VerificationModal({ open, onClose }: { open: boolean; onClose: (
                     <p className="text-sm text-muted-foreground">{step.description}</p>
                   </div>
                   {step.completed ? (
-                    <CheckCircle2 className="h-5 w-5 text-green-600" />
+                    <CheckCircle2 className="h-5 w-5 text-primary" />
                   ) : (
                     <Button size="sm" onClick={() => handleVerify(step.id)} disabled={uploading}>
                       {isActive && uploading ? (
@@ -193,16 +195,16 @@ export function WhyAmanRecommends({
   reasons: { icon: React.ElementType; text: string }[]
 }) {
   return (
-    <div className="rounded-lg border border-green-200 bg-green-50/50 p-4 dark:border-green-900 dark:bg-green-950/20">
+    <div className="rounded-lg border border-primary/30 bg-accent p-4">
       <div className="flex items-center gap-2 mb-3">
-        <Shield className="h-5 w-5 text-green-600" />
-        <h4 className="font-semibold text-green-800 dark:text-green-200">{title}</h4>
+        <Shield className="h-5 w-5 text-primary" />
+        <h4 className="font-semibold text-accent-foreground">{title}</h4>
       </div>
       <ul className="space-y-2">
         {reasons.map((reason, index) => {
           const Icon = reason.icon
           return (
-            <li key={index} className="flex items-center gap-2 text-sm text-green-700 dark:text-green-300">
+            <li key={index} className="flex items-center gap-2 text-sm text-accent-foreground">
               <Icon className="h-4 w-4 flex-shrink-0" />
               {reason.text}
             </li>

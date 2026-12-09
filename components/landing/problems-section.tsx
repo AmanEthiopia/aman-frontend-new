@@ -1,4 +1,5 @@
-import { ShieldAlert, Eye, MapPin, HelpCircle } from "lucide-react"
+import { ShieldAlert, Eye, HelpCircle } from "lucide-react"
+import { MapPin } from "@/components/brand/icons"
 
 const problems = [
   {

@@ -1,6 +1,7 @@
 "use client"
 
 import { apiPost, apiGet, apiPatch } from "./client"
+import type { Price } from "./pricing"
 import { getProviderGuideBookings, type GuideBooking } from "./guides"
 
 // ============================================================================
@@ -77,11 +78,14 @@ export interface HotelBooking {
   num_adults: number
   num_children: number
   total_price: string
+  price_breakdown?: Price | null
   currency: string
   guest_name: string
   guest_email: string
   guest_phone?: string
   special_requests?: string
+  is_private?: boolean
+  can_open_identity?: boolean
   confirmed_at?: string | null
   cancelled_at?: string | null
   cancellation_reason?: string | null
@@ -119,11 +123,14 @@ export interface HotelBookingListItem {
   num_adults: number
   num_children: number
   total_price: string
+  price_breakdown?: Price | null
   currency: string
   guest_name: string
   guest_email: string
   guest_phone?: string
   special_requests?: string
+  is_private?: boolean
+  can_open_identity?: boolean
   confirmed_at?: string | null
   cancelled_at?: string | null
   cancellation_reason?: string | null
@@ -137,6 +144,10 @@ export interface HotelBookingResponse {
 }
 
 export interface CreateHotelBookingPayload {
+  /** The total the guest was shown; the server refuses if it has changed */
+  expected_total?: number
+  /** The guest pays the provider before arriving, for a discount */
+  pay_ahead?: boolean
   hotel_id: string
   check_in_date: string
   check_out_date: string
@@ -147,6 +158,8 @@ export interface CreateHotelBookingPayload {
   guest_email: string
   guest_phone?: string
   special_requests?: string
+  is_private?: boolean
+  can_open_identity?: boolean
   guests?: GuestInfo[]
 }
 
@@ -178,6 +191,8 @@ export interface ModifyHotelBookingPayload {
   num_adults?: number
   num_children?: number
   special_requests?: string
+  is_private?: boolean
+  can_open_identity?: boolean
   rooms?: Array<{ room_id: string; quantity: number }>
 }
 
@@ -214,11 +229,14 @@ export interface RestaurantReservation {
   duration_minutes?: number
   party_size: number
   total_price?: string
+  price_breakdown?: Price | null
   currency?: string
   guest_name: string
   guest_email: string
   guest_phone?: string
   special_requests?: string
+  is_private?: boolean
+  can_open_identity?: boolean
   confirmed_at?: string | null
   cancelled_at?: string | null
   created_at: string
@@ -240,17 +258,22 @@ export interface RestaurantReservationListItem {
   duration_minutes?: number
   party_size: number
   total_price?: string
+  price_breakdown?: Price | null
   currency?: string
   guest_name: string
   guest_email: string
   guest_phone?: string
   special_requests?: string
+  is_private?: boolean
+  can_open_identity?: boolean
   confirmed_at?: string | null
   cancelled_at?: string | null
   created_at: string
 }
 
 export interface CreateRestaurantReservationPayload {
+  /** The total the guest was shown; the server refuses if it has changed */
+  expected_total?: number
   restaurant_id: string
   reservation_date: string
   reservation_time: string
@@ -260,6 +283,8 @@ export interface CreateRestaurantReservationPayload {
   guest_email: string
   guest_phone?: string
   special_requests?: string
+  is_private?: boolean
+  can_open_identity?: boolean
 }
 
 export interface RestaurantReservationResponse {
@@ -312,11 +337,14 @@ export interface PackageBooking {
   num_adults: number
   num_children: number
   total_price: string
+  price_breakdown?: Price | null
   currency?: string
   guest_name: string
   guest_email: string
   guest_phone?: string
   special_requests?: string
+  is_private?: boolean
+  can_open_identity?: boolean
   created_at: string
 }
 
@@ -326,6 +354,10 @@ export interface PackageBookingResponse {
 }
 
 export interface CreatePackageBookingPayload {
+  /** The total the guest was shown; the server refuses if it has changed */
+  expected_total?: number
+  /** The guest pays the provider before arriving, for a discount */
+  pay_ahead?: boolean
   package_id: string
   departure_id: string
   num_adults: number
@@ -334,6 +366,8 @@ export interface CreatePackageBookingPayload {
   guest_email: string
   guest_phone?: string
   special_requests?: string
+  is_private?: boolean
+  can_open_identity?: boolean
 }
 
 export async function createPackageBooking(payload: CreatePackageBookingPayload): Promise<PackageBookingResponse> {
@@ -359,6 +393,7 @@ export async function cancelPackageBooking(id: string, reason?: string): Promise
 // ============================================================================
 
 export interface DriverBooking {
+  price_breakdown?: Price | null
   id: string
   booking_number: string
   driver_id: string
@@ -377,10 +412,16 @@ export interface DriverBooking {
   guest_email: string
   guest_phone?: string
   special_requests?: string
+  is_private?: boolean
+  can_open_identity?: boolean
   created_at: string
 }
 
 export interface CreateDriverBookingPayload {
+  /** The total the guest was shown; the server refuses if it has changed */
+  expected_total?: number
+  /** The guest pays the provider before arriving, for a discount */
+  pay_ahead?: boolean
   driver_id: string
   trip_date: string
   pickup_time: string
@@ -391,6 +432,8 @@ export interface CreateDriverBookingPayload {
   guest_email: string
   guest_phone?: string
   special_requests?: string
+  is_private?: boolean
+  can_open_identity?: boolean
 }
 
 export async function createDriverBooking(payload: CreateDriverBookingPayload): Promise<DriverBooking> {
@@ -421,6 +464,8 @@ export interface ModifyDriverBookingPayload {
   guest_email?: string
   guest_phone?: string
   special_requests?: string
+  is_private?: boolean
+  can_open_identity?: boolean
 }
 
 export async function modifyDriverBooking(id: string, payload: ModifyDriverBookingPayload): Promise<DriverBooking> {
@@ -470,6 +515,8 @@ export interface CreateManualHotelBookingPayload {
   guest_email: string
   guest_phone?: string
   special_requests?: string
+  is_private?: boolean
+  can_open_identity?: boolean
 }
 
 export async function createManualHotelBooking(
@@ -654,6 +701,8 @@ export interface NormalizedBooking {
   currency: string
   status: BookingStatus
   special_requests?: string
+  is_private?: boolean
+  can_open_identity?: boolean
   created_at: string
   raw: HotelBookingListItem | RestaurantReservationListItem | PackageBooking | DriverBooking | GuideBooking
 }
@@ -667,6 +716,7 @@ export function normalizeHotelBooking(b: HotelBookingListItem): NormalizedBookin
     guests: (b.num_adults ?? 0) + (b.num_children ?? 0),
     total_price: b.total_price ?? "0", currency: b.currency ?? "ETB", status: b.status,
     special_requests: b.special_requests, created_at: b.created_at, raw: b,
+    is_private: b.is_private, can_open_identity: b.can_open_identity,
   }
 }
 
@@ -679,6 +729,7 @@ export function normalizeRestaurantReservation(r: RestaurantReservationListItem)
     guests: r.party_size,
     total_price: r.total_price ?? "0", currency: (r as any).currency ?? "ETB", status: r.status,
     special_requests: r.special_requests, created_at: r.created_at, raw: r,
+    is_private: r.is_private, can_open_identity: r.can_open_identity,
   }
 }
 
@@ -691,6 +742,7 @@ export function normalizePackageBooking(b: PackageBooking): NormalizedBooking {
     guests: (b.num_adults ?? 0) + (b.num_children ?? 0),
     total_price: b.total_price ?? "0", currency: b.currency ?? "ETB", status: b.status,
     special_requests: b.special_requests, created_at: b.created_at, raw: b,
+    is_private: b.is_private, can_open_identity: b.can_open_identity,
   }
 }
 
@@ -703,6 +755,7 @@ export function normalizeDriverBooking(b: DriverBooking): NormalizedBooking {
     guests: Number(b.num_passengers) || 1,
     total_price: String(b.estimated_price ?? 0), currency: (b as any).currency ?? "ETB", status: b.status,
     special_requests: b.special_requests, created_at: b.created_at, raw: b,
+    is_private: b.is_private, can_open_identity: b.can_open_identity,
   }
 }
 
@@ -715,6 +768,7 @@ export function normalizeGuideBooking(b: GuideBooking): NormalizedBooking {
     guests: (b.num_adults ?? 0) + (b.num_children ?? 0),
     total_price: String(b.total_price ?? 0), currency: b.currency ?? "ETB", status: b.status as BookingStatus,
     special_requests: b.special_requests, created_at: b.created_at, raw: b,
+    is_private: b.is_private, can_open_identity: b.can_open_identity,
   }
 }
 

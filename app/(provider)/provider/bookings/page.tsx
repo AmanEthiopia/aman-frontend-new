@@ -1,28 +1,16 @@
 "use client"
 
+import { PriceLines } from "@/components/shared/price"
+import { formatBirr } from "@/lib/utils/money"
 import { useState, useEffect, useMemo } from "react"
 import { useRouter } from "next/navigation"
-import {
-  Calendar,
-  Users,
-  Clock,
-  CheckCircle2,
-  XCircle,
-  Search,
-  Loader2,
-  Building2,
-  UtensilsCrossed,
-  Car,
-  Map,
-  Compass,
-  Plus,
-  BedDouble,
-  Minus,
-  User,
-  Mail,
-} from "lucide-react"
+import { AlertCircle, Users, Clock, CheckCircle2, XCircle, Building2, Plus, Minus, Mail } from "lucide-react"
+import { MapPin, Calendar, Search, UtensilsCrossed, Car, Map, BedDouble, User } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { HostedStayPanel, HostedStays } from "@/components/booking/hosted-stay"
+import { PrivateBadge, PrivateGuestNotice } from "@/components/booking/private-stay"
 import { Badge } from "@/components/ui/badge"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -88,7 +76,7 @@ const serviceIcons: Record<BookingServiceType, typeof Building2> = {
   restaurant: UtensilsCrossed,
   trip:       Map,
   driver:     Car,
-  guide:      Compass,
+  guide:      MapPin,
 }
 
 const serviceLabels: Record<BookingServiceType, string> = {
@@ -259,6 +247,9 @@ function BookingDetailModal({
             </div>
           </div>
 
+          <PrivateGuestNotice key={booking.id} kind={booking.service_type} booking={booking} />
+          <HostedStayPanel id={booking.id} />
+
           {/* Details grid */}
           <div className="grid grid-cols-2 gap-3 rounded-lg bg-muted/50 p-4 text-sm">
             <div>
@@ -290,6 +281,12 @@ function BookingDetailModal({
               <p className="font-medium">{timeAgo(booking.created_at)}</p>
             </div>
           </div>
+
+          {!!booking.raw.price_breakdown?.lines.length && (
+            <div className="rounded-lg border p-3">
+              <PriceLines price={booking.raw.price_breakdown} format={formatBirr} withTotal forProvider />
+            </div>
+          )}
 
           {/* Hotel room breakdown */}
           {(hotelBooking?.rooms?.length ?? 0) > 0 && (
@@ -697,14 +694,15 @@ function BookingRow({
   return (
     <Card>
       <CardContent className="p-4">
-        <div className="flex items-start justify-between gap-4">
-          <div className="flex items-start gap-4">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="flex min-w-0 items-start gap-4">
             <Avatar>
               <AvatarFallback>{(booking.guest_name ?? "??").slice(0, 2).toUpperCase()}</AvatarFallback>
             </Avatar>
             <div className="space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-semibold">{booking.guest_name}</span>
+                {booking.is_private && <PrivateBadge />}
                 <Badge variant={status.variant} className="text-xs">{status.label}</Badge>
                 {isManual && (
                   <Badge className="text-xs bg-amber-100 text-amber-800 border-amber-200">Walk-in</Badge>
@@ -758,7 +756,7 @@ function BookingRow({
             </div>
           </div>
 
-          <div className="flex items-center gap-3 flex-shrink-0">
+          <div className="ml-auto flex flex-wrap items-center justify-end gap-3">
             <div className="text-right">
               <p className="font-bold">
                 {Number(booking.total_price) > 0 ? `ETB ${Number(booking.total_price).toLocaleString()}` : "Free"}
@@ -787,6 +785,9 @@ function BookingRow({
               )}
             </div>
           </div>
+        </div>
+        <div className="mt-3 empty:hidden">
+          <HostedStayPanel id={booking.id} />
         </div>
       </CardContent>
     </Card>
@@ -829,8 +830,8 @@ export default function ProviderBookingsPage() {
       if (serviceFilter !== "all" && b.service_type !== serviceFilter) return false
       if (searchQuery) {
         const q = searchQuery.toLowerCase()
-        if (!b.guest_name.toLowerCase().includes(q) &&
-            !b.guest_email.toLowerCase().includes(q) &&
+        if (!(b.guest_name ?? "").toLowerCase().includes(q) &&
+            !(b.guest_email ?? "").toLowerCase().includes(q) &&
             !b.property_name.toLowerCase().includes(q) &&
             !b.booking_number.toLowerCase().includes(q)) return false
       }
@@ -883,6 +884,7 @@ export default function ProviderBookingsPage() {
   }
 
   return (
+    <HostedStays reloadKey={bookings}>
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
@@ -912,7 +914,7 @@ export default function ProviderBookingsPage() {
             className="pl-9"
           />
         </div>
-        <div className="flex gap-1 rounded-md border p-1">
+        <div className="flex flex-wrap gap-1 rounded-md border p-1">
           {(["all", "hotel", "restaurant", "trip", "driver", "guide"] as const).map((type) => {
             const Icon = type === "all" ? null : serviceIcons[type]
             return (
@@ -958,7 +960,7 @@ export default function ProviderBookingsPage() {
             ))
           ) : (
             <div className="py-12 text-center">
-              <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-green-600" />
+              <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-primary" />
               <h3 className="font-semibold">All caught up!</h3>
               <p className="text-muted-foreground">No pending booking requests</p>
             </div>
@@ -1023,5 +1025,6 @@ export default function ProviderBookingsPage() {
         onSuccess={loadBookings}
       />
     </div>
+    </HostedStays>
   )
 }

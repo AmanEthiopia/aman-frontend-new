@@ -1,31 +1,20 @@
 "use client"
 
+import { OfferList, Price } from "@/components/shared/price"
+import { useMoney } from "@/lib/hooks/use-money"
 import { useEffect, useState, use } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import {
-  ArrowLeft,
-  Car,
-  MapPin,
-  Users,
-  Globe,
-  Clock,
-  CheckCircle2,
-  XCircle,
-  Star,
-  Loader2,
-  Phone,
-  MessageSquare,
-  Shield,
-  Calendar,
-  Heart,
-} from "lucide-react"
+import { ArrowLeft, Users, Clock, CheckCircle2, XCircle, Star, Phone } from "lucide-react"
+import { Car, MapPin, Globe, MessageSquare, Shield, Calendar, Heart } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Header } from "@/components/ui/header"
 import { Footer } from "@/components/ui/footer"
 import { Button } from "@/components/ui/button"
 import { ShareButton } from "@/components/shared/share-button"
 import { LocationMap } from "@/components/location/location-map"
 import { Badge } from "@/components/ui/badge"
+import { FeaturedBadge } from "@/components/shared/featured-badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ContactDialog } from "@/components/messaging/contact-dialog"
 import { AddToItineraryButton } from "@/components/itinerary/add-to-itinerary-button"
@@ -33,6 +22,7 @@ import { getTransportById } from "@/lib/api/transport"
 import { getMediaUrl } from "@/lib/utils/media"
 import { useApp } from "@/lib/contexts/app-context"
 import type { Transport } from "@/lib/types"
+import { ReportButton } from "@/components/trust/report-button"
 
 const vehicleTypeLabels: Record<string, string> = {
   sedan: "Sedan",
@@ -54,6 +44,7 @@ const serviceLabels: Record<string, string> = {
 }
 
 export default function TransportDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const money = useMoney()
   const { id } = use(params)
   const router = useRouter()
   const { toggleSavedItem, isItemSaved } = useApp()
@@ -82,7 +73,7 @@ export default function TransportDetailPage({ params }: { params: Promise<{ id: 
         <main className="flex flex-1 items-center justify-center">
           <Loader2 className="h-10 w-10 animate-spin text-primary" />
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -98,14 +89,14 @@ export default function TransportDetailPage({ params }: { params: Promise<{ id: 
             Go Back
           </Button>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
 
   const coverUrl =
     getMediaUrl(transport.cover_photo_url ?? transport.cover_photo ?? transport.images?.[0]?.url) ||
-    "/car-driver.jpg"
+    "/placeholder.svg"
 
   const rating = transport.average_rating
     ? parseFloat(String(transport.average_rating))
@@ -124,8 +115,9 @@ export default function TransportDetailPage({ params }: { params: Promise<{ id: 
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent" />
           <div className="absolute bottom-0 left-0 p-6">
             <div className="mb-2 flex flex-wrap gap-2">
+              {transport.is_featured && <FeaturedBadge />}
               {transport.is_verified && (
-                <Badge className="bg-green-500 text-white">
+                <Badge className="bg-alga text-white">
                   <Shield className="mr-1 h-3 w-3" />
                   Verified
                 </Badge>
@@ -160,7 +152,7 @@ export default function TransportDetailPage({ params }: { params: Promise<{ id: 
         </div>
 
         {/* Content */}
-        <div className="container mx-auto px-4 py-8">
+        <div className="px-4 md:px-[5%] py-8">
           <div className="grid gap-8 lg:grid-cols-3">
             {/* Main */}
             <div className="space-y-6 lg:col-span-2">
@@ -250,7 +242,7 @@ export default function TransportDetailPage({ params }: { params: Promise<{ id: 
                     <div className="mt-4 flex flex-wrap gap-4 text-sm">
                       <div className="flex items-center gap-1.5">
                         {transport.is_airport_pickup ? (
-                          <CheckCircle2 className="h-4 w-4 text-green-600" />
+                          <CheckCircle2 className="h-4 w-4 text-primary" />
                         ) : (
                           <XCircle className="h-4 w-4 text-muted-foreground" />
                         )}
@@ -258,7 +250,7 @@ export default function TransportDetailPage({ params }: { params: Promise<{ id: 
                       </div>
                       <div className="flex items-center gap-1.5">
                         {transport.is_available_24h ? (
-                          <CheckCircle2 className="h-4 w-4 text-green-600" />
+                          <CheckCircle2 className="h-4 w-4 text-primary" />
                         ) : (
                           <XCircle className="h-4 w-4 text-muted-foreground" />
                         )}
@@ -308,7 +300,7 @@ export default function TransportDetailPage({ params }: { params: Promise<{ id: 
                               key={i}
                               className={`h-4 w-4 ${
                                 i < Math.round(rating)
-                                  ? "fill-yellow-400 text-yellow-400"
+                                  ? "fill-adey text-adey"
                                   : "text-muted-foreground"
                               }`}
                             />
@@ -332,25 +324,25 @@ export default function TransportDetailPage({ params }: { params: Promise<{ id: 
                   {transport.price_per_km != null && (
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Per km</span>
-                      <span className="font-semibold">${transport.price_per_km}</span>
+                      <span><Price amount={transport.price_per_km} offers={transport.offers} className="font-semibold" /></span>
                     </div>
                   )}
                   {transport.price_per_hour != null && (
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Per hour</span>
-                      <span className="font-semibold">${transport.price_per_hour}</span>
+                      <span><Price amount={transport.price_per_hour} offers={transport.offers} className="font-semibold" /></span>
                     </div>
                   )}
                   {transport.price_per_day != null && (
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Per day</span>
-                      <span className="font-semibold">${transport.price_per_day}</span>
+                      <span><Price amount={transport.price_per_day} offers={transport.offers} className="font-semibold" /></span>
                     </div>
                   )}
                   {transport.pricePerTrip != null && (
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Per trip</span>
-                      <span className="font-semibold">${transport.pricePerTrip}</span>
+                      <span className="font-semibold">{money(transport.pricePerTrip)}</span>
                     </div>
                   )}
                   {transport.price_per_km == null &&
@@ -359,6 +351,8 @@ export default function TransportDetailPage({ params }: { params: Promise<{ id: 
                     transport.pricePerTrip == null && (
                       <p className="text-muted-foreground">Contact for pricing</p>
                     )}
+
+                  <OfferList offers={transport.offers} className="pt-2" />
 
                   <Button size="lg" className="mt-4 w-full" asChild>
                     <Link href={`/book/driver/${transport.id}`}>
@@ -410,13 +404,15 @@ export default function TransportDetailPage({ params }: { params: Promise<{ id: 
                       </a>
                     </Button>
                   )}
+
+                  <ReportButton listingType="transport" listingId={transport.id} listingName={transport.name} className="w-full" />
                 </CardContent>
               </Card>
             </div>
           </div>
         </div>
       </main>
-      <Footer />
+      <Footer className="mt-16 lg:mt-24" />
     </div>
   )
 }

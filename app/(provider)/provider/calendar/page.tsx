@@ -1,7 +1,8 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react"
+import { ChevronLeft, ChevronRight } from "lucide-react"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
@@ -111,13 +112,13 @@ export default function ProviderCalendarPage() {
                           key={b.id}
                           className={cn(
                             "truncate rounded px-1 py-0.5 text-[10px] font-medium",
-                            b.status === "confirmed" ? "bg-green-100 text-green-800" :
+                            b.status === "confirmed" ? "bg-accent text-accent-foreground" :
                             b.status === "pending" ? "bg-yellow-100 text-yellow-800" :
                             "bg-muted text-muted-foreground"
                           )}
                           title={`${b.guest_name} — ${b.property_name}`}
                         >
-                          {b.guest_name?.split(" ")[0]}
+                          {b.guest_name?.startsWith("Private guest") ? b.guest_name : b.guest_name?.split(" ")[0]}
                         </div>
                       ))}
                       {dayBookings.length > 2 && (
@@ -131,7 +132,7 @@ export default function ProviderCalendarPage() {
 
             {/* Legend */}
             <div className="mt-4 flex items-center gap-4 text-xs text-muted-foreground">
-              <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-green-100 border border-green-300" />Confirmed</span>
+              <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-accent border border-primary/30" />Confirmed</span>
               <span className="flex items-center gap-1.5"><span className="h-3 w-3 rounded bg-yellow-100 border border-yellow-300" />Pending</span>
             </div>
           </CardContent>

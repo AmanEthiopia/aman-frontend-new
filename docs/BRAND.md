@@ -1,5 +1,41 @@
 # Alga Alle — Brand Guide
 
+Source: the designers' "አልጋ አለ — Brand Introduction" file, December 2026. This
+section supersedes anything further down that disagrees with it.
+
+## System (December 2026)
+
+| Token | Hex | Use |
+|---|---|---|
+| Alga green | `#2A8836` | mark, buttons, one thing per screen (logo artwork itself is `#278733`) |
+| Green deep | `#24792F` | hover, small green text on Paper |
+| Forest | `#0F3B1C` | night fields, footer, Latin name in the logo |
+| Mint | `#7BD389` | Alga green's replacement on dark grounds |
+| Paper | `#F5F4EF` | surfaces one step off white |
+| Night | `#0A1810` | dark-mode background |
+| Ink / muted | `#151613` / `#555850` | text |
+| Adey, Berbere, Tana | `#F2A900` `#C4502F` `#5C9BD1` | city identities and campaigns only, never UI |
+
+- **Type:** Inter for UI, Noto Sans Ethiopic for Amharic, display face for `h1`/`h2`.
+- **Logo:** `AlgaAleLockup` (`wordmark`, `full`, `stacked`). Set `surface` to what it sits on.
+- **Icons:** `components/brand/icons.tsx`. Same export names as lucide-react; import from
+  here first, and fall back to lucide only for glyphs the set doesn't draw.
+- **Waiting:** `components/brand/bed-loader.tsx`. Never a spinning ring.
+- **Cities:** `components/brand/city-identity.tsx`, six identities; other cities use photos.
+
+### Display font
+
+The design sets headings in **Maginah** (© 2024 Creative Fabrica, commercial). This
+repository is public, so the font file must not be committed without a licence that
+allows web embedding. Until then headings use Poppins, the designers' own fallback. To
+switch it on: host the licensed file, add the `@font-face` to `app/globals.css`, and set
+`--display-weight: 400`. The font has no curly quotes, dashes or ellipsis; those fall back.
+
+### Claims
+
+Use "Verified" only for listings where `is_verified` is true. Don't write that every
+listing is visited or verified unless publishing actually requires it.
+
 > አልጋ አለ · "there is a bed" · algalle.com
 > A Yichalal Family Initiative
 

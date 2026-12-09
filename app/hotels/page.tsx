@@ -1,5 +1,8 @@
 "use client"
 
+import { PageHero } from "@/components/shared/page-blocks"
+import { Price } from "@/components/shared/price"
+import { useMoney } from "@/lib/hooks/use-money"
 import { useEffect, useRef, useState, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import { Header } from "@/components/ui/header"
@@ -13,7 +16,8 @@ import { APIError } from "@/lib/api/client"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { AlertCircle, Loader2 } from "lucide-react"
+import { AlertCircle } from "lucide-react"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { CityStatsBar } from "@/components/shared/city-stats-bar"
 import { NearMeButton } from "@/components/location/near-me-button"
 import type { Coords } from "@/lib/utils/geo"
@@ -39,6 +43,7 @@ function HotelsLoading() {
 }
 
 function HotelsContent() {
+  const money = useMoney()
   const searchParams = useSearchParams()
 
   const city = searchParams.get("city") || ""
@@ -126,15 +131,12 @@ function HotelsContent() {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-1">
-        <section className="bg-gradient-to-b from-primary/5 to-background py-12">
-          <div className="container mx-auto px-4">
-            <h1 className="mb-2 text-3xl font-bold tracking-tight md:text-4xl">Hotels & Stays</h1>
-            <p className="text-muted-foreground">Discover verified hotels across Ethiopia</p>
-          </div>
-        </section>
+        <PageHero compact title="Hotels &amp; Stays">
+          <p>Hotels, guesthouses and lodges across Ethiopia. Look for the Verified badge.</p>
+        </PageHero>
 
         <section className="py-8">
-          <div className="container mx-auto px-4">
+          <div className="px-4 md:px-[5%]">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <DiscoveryFilters basePath="/hotels" />
               <NearMeButton active={!!coords} onLocate={setCoords} className="shrink-0" />
@@ -188,14 +190,15 @@ function HotelsContent() {
                         priceRange={hotel.price_range || hotel.priceRange}
                         priceDisplay={
                           hotel.min_price
-                            ? `From $${hotel.min_price} / night`
+                            ? <>From <Price amount={hotel.min_price} offers={hotel.offers} /> / night</>
                             : hotel.priceMin
-                              ? `$${hotel.priceMin} - $${hotel.priceMax} / night`
+                              ? `${money(hotel.priceMin)} - ${money(hotel.priceMax)} / night`
                               : "Contact for price"
                         }
                         rating={hotel.average_rating ? parseFloat(hotel.average_rating) : hotel.rating || 0}
                         reviewCount={hotel.review_count || hotel.reviewCount || 0}
                         isVerified={hotel.is_verified ?? hotel.isVerified ?? false}
+                        offers={hotel.offers}
                         isFeatured={hotel.is_featured ?? hotel.isFeatured ?? false}
                         tags={
                           hotel.amenities?.slice(0, 4) ||
@@ -232,7 +235,7 @@ function HotelsContent() {
           </div>
         </section>
       </main>
-      <Footer />
+      <Footer className="mt-16 lg:mt-24" />
       <FloatingAIAssistant />
     </div>
   )
@@ -240,7 +243,7 @@ function HotelsContent() {
 
 export default function HotelsPage() {
   return (
-    <Suspense fallback={<div className="flex min-h-screen flex-col"><main className="flex-1 py-8"><div className="container mx-auto px-4"><HotelsLoading /></div></main></div>}>
+    <Suspense fallback={<div className="flex min-h-screen flex-col"><main className="flex-1 py-8"><div className="px-4 md:px-[5%]"><HotelsLoading /></div></main></div>}>
       <HotelsContent />
     </Suspense>
   )

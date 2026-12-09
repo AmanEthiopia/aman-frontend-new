@@ -5,27 +5,19 @@ import { useRouter, useSearchParams } from "next/navigation"
 import Link from "next/link"
 import {
   Building2,
-  UtensilsCrossed,
-  Car,
-  Map,
   ArrowLeft,
-  ArrowRight,
   Check,
-  Loader2,
-  MapPin,
   Clock,
-  DollarSign,
+  Banknote,
   Users,
   ImageIcon,
   Plus,
-  X,
   Star,
   Info,
-  User,
-  Languages,
-  Calendar,
   FileText,
 } from "lucide-react"
+import { UtensilsCrossed, Car, Map, MapPin, X, User, Languages } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -428,7 +420,7 @@ function HotelForm({
                     <SelectItem key={rating} value={String(rating)}>
                       <div className="flex items-center gap-1">
                         {Array.from({ length: rating }).map((_, i) => (
-                          <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                          <Star key={i} className="h-4 w-4 fill-adey text-adey" />
                         ))}
                         <span className="ml-2">{rating} Star</span>
                       </div>
@@ -814,10 +806,10 @@ function RestaurantForm({
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="budget">Budget ($)</SelectItem>
-                  <SelectItem value="moderate">Moderate ($$)</SelectItem>
-                  <SelectItem value="expensive">Expensive ($$$)</SelectItem>
-                  <SelectItem value="fine_dining">Fine Dining ($$$$)</SelectItem>
+                  <SelectItem value="budget">Budget</SelectItem>
+                  <SelectItem value="moderate">Moderate</SelectItem>
+                  <SelectItem value="expensive">Expensive</SelectItem>
+                  <SelectItem value="fine_dining">Fine Dining</SelectItem>
                 </SelectContent>
               </Select>
             </div>
@@ -1312,14 +1304,14 @@ function DriverForm({
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <DollarSign className="h-5 w-5" />
+            <Banknote className="h-5 w-5" />
             Pricing (ETB)
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-2">
-              <Label htmlFor="price_km">Price per KM</Label>
+              <Label htmlFor="price_km">Price per KM (ETB)</Label>
               <Input
                 id="price_km"
                 type="number"
@@ -1329,7 +1321,7 @@ function DriverForm({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="price_hour">Price per Hour</Label>
+              <Label htmlFor="price_hour">Price per Hour (ETB)</Label>
               <Input
                 id="price_hour"
                 type="number"
@@ -1339,7 +1331,7 @@ function DriverForm({
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="price_day">Price per Day</Label>
+              <Label htmlFor="price_day">Price per Day (ETB)</Label>
               <Input
                 id="price_day"
                 type="number"
@@ -2192,7 +2184,7 @@ function TourGuideForm({
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <DollarSign className="h-5 w-5" />
+            <Banknote className="h-5 w-5" />
             Pricing & Availability
           </CardTitle>
         </CardHeader>
@@ -2511,7 +2503,7 @@ function TranslatorForm({
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <DollarSign className="h-5 w-5" />
+            <Banknote className="h-5 w-5" />
             Pricing & Availability
           </CardTitle>
         </CardHeader>

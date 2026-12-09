@@ -1,8 +1,7 @@
-import { apiFetch, apiPost, apiPatch, apiDelete } from "./client"
+import { normalizeListing } from "@/lib/utils/money"
+import { apiFetch, apiPost, apiPatch, apiDelete, API_BASE_URL, listHeaders } from "./client"
 import type { Hotel, Room, RoomUnit } from "@/lib/types"
 export type { Hotel, Room, RoomUnit } from "@/lib/types"
-
-const API_BASE_URL = "https://api.aman.yichalal.ai/api/v1"
 
 export interface HotelSearchParams {
   city?: string
@@ -54,16 +53,14 @@ export async function searchHotels(params: HotelSearchParams = {}): Promise<Hote
   try {
     const response = await fetch(url, {
       method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: await listHeaders(),
     })
 
     if (!response.ok) {
       throw new Error(`Failed to fetch hotels: ${response.statusText}`)
     }
 
-    const data = await response.json()
+    const data = normalizeListing(await response.json())
     
     // Handle different response formats
     // Format 1: { success: true, data: { results: [...], count: N } }

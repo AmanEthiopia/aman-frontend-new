@@ -1,5 +1,7 @@
 "use client"
 
+import { OfferList, Price } from "@/components/shared/price"
+import { useMoney } from "@/lib/hooks/use-money"
 import type React from "react"
 import { useEffect, useState, useCallback } from "react"
 import { useParams } from "next/navigation"
@@ -8,6 +10,7 @@ import { Header } from "@/components/ui/header"
 import { Footer } from "@/components/ui/footer"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { FeaturedBadge } from "@/components/shared/featured-badge"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -24,35 +27,26 @@ import { APIError } from "@/lib/api/client"
 import { addRecentlyViewed } from "@/lib/utils/recently-viewed"
 import type { Hotel, Room } from "@/lib/types"
 import {
-  MapPin,
   Phone,
   Mail,
-  Globe,
   ArrowLeft,
-  Calendar,
-  Shield,
   Star,
-  Wifi,
-  Car,
-  Utensils,
   Dumbbell,
-  Sparkles,
-  Heart,
   AlertCircle,
   Users,
   Clock,
-  BedDouble,
   CheckCircle2,
   XCircle,
-  Loader2,
   Maximize2,
-  X,
 } from "lucide-react"
+import { MapPin, Globe, Calendar, Shield, Wifi, HotWater, BackupPower, Breakfast, Car, Utensils, Sparkles, Heart, BedDouble } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useApp } from "@/lib/contexts/app-context"
 import { AddToItineraryButton } from "@/components/itinerary/add-to-itinerary-button"
 import { formatRating } from "@/lib/utils"
 import { getMediaUrl } from "@/lib/utils/media"
+import { ReportButton } from "@/components/trust/report-button"
 
 function getRoomPrice(room: Room): number {
   if (room.base_price !== undefined && room.base_price !== null) {
@@ -78,14 +72,25 @@ function getRoomPhoto(room: Room): string | null {
   return getMediaUrl(first.photo_url || first.url) || null
 }
 
-const amenityIcons: Record<string, React.ReactNode> = {
-  WiFi: <Wifi className="h-4 w-4" />,
-  Parking: <Car className="h-4 w-4" />,
-  Restaurant: <Utensils className="h-4 w-4" />,
-  Gym: <Dumbbell className="h-4 w-4" />,
+// Providers type amenity names freely ("Free WiFi", "Wi-Fi"), so match on keywords.
+const AMENITY_ICONS: [RegExp, React.ElementType][] = [
+  [/wi-?\s?fi|internet/i, Wifi],
+  [/hot water|shower|laundry/i, HotWater],
+  [/power|generator|electric/i, BackupPower],
+  [/breakfast/i, Breakfast],
+  [/parking|shuttle|transfer|\bcar\b/i, Car],
+  [/restaurant|dining|\bbar\b|kitchen/i, Utensils],
+  [/gym|fitness/i, Dumbbell],
+  [/security|safe/i, Shield],
+]
+
+function AmenityIcon({ name }: { name: string }) {
+  const Icon = AMENITY_ICONS.find(([re]) => re.test(name))?.[1] ?? CheckCircle2
+  return <Icon className="h-4 w-4 shrink-0 text-primary" />
 }
 
 export default function HotelDetailPage() {
+  const money = useMoney()
   const params = useParams()
   const slug = params.id as string
   const [hotel, setHotel] = useState<any>(null)
@@ -160,7 +165,7 @@ export default function HotelDetailPage() {
       <div className="flex min-h-screen flex-col">
         <Header />
         <main className="flex-1">
-          <div className="container mx-auto px-4 py-8">
+          <div className="px-4 md:px-[5%] py-8">
             <Skeleton className="mb-4 h-6 w-32" />
             <Skeleton className="mb-4 h-[400px] w-full rounded-xl" />
             <div className="grid gap-8 lg:grid-cols-3">
@@ -175,7 +180,7 @@ export default function HotelDetailPage() {
             </div>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -185,7 +190,7 @@ export default function HotelDetailPage() {
       <div className="flex min-h-screen flex-col">
         <Header />
         <main className="flex-1">
-          <div className="container mx-auto px-4 py-8">
+          <div className="px-4 md:px-[5%] py-8">
             <Alert variant="destructive">
               <AlertCircle className="h-4 w-4" />
               <AlertDescription>{error || "Hotel not found"}</AlertDescription>
@@ -198,7 +203,7 @@ export default function HotelDetailPage() {
             </Button>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -217,7 +222,7 @@ export default function HotelDetailPage() {
       <main className="flex-1">
         {/* Back Navigation */}
         <div className="border-b border-border bg-muted/30">
-          <div className="container mx-auto flex items-center justify-between px-4 py-4">
+          <div className="flex items-center justify-between px-4 md:px-[5%] py-4">
             <Link
               href="/hotels"
               className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
@@ -240,7 +245,7 @@ export default function HotelDetailPage() {
         </div>
 
         {/* Gallery */}
-        <section className="container mx-auto px-4 py-6">
+        <section className="px-4 md:px-[5%] py-6">
           {(() => {
             // Handle different image formats from API
             const images = hotel.images || hotel.photos || []
@@ -258,13 +263,13 @@ export default function HotelDetailPage() {
                     />
                   </div>
                 </div>
-                <div className="hidden gap-4 md:grid">
+                <div className="hidden h-[400px] grid-rows-3 gap-4 md:grid">
                   {images.length > 0 ? (
                     images.slice(0, 3).map((image: any, index: number) => (
                       <button
                         key={image.id || index}
                         onClick={() => setSelectedImage(index)}
-                        className={`overflow-hidden rounded-lg border-2 transition-all ${
+                        className={`min-h-0 overflow-hidden rounded-lg border-2 transition-all ${
                           selectedImage === index ? "border-primary" : "border-transparent"
                         }`}
                       >
@@ -291,7 +296,7 @@ export default function HotelDetailPage() {
         </section>
 
         {/* Content */}
-        <section className="container mx-auto px-4 pb-12">
+        <section className="px-4 md:px-[5%] pb-12">
           <div className="grid gap-8 lg:grid-cols-3">
             {/* Main Content */}
             <div className="lg:col-span-2">
@@ -299,8 +304,8 @@ export default function HotelDetailPage() {
               <div className="mb-6">
                 <div className="mb-2 flex flex-wrap items-center gap-2">
                   {(hotel.is_verified ?? hotel.isVerified) ? (
-                    <Badge className="flex items-center gap-1 bg-primary text-primary-foreground">
-                      <Shield className="h-3 w-3" />
+                    <Badge className="flex items-center gap-1 bg-accent text-accent-foreground">
+                      <Shield className="size-3.5 text-primary" />
                       Verified
                     </Badge>
                   ) : (
@@ -309,7 +314,7 @@ export default function HotelDetailPage() {
                       Unverified
                     </Badge>
                   )}
-                  {(hotel.is_featured ?? hotel.isFeatured) && <Badge variant="secondary">Featured</Badge>}
+                  {(hotel.is_featured ?? hotel.isFeatured) && <FeaturedBadge />}
                   {hotel.star_rating && (
                     <Badge variant="outline">{hotel.star_rating} Star</Badge>
                   )}
@@ -356,7 +361,7 @@ export default function HotelDetailPage() {
               {/* Amenities */}
               {(hotel.amenities?.length > 0 || hotel.facilities?.length > 0) && (
                 <div className="mb-8">
-                  <h2 className="mb-4 text-lg font-semibold">Amenities</h2>
+                  <h2 className="mb-4 text-xl">What’s ready for you</h2>
                   <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                     {(hotel.amenities || hotel.facilities || []).map((amenity: any, index: number) => {
                       // Handle both string format and object format from API
@@ -370,7 +375,7 @@ export default function HotelDetailPage() {
                       
                       return (
                         <div key={amenityKey} className="flex items-center gap-2 rounded-lg bg-muted/50 p-3">
-                          {amenityIcons[amenityName] || <Sparkles className="h-4 w-4 text-primary" />}
+                          <AmenityIcon name={amenityName} />
                           <span className="text-sm">{amenityName}</span>
                           {isFree && <Badge variant="outline" className="text-xs">Free</Badge>}
                         </div>
@@ -464,7 +469,7 @@ export default function HotelDetailPage() {
                                       </Badge>
                                     )}
                                     {hasDateRange && !allBooked && available !== null && available !== undefined && (
-                                      <Badge variant="secondary" className="text-xs text-green-700 bg-green-50 border-green-200">
+                                      <Badge variant="secondary" className="text-xs text-accent-foreground bg-accent border-primary/30">
                                         <CheckCircle2 className="mr-1 h-3 w-3" />
                                         {available} available
                                       </Badge>
@@ -494,8 +499,13 @@ export default function HotelDetailPage() {
                                   <div>
                                     {price > 0 ? (
                                       <>
-                                        <span className="text-xl font-bold">${price.toLocaleString()}</span>
+                                        <Price amount={price} offers={hotel.offers} day={checkIn} className="text-xl font-bold" />
                                         <span className="ml-1 text-xs text-muted-foreground">/ night</span>
+                                        {hotel.offers && Number(room.weekend_price) > 0 && Number(room.weekend_price) !== price && (
+                                          <p className="text-xs text-muted-foreground">
+                                            <Price amount={room.weekend_price} offers={hotel.offers} day={checkIn} /> on Friday and Saturday nights
+                                          </p>
+                                        )}
                                       </>
                                     ) : (
                                       <span className="text-sm text-muted-foreground">Contact for price</span>
@@ -600,6 +610,7 @@ export default function HotelDetailPage() {
                   averageRating={hotel.average_rating || hotel.rating || 0}
                   reviewCount={hotel.review_count || hotel.reviewCount || 0}
                 />
+                <ReportButton listingType="hotel" listingId={hotel.id} listingName={hotel.name} className="mt-6 -ml-3" />
               </div>
             </div>
 
@@ -609,23 +620,24 @@ export default function HotelDetailPage() {
                 <Card className="shadow-lg">
                   <CardContent className="p-6">
                     <div className="mb-4 border-b border-border pb-4">
-                      <div className="flex items-baseline gap-1">
+                      <div className="flex flex-wrap items-baseline gap-1">
                         {hotel.min_price ? (
                           <>
                             <span className="text-sm text-muted-foreground">From</span>
-                            <span className="text-3xl font-bold">${hotel.min_price}</span>
+                            <Price amount={hotel.min_price} offers={hotel.offers} day={checkIn} className="text-3xl font-bold" />
                             <span className="text-sm text-muted-foreground">/ night</span>
                           </>
                         ) : hotel.priceMin ? (
                           <>
-                            <span className="text-3xl font-bold">${hotel.priceMin}</span>
-                            <span className="text-muted-foreground">- ${hotel.priceMax}</span>
+                            <span className="text-3xl font-bold">{money(hotel.priceMin)}</span>
+                            <span className="text-muted-foreground">- {money(hotel.priceMax)}</span>
                             <span className="text-sm text-muted-foreground">/ night</span>
                           </>
                         ) : (
                           <span className="text-lg font-medium">Contact for pricing</span>
                         )}
                       </div>
+                      <OfferList offers={hotel.offers} className="mt-3" />
                     </div>
 
                     {/* Quick date selector in sidebar */}
@@ -727,7 +739,7 @@ export default function HotelDetailPage() {
           </div>
         </section>
       </main>
-      <Footer />
+      <Footer className="mt-16 lg:mt-24" />
       <FloatingAIAssistant />
 
       {/* Room Detail Modal */}
@@ -792,7 +804,7 @@ export default function HotelDetailPage() {
                           const name = typeof amenity === "string" ? amenity : (amenity?.amenity_type || amenity?.name || "")
                           return name ? (
                             <div key={i} className="flex items-center gap-2 rounded-md bg-muted/50 px-3 py-2 text-xs">
-                              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-green-600" />
+                              <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-primary" />
                               <span>{name}</span>
                             </div>
                           ) : null
@@ -803,7 +815,7 @@ export default function HotelDetailPage() {
 
                   {/* Availability indicator */}
                   {checkIn && checkOut && checkOut > checkIn && room.available_units !== null && room.available_units !== undefined && (
-                    <div className={`rounded-lg p-3 text-sm ${allBooked ? "bg-red-50 text-red-700" : "bg-green-50 text-green-700"}`}>
+                    <div className={`rounded-lg p-3 text-sm ${allBooked ? "bg-red-50 text-red-700" : "bg-accent text-accent-foreground"}`}>
                       {allBooked
                         ? "This room type is fully booked for your selected dates."
                         : `${room.available_units} unit${room.available_units !== 1 ? "s" : ""} available for your dates.`}
@@ -815,8 +827,13 @@ export default function HotelDetailPage() {
                     <div>
                       {price > 0 ? (
                         <>
-                          <span className="text-3xl font-bold">${price.toLocaleString()}</span>
+                          <Price amount={price} offers={hotel.offers} day={checkIn} className="text-3xl font-bold" />
                           <span className="ml-1 text-sm text-muted-foreground">/ night</span>
+                          {hotel.offers && Number(room.weekend_price) > 0 && Number(room.weekend_price) !== price && (
+                            <p className="text-xs text-muted-foreground">
+                              <Price amount={room.weekend_price} offers={hotel.offers} day={checkIn} /> on Friday and Saturday nights
+                            </p>
+                          )}
                         </>
                       ) : (
                         <span className="text-muted-foreground">Contact for price</span>

@@ -7,11 +7,7 @@ import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import {
   Building2,
-  UtensilsCrossed,
-  Car,
-  Map,
   Plus,
-  Search,
   Filter,
   MoreHorizontal,
   Star,
@@ -20,11 +16,10 @@ import {
   Trash2,
   CheckCircle2,
   XCircle,
-  MapPin,
-  Loader2,
-  ShieldCheck,
   Clock,
 } from "lucide-react"
+import { UtensilsCrossed, Car, Map, Search, MapPin, ShieldCheck, Hotel, Languages } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -60,52 +55,52 @@ const propertyTypeConfig: Record<PropertyCategory, {
 }> = {
   hotel: {
     label: "Hotel",
-    icon: Building2,
-    color: "text-blue-600",
-    bgColor: "bg-blue-100 dark:bg-blue-950",
+    icon: Hotel,
+    color: "text-primary",
+    bgColor: "bg-accent",
     href: "/provider/properties/hotels",
   },
   restaurant: {
     label: "Restaurant",
     icon: UtensilsCrossed,
-    color: "text-orange-600",
-    bgColor: "bg-orange-100 dark:bg-orange-950",
+    color: "text-primary",
+    bgColor: "bg-accent",
     href: "/provider/properties/restaurants",
   },
   driver: {
     label: "Driver",
     icon: Car,
-    color: "text-green-600",
-    bgColor: "bg-green-100 dark:bg-green-950",
+    color: "text-primary",
+    bgColor: "bg-accent",
     href: "/provider/properties/drivers",
   },
   trip: {
     label: "Trip/Event",
     icon: Map,
-    color: "text-purple-600",
-    bgColor: "bg-purple-100 dark:bg-purple-950",
+    color: "text-primary",
+    bgColor: "bg-accent",
     href: "/provider/properties/trips",
   },
   // Managed on dedicated pages; included so the config covers every PropertyCategory.
   tour_guide: {
     label: "Tour Guide",
-    icon: Map,
-    color: "text-indigo-600",
-    bgColor: "bg-indigo-100 dark:bg-indigo-950",
+    icon: MapPin,
+    color: "text-primary",
+    bgColor: "bg-accent",
     href: "/provider/guides",
   },
   translator: {
     label: "Translator",
-    icon: Map,
-    color: "text-teal-600",
-    bgColor: "bg-teal-100 dark:bg-teal-950",
+    icon: Languages,
+    color: "text-primary",
+    bgColor: "bg-accent",
     href: "/provider/guides",
   },
   event: {
     label: "Event",
     icon: Map,
-    color: "text-pink-600",
-    bgColor: "bg-pink-100 dark:bg-pink-950",
+    color: "text-primary",
+    bgColor: "bg-accent",
     href: "/provider/properties/trips",
   },
 }
@@ -115,7 +110,7 @@ function VerificationBadge({ property }: { property: PropertyBase }) {
 
   if (status === "verified") {
     return (
-      <Badge className="bg-green-100 text-green-700 border-0 dark:bg-green-950 dark:text-green-400">
+      <Badge className="bg-accent text-accent-foreground border-0">
         <CheckCircle2 className="mr-1 h-3 w-3" />
         Verified
       </Badge>
@@ -123,7 +118,7 @@ function VerificationBadge({ property }: { property: PropertyBase }) {
   }
   if (status === "pending" || status === "in_review") {
     return (
-      <Badge className="bg-blue-100 text-blue-700 border-0 dark:bg-blue-950 dark:text-blue-300">
+      <Badge className="bg-accent text-accent-foreground border-0">
         <Clock className="mr-1 h-3 w-3" />
         {status === "in_review" ? "In review" : "Pending review"}
       </Badge>
@@ -131,7 +126,7 @@ function VerificationBadge({ property }: { property: PropertyBase }) {
   }
   if (status === "change_requested") {
     return (
-      <Badge className="bg-orange-100 text-orange-800 border-0 dark:bg-orange-900/30 dark:text-orange-300">
+      <Badge className="bg-amber-100 text-amber-800 border-0 dark:bg-amber-900/30 dark:text-amber-300">
         Changes requested
       </Badge>
     )
@@ -200,7 +195,7 @@ function PropertyCard({
         </div>
         {!property.is_active && (
           <div className="absolute right-2 top-2">
-            <Badge variant="secondary" className="bg-gray-900/70 text-white">
+            <Badge variant="secondary" className="bg-ink/70 text-white">
               Unpublished
             </Badge>
           </div>
@@ -251,7 +246,7 @@ function PropertyCard({
           <div className="mt-3 flex items-center gap-4 text-sm">
             {property.rating !== undefined && (
               <div className="flex items-center gap-1">
-                <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                <Star className="h-4 w-4 fill-adey text-adey" />
                 <span className="font-medium">{formatRating(property.rating)}</span>
               </div>
             )}
@@ -267,7 +262,7 @@ function PropertyCard({
         {isPublished && status !== "verified" && (
           <div className="mt-3 border-t pt-3">
             {awaitingReview ? (
-              <p className="flex items-center gap-1.5 text-xs text-blue-600 dark:text-blue-400">
+              <p className="flex items-center gap-1.5 text-xs text-primary">
                 <Clock className="h-3.5 w-3.5 shrink-0" />
                 Verification requested — under review
               </p>
@@ -535,7 +530,7 @@ function ProviderPropertiesContent() {
             <div className="py-12 text-center">
               <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-muted">
                 {activeTab === "all" ? (
-                  <Building2 className="h-8 w-8 text-muted-foreground" />
+                  <Hotel className="h-8 w-8 text-muted-foreground" />
                 ) : (
                   (() => {
                     const Icon = propertyTypeConfig[activeTab].icon

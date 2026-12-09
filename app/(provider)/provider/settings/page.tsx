@@ -1,13 +1,12 @@
 "use client"
 
 import { useState, useEffect, useRef } from "react"
-import {
-  User, Building2, Bell, CreditCard, Shield,
-  Camera, Save, Loader2, Mail, Phone, Globe, MapPin,
-  AlertTriangle, CheckCircle2, Eye, EyeOff, Lock,
-} from "lucide-react"
+import { Building2, Bell, CreditCard, Save, Mail, Phone, CheckCircle2, Eye, EyeOff, Lock } from "lucide-react"
+import { User, Shield, Camera, Globe, MapPin, AlertTriangle } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { SignOutEverywhere } from "@/components/settings/sign-out-everywhere"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -406,7 +405,7 @@ export default function ProviderSettingsPage() {
               <div className="ml-auto text-right">
                 <Badge variant="secondary">Provider</Badge>
                 {user?.is_email_verified && (
-                  <p className="mt-1 flex items-center gap-1 text-xs text-green-600">
+                  <p className="mt-1 flex items-center gap-1 text-xs text-primary">
                     <CheckCircle2 className="h-3 w-3" />
                     Email verified
                   </p>
@@ -812,24 +811,7 @@ export default function ProviderSettingsPage() {
             </CardContent>
           </Card>
 
-          {/* 2FA */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-base">Two-Factor Authentication</CardTitle>
-              <CardDescription>Add an extra layer of security to your account</CardDescription>
-            </CardHeader>
-            <CardContent className="flex items-center justify-between">
-              <div>
-                <p className="font-medium text-sm">Enable 2FA</p>
-                <p className="text-xs text-muted-foreground">
-                  Protect your account with an authenticator app
-                </p>
-              </div>
-              <Button variant="outline" onClick={() => toast.info("Two-factor authentication coming soon")}>
-                Enable
-              </Button>
-            </CardContent>
-          </Card>
+          <SignOutEverywhere />
 
           {/* Danger Zone */}
           <Card className="border-destructive/30">
@@ -842,7 +824,7 @@ export default function ProviderSettingsPage() {
                 <div>
                   <p className="font-medium text-destructive text-sm">Delete Account</p>
                   <p className="text-xs text-muted-foreground">
-                    Permanently delete your account and all listings
+                    Delete your account and take your listings offline
                   </p>
                 </div>
                 <Button
@@ -867,7 +849,7 @@ export default function ProviderSettingsPage() {
               Delete Account
             </DialogTitle>
             <DialogDescription>
-              This action cannot be undone. Your account, all listings, and associated data will be permanently deleted.
+              You can&apos;t undo this. Your listings go offline and your account is deleted. We keep the records of past bookings. You can&apos;t do this while guests have upcoming bookings with you.
               Enter your password to confirm.
             </DialogDescription>
           </DialogHeader>

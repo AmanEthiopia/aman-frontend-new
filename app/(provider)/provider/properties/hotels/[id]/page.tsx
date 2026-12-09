@@ -1,5 +1,6 @@
 "use client"
 
+import { formatBirr } from "@/lib/utils/money"
 import { useState, useEffect, use, useRef } from "react"
 import { getMediaUrl } from "@/lib/utils/media"
 import { useRouter } from "next/navigation"
@@ -10,32 +11,25 @@ import {
   Trash2,
   Plus,
   Star,
-  MapPin,
   Clock,
   Users,
-  Wifi,
-  Car,
-  Utensils,
   Dumbbell,
-  Loader2,
   MoreHorizontal,
   Eye,
   EyeOff,
   CheckCircle2,
   XCircle,
-  Camera,
-  Bed,
-  DollarSign,
+  Banknote,
   AlertCircle,
   Upload,
-  X,
   ImagePlus,
   ChevronUp,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Hash,
 } from "lucide-react"
+import { MapPin, Camera, Bed, X, ChevronDown } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { getRoomUnits, createRoomUnit, updateRoomUnit, deleteRoomUnit } from "@/lib/api/hotels"
 import type { RoomUnit } from "@/lib/types"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -206,7 +200,7 @@ function RoomUnitsSection({ hotelId, roomId }: { hotelId: string; roomId: string
                         className="ml-0.5 text-muted-foreground hover:text-foreground"
                       >
                         {unit.is_active ? (
-                          <CheckCircle2 className="h-3 w-3 text-green-600" />
+                          <CheckCircle2 className="h-3 w-3 text-primary" />
                         ) : (
                           <XCircle className="h-3 w-3" />
                         )}
@@ -583,7 +577,6 @@ function AddRoomModal({
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [customAmenityInput, setCustomAmenityInput] = useState("")
   const [amenities, setAmenities] = useState<string[]>([])
-  const [priceUsd, setPriceUsd] = useState<number | "">("")
   const [priceEtb, setPriceEtb] = useState<number | "">("")
   const [formData, setFormData] = useState<Omit<CreateRoomPayload, "amenities" | "price_per_night" | "price_etb">>({
     name: "",
@@ -620,7 +613,6 @@ function AddRoomModal({
   const handleClose = () => {
     setFormData({ name: "", description: "", room_type: "standard", max_guests: 2, bed_type: "Queen", quantity: 1 })
     setAmenities([])
-    setPriceUsd("")
     setPriceEtb("")
     setCustomAmenityInput("")
     onClose()
@@ -628,15 +620,13 @@ function AddRoomModal({
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!priceUsd && !priceEtb) {
-      toast.error("Please enter at least one price (ETB or USD)")
+    if (!priceEtb) {
+      toast.error("Please enter a price per night")
       return
     }
     setIsSubmitting(true)
     try {
-      const payload: CreateRoomPayload = { ...formData, amenities }
-      if (priceUsd !== "" && Number(priceUsd) > 0) payload.price_per_night = Number(priceUsd)
-      if (priceEtb !== "" && Number(priceEtb) > 0) payload.price_etb = Number(priceEtb)
+      const payload: CreateRoomPayload = { ...formData, amenities, price_per_night: Number(priceEtb), price_etb: Number(priceEtb) }
       await providerAPI.createRoom(hotelId, payload)
       toast.success("Room added successfully")
       onSuccess()
@@ -703,45 +693,19 @@ function AddRoomModal({
 
           {/* Pricing */}
           <div className="space-y-2">
-            <Label>Price per Night</Label>
-            <p className="text-xs text-muted-foreground">Enter price in ETB, USD, or both — no conversion needed</p>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div className="space-y-1.5">
-                <Label htmlFor="add_price_etb" className="text-sm font-normal text-muted-foreground">
-                  ETB (Ethiopian Birr)
-                </Label>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-medium text-muted-foreground select-none">ETB</span>
-                  <Input
-                    id="add_price_etb"
-                    type="number"
-                    min={0}
-                    step="0.01"
-                    className="pl-14"
-                    value={priceEtb}
-                    onChange={(e) => setPriceEtb(e.target.value === "" ? "" : Number(e.target.value))}
-                    placeholder="e.g., 5000"
-                  />
-                </div>
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="add_price_usd" className="text-sm font-normal text-muted-foreground">
-                  USD (US Dollar)
-                </Label>
-                <div className="relative">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-medium text-muted-foreground select-none">$</span>
-                  <Input
-                    id="add_price_usd"
-                    type="number"
-                    min={0}
-                    step="0.01"
-                    className="pl-8"
-                    value={priceUsd}
-                    onChange={(e) => setPriceUsd(e.target.value === "" ? "" : Number(e.target.value))}
-                    placeholder="e.g., 120"
-                  />
-                </div>
-              </div>
+            <Label htmlFor="add_price_etb">Price per Night</Label>
+            <div className="relative">
+              <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm font-medium text-muted-foreground select-none">ETB</span>
+              <Input
+                id="add_price_etb"
+                type="number"
+                min={0}
+                step="0.01"
+                className="pl-14"
+                value={priceEtb}
+                onChange={(e) => setPriceEtb(e.target.value === "" ? "" : Number(e.target.value))}
+                placeholder="e.g., 5000"
+              />
             </div>
           </div>
 
@@ -911,12 +875,7 @@ function RoomCard({
                 </span>
                 {(room.base_price || room.price_per_night) ? (
                   <span className="font-medium text-primary">
-                    ${Number(room.base_price ?? room.price_per_night).toLocaleString()}/night
-                  </span>
-                ) : null}
-                {room.price_etb ? (
-                  <span className="font-medium text-primary">
-                    {Number(room.price_etb).toLocaleString()} ETB/night
+                    {formatBirr(room.base_price ?? room.price_per_night)}/night
                   </span>
                 ) : null}
               </div>
@@ -1102,7 +1061,7 @@ export default function HotelDetailPage({ params }: { params: Promise<{ id: stri
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-2xl font-bold">{hotel.name}</h1>
               {hotel.is_verified ? (
-                <Badge className="bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400">
+                <Badge className="bg-accent text-accent-foreground">
                   <CheckCircle2 className="mr-1 h-3 w-3" />
                   Verified
                 </Badge>
@@ -1206,11 +1165,11 @@ export default function HotelDetailPage({ params }: { params: Promise<{ id: stri
               )}
               <div className="absolute left-4 top-4 flex gap-2">
                 <Badge className="bg-background/90 text-foreground">
-                  <Star className="mr-1 h-3 w-3 fill-yellow-400 text-yellow-400" />
+                  <Star className="mr-1 h-3 w-3 fill-adey text-adey" />
                   {hotel.star_rating} Star Hotel
                 </Badge>
                 {!hotel.is_active && (
-                  <Badge variant="secondary" className="bg-gray-900/70 text-white">
+                  <Badge variant="secondary" className="bg-ink/70 text-white">
                     Inactive
                   </Badge>
                 )}
@@ -1245,7 +1204,7 @@ export default function HotelDetailPage({ params }: { params: Promise<{ id: stri
                   <p className="font-semibold">{hotel.rooms?.length ?? 0}</p>
                 </div>
                 <div className="rounded-lg bg-muted/50 p-3 text-center">
-                  <CheckCircle2 className="mx-auto h-5 w-5 text-green-600" />
+                  <CheckCircle2 className="mx-auto h-5 w-5 text-primary" />
                   <p className="mt-2 text-xs text-muted-foreground">Total Units</p>
                   <p className="font-semibold">
                     {(hotel.rooms ?? []).reduce((sum, r) => sum + (r.total_units ?? (r as any).quantity ?? 0), 0)}
@@ -1274,7 +1233,7 @@ export default function HotelDetailPage({ params }: { params: Promise<{ id: stri
                         key={i}
                         className={`h-4 w-4 ${
                           i < Math.round(hotel.rating || 0)
-                            ? "fill-yellow-400 text-yellow-400"
+                            ? "fill-adey text-adey"
                             : "text-muted-foreground"
                         }`}
                       />

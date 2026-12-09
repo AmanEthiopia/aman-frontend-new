@@ -12,10 +12,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Badge } from "@/components/ui/badge"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Skeleton } from "@/components/ui/skeleton"
-import { 
-  ArrowLeft, Plus, X, Loader2, Upload, Trash2, MapPin, 
-  Eye, EyeOff, Save, Image as ImageIcon
-} from "lucide-react"
+import { ArrowLeft, Plus, Upload, Trash2, Eye, EyeOff, Save, Image as ImageIcon } from "lucide-react"
+import { X, MapPin } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { 
   getProviderGuideById,
   updateGuide,
@@ -73,7 +72,7 @@ export default function EditGuidePage() {
     service_type: "private_tour" as GuideServiceType,
     pricing_type: "daily" as GuidePricingType,
     price: "",
-    price_currency: "USD",
+    price_currency: "ETB",
     languages: [] as string[],
     min_group_size: 1,
     max_group_size: 8,
@@ -110,7 +109,7 @@ export default function EditGuidePage() {
           service_type: guideData.service_type,
           pricing_type: guideData.pricing_type,
           price: guideData.price,
-          price_currency: guideData.price_currency || "USD",
+          price_currency: "ETB",
           languages: guideData.languages || [],
           min_group_size: guideData.min_group_size || 1,
           max_group_size: guideData.max_group_size || 8,
@@ -433,7 +432,7 @@ export default function EditGuidePage() {
                 <div className="space-y-2">
                   <Label htmlFor="price">Price</Label>
                   <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground">$</span>
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted-foreground">ETB</span>
                     <Input
                       id="price"
                       type="number"
@@ -441,7 +440,7 @@ export default function EditGuidePage() {
                       step="0.01"
                       value={formData.price}
                       onChange={(e) => handleChange("price", e.target.value)}
-                      className="pl-7"
+                      className="pl-12"
                     />
                   </div>
                 </div>

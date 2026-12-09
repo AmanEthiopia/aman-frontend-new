@@ -8,7 +8,9 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Calendar, Loader2, User, Mail, Phone, Users, MessageSquare, CheckCircle2 } from "lucide-react"
+import { Mail, Phone, Users, CheckCircle2 } from "lucide-react"
+import { Calendar, User, MessageSquare } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import type { Hotel } from "@/lib/types/index"
 
 interface BookingFormProps {
@@ -62,8 +64,8 @@ export function BookingForm({ hotel }: BookingFormProps) {
       <Card>
         <CardContent className="pt-6">
           <div className="text-center space-y-4">
-            <div className="mx-auto w-16 h-16 bg-green-100 rounded-full flex items-center justify-center">
-              <CheckCircle2 className="h-8 w-8 text-green-600" />
+            <div className="mx-auto w-16 h-16 bg-accent rounded-full flex items-center justify-center">
+              <CheckCircle2 className="h-8 w-8 text-primary" />
             </div>
             <h3 className="text-xl font-semibold">Booking Request Submitted!</h3>
             <p className="text-muted-foreground">

@@ -1,9 +1,14 @@
 "use client"
 
+import type { ReactNode } from "react"
 import Link from "next/link"
+import { OfferBadges } from "@/components/shared/price"
+import type { Offer } from "@/lib/api/pricing"
 import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Shield, MapPin, Star, Clock, Navigation } from "lucide-react"
+import { FeaturedBadge } from "@/components/shared/featured-badge"
+import { Star, Clock, Navigation } from "lucide-react"
+import { Shield, MapPin } from "@/components/brand/icons"
 import { formatRating } from "@/lib/utils"
 import { SafeCardImage } from "@/components/ui/safe-image"
 import { WishlistButton } from "@/components/wishlist-button"
@@ -20,26 +25,29 @@ interface ListingCardProps {
   city: string
   description: string
   priceRange?: string // accepts any API value: budget, mid_range, fine_dining, upscale, etc.
-  priceDisplay: string
+  priceDisplay: ReactNode
+  /** Discounts that are on now get a label */
+  offers?: Offer[]
   rating: number
   reviewCount: number
-  isVerified: boolean
+  /** Leave out for kinds the API has no verification status for: no badge is shown. */
+  isVerified?: boolean
   isFeatured?: boolean
   tags?: string[]
   safetyScore?: number
   distanceKm?: number | null
 }
 
-const priceRangeLabels: Record<string, { label: string; color: string }> = {
-  budget: { label: "Budget", color: "bg-green-100 text-green-800" },
-  "mid-range": { label: "Mid-Range", color: "bg-blue-100 text-blue-800" },
-  mid_range: { label: "Mid-Range", color: "bg-blue-100 text-blue-800" },
-  moderate: { label: "Moderate", color: "bg-blue-100 text-blue-800" },
-  upscale: { label: "Upscale", color: "bg-purple-100 text-purple-800" },
-  fine_dining: { label: "Fine Dining", color: "bg-amber-100 text-amber-800" },
-  luxury: { label: "Luxury", color: "bg-amber-100 text-amber-800" },
+const priceRangeLabels: Record<string, string | undefined> = {
+  budget: "Budget",
+  "mid-range": "Mid-Range",
+  mid_range: "Mid-Range",
+  moderate: "Moderate",
+  expensive: "Expensive",
+  upscale: "Upscale",
+  fine_dining: "Fine Dining",
+  luxury: "Luxury",
 }
-const DEFAULT_PRICE_INFO = { label: "—", color: "bg-muted text-muted-foreground" }
 
 export function ListingCard({
   id,
@@ -52,6 +60,7 @@ export function ListingCard({
   description,
   priceRange,
   priceDisplay,
+  offers,
   rating,
   reviewCount,
   isVerified,
@@ -60,7 +69,7 @@ export function ListingCard({
   safetyScore,
   distanceKm,
 }: ListingCardProps) {
-  const priceInfo = priceRangeLabels[priceRange ?? ""] ?? DEFAULT_PRICE_INFO
+  const priceInfo = priceRangeLabels[priceRange ?? ""]
   // Transport/driver detail + booking endpoints resolve by UUID (not slug), so link by id.
   const href = type === "transport" ? `/transports/${id}` : `/${type}s/${slug || id}`
   const distanceLabel = formatDistance(distanceKm)
@@ -69,7 +78,7 @@ export function ListingCard({
     type === "transport" ? "driver" : (type as WishlistItemType)
 
   return (
-    <Card className="group h-full overflow-hidden transition-shadow hover:shadow-lg">
+    <Card className="lift group h-full gap-0 overflow-hidden py-0">
       <Link href={href}>
         <SafeCardImage
           src={imageUrl || "/placeholder.svg?height=300&width=400&query=travel destination"}
@@ -81,22 +90,24 @@ export function ListingCard({
               {/* Badges */}
               <div className="absolute left-3 top-3 flex gap-2">
                 {isVerified ? (
-                  <Badge className="flex items-center gap-1 bg-primary text-primary-foreground">
-                    <Shield className="h-3 w-3" />
+                  <Badge className="flex items-center gap-1 rounded-full bg-white px-2.5 py-1 font-semibold text-forest">
+                    <Shield className="size-3.5 text-[#2A8836]" />
                     Verified
                   </Badge>
-                ) : (
+                ) : isVerified === undefined ? null : (
                   <Badge variant="outline" className="flex items-center gap-1 border-muted-foreground/30 bg-background/80 text-muted-foreground">
                     <Clock className="h-3 w-3" />
                     Unverified
                   </Badge>
                 )}
-                {isFeatured && <Badge variant="secondary">Featured</Badge>}
+                {isFeatured && <FeaturedBadge />}
               </div>
               {/* Price Badge */}
-              <div className={`absolute right-3 top-3 rounded-full px-2.5 py-1 text-xs font-medium ${priceInfo.color}`}>
-                {priceInfo.label}
-              </div>
+              {priceInfo && (
+                <div className="absolute right-3 top-3 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-forest">
+                  {priceInfo}
+                </div>
+              )}
               {/* Distance (Near Me) */}
               {distanceLabel && (
                 <div className="absolute bottom-3 right-3 flex items-center gap-1 rounded-full bg-background/90 px-2 py-1 text-xs font-medium text-foreground shadow-sm">
@@ -106,7 +117,7 @@ export function ListingCard({
               )}
               {/* Safety Score */}
               {safetyScore && safetyScore >= 90 && (
-                <div className="absolute bottom-3 left-3 rounded-full bg-green-500/90 px-2 py-1 text-xs font-medium text-white">
+                <div className="absolute bottom-3 left-3 rounded-full bg-alga px-2 py-1 text-xs font-medium text-white">
                   Safety: {safetyScore}%
                 </div>
               )}
@@ -131,11 +142,19 @@ export function ListingCard({
 
         {/* Rating */}
         <div className="mb-2 flex items-center gap-2">
-          <div className="flex items-center gap-1">
-            <Star className="h-4 w-4 fill-primary text-primary" />
-            <span className="text-sm font-medium">{formatRating(rating)}</span>
-          </div>
-          <span className="text-sm text-muted-foreground">({reviewCount} reviews)</span>
+          {reviewCount > 0 ? (
+            <>
+              <div className="flex items-center gap-1">
+                <Star className="h-4 w-4 fill-primary text-primary" />
+                <span className="text-sm font-medium">{formatRating(rating)}</span>
+              </div>
+              <span className="text-sm text-muted-foreground">
+                ({reviewCount} {reviewCount === 1 ? "review" : "reviews"})
+              </span>
+            </>
+          ) : (
+            <span className="text-sm text-muted-foreground">No reviews yet</span>
+          )}
         </div>
 
         <p className="mb-3 line-clamp-2 text-sm text-muted-foreground">{description}</p>
@@ -153,8 +172,9 @@ export function ListingCard({
         )}
 
         {/* Price */}
-        <div className="flex items-baseline gap-1 border-t border-border pt-3">
-          <span className="text-lg font-bold text-foreground">{priceDisplay}</span>
+        <div className="space-y-2 border-t border-border pt-3">
+          <OfferBadges offers={offers} />
+          <p className="text-lg font-bold text-foreground">{priceDisplay}</p>
         </div>
       </CardContent>
     </Card>

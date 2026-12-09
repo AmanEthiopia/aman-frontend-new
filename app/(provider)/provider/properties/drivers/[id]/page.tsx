@@ -1,5 +1,6 @@
 "use client"
 
+import { formatBirr } from "@/lib/utils/money"
 import { useState, useEffect, use } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
@@ -7,18 +8,16 @@ import {
   ArrowLeft,
   Edit,
   Trash2,
-  Car,
-  MapPin,
   Users,
-  Globe,
-  DollarSign,
+  Banknote,
   CheckCircle2,
   XCircle,
-  Loader2,
   Eye,
   EyeOff,
   AlertCircle,
 } from "lucide-react"
+import { Car, MapPin, Globe } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -167,7 +166,7 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-2xl font-bold">{driver.name}</h1>
               {driver.is_verified ? (
-                <Badge className="bg-green-100 text-green-700 dark:bg-green-950 dark:text-green-400">
+                <Badge className="bg-accent text-accent-foreground">
                   <CheckCircle2 className="mr-1 h-3 w-3" />
                   Verified
                 </Badge>
@@ -300,7 +299,7 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
                 <div className="mt-4 flex gap-4 text-sm">
                   <div className="flex items-center gap-1.5">
                     {driver.is_airport_pickup ? (
-                      <CheckCircle2 className="h-4 w-4 text-green-600" />
+                      <CheckCircle2 className="h-4 w-4 text-primary" />
                     ) : (
                       <XCircle className="h-4 w-4 text-muted-foreground" />
                     )}
@@ -308,7 +307,7 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
                   </div>
                   <div className="flex items-center gap-1.5">
                     {driver.is_available_24h ? (
-                      <CheckCircle2 className="h-4 w-4 text-green-600" />
+                      <CheckCircle2 className="h-4 w-4 text-primary" />
                     ) : (
                       <XCircle className="h-4 w-4 text-muted-foreground" />
                     )}
@@ -326,7 +325,7 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <DollarSign className="h-5 w-5" />
+                <Banknote className="h-5 w-5" />
                 Pricing
               </CardTitle>
             </CardHeader>
@@ -334,19 +333,19 @@ export default function DriverDetailPage({ params }: { params: Promise<{ id: str
               {driver.price_per_km != null && (
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-muted-foreground">Per km</span>
-                  <span className="font-semibold">${driver.price_per_km}</span>
+                  <span className="font-semibold">{formatBirr(driver.price_per_km)}</span>
                 </div>
               )}
               {driver.price_per_hour != null && (
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-muted-foreground">Per hour</span>
-                  <span className="font-semibold">${driver.price_per_hour}</span>
+                  <span className="font-semibold">{formatBirr(driver.price_per_hour)}</span>
                 </div>
               )}
               {driver.price_per_day != null && (
                 <div className="flex items-center justify-between">
                   <span className="text-sm text-muted-foreground">Per day</span>
-                  <span className="font-semibold">${driver.price_per_day}</span>
+                  <span className="font-semibold">{formatBirr(driver.price_per_day)}</span>
                 </div>
               )}
               {driver.price_per_km == null && driver.price_per_hour == null && driver.price_per_day == null && (

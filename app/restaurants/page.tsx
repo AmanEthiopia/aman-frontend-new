@@ -1,5 +1,7 @@
 "use client"
 
+import { PageHero } from "@/components/shared/page-blocks"
+import { useMoney } from "@/lib/hooks/use-money"
 import { useEffect, useRef, useState, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import { Header } from "@/components/ui/header"
@@ -11,7 +13,7 @@ import { getRestaurantsPaginated } from "@/lib/api/restaurants"
 import { mediaUrl } from "@/lib/api/client"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Button } from "@/components/ui/button"
-import { Loader2 } from "lucide-react"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { CityStatsBar } from "@/components/shared/city-stats-bar"
 import { NearMeButton } from "@/components/location/near-me-button"
 import type { Coords } from "@/lib/utils/geo"
@@ -45,6 +47,7 @@ function RestaurantsLoading() {
 }
 
 function RestaurantsContent() {
+  const money = useMoney()
   const searchParams = useSearchParams()
 
   const city = searchParams.get("city") || ""
@@ -120,17 +123,12 @@ function RestaurantsContent() {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-1">
-        <section className="bg-gradient-to-b from-primary/5 to-background py-12">
-          <div className="container mx-auto px-4">
-            <h1 className="mb-2 text-3xl font-bold tracking-tight md:text-4xl">Restaurants</h1>
-            <p className="text-muted-foreground">
-              Discover verified restaurants and dining experiences across Ethiopia
-            </p>
-          </div>
-        </section>
+        <PageHero compact title="Restaurants">
+          <p>Restaurants and dining across Ethiopia, from coffee houses to fine dining.</p>
+        </PageHero>
 
         <section className="py-8">
-          <div className="container mx-auto px-4">
+          <div className="px-4 md:px-[5%]">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <DiscoveryFilters
                 basePath="/restaurants"
@@ -180,7 +178,7 @@ function RestaurantsContent() {
                         priceRange={restaurant.price_range || restaurant.priceRange}
                         priceDisplay={
                           restaurant.price_min
-                            ? `$${restaurant.price_min} - $${restaurant.price_max} / person`
+                            ? `${money(restaurant.price_min)} - ${money(restaurant.price_max)} / person`
                             : "Contact for prices"
                         }
                         rating={
@@ -190,6 +188,7 @@ function RestaurantsContent() {
                         }
                         reviewCount={restaurant.review_count || restaurant.reviewCount || 0}
                         isVerified={restaurant.is_verified ?? restaurant.isVerified ?? false}
+                        offers={restaurant.offers}
                         isFeatured={restaurant.is_featured ?? restaurant.isFeatured ?? false}
                         tags={restaurant.cuisine_types || restaurant.cuisineTypes || []}
                         safetyScore={restaurant.safetyScore}
@@ -223,7 +222,7 @@ function RestaurantsContent() {
           </div>
         </section>
       </main>
-      <Footer />
+      <Footer className="mt-16 lg:mt-24" />
       <FloatingAIAssistant />
     </div>
   )
@@ -231,7 +230,7 @@ function RestaurantsContent() {
 
 export default function RestaurantsPage() {
   return (
-    <Suspense fallback={<div className="flex min-h-screen flex-col"><main className="flex-1 py-8"><div className="container mx-auto px-4"><RestaurantsLoading /></div></main></div>}>
+    <Suspense fallback={<div className="flex min-h-screen flex-col"><main className="flex-1 py-8"><div className="px-4 md:px-[5%]"><RestaurantsLoading /></div></main></div>}>
       <RestaurantsContent />
     </Suspense>
   )

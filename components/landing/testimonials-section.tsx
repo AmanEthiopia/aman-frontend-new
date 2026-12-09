@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { Card, CardContent } from "@/components/ui/card"
+import { PageHero } from "@/components/shared/page-blocks"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -20,19 +21,19 @@ interface Testimonial {
 
 export function TestimonialsSection() {
   const { toast } = useToast()
-  const [testimonials, setTestimonials] = useState<Testimonial[]>([])
+  const [testimonials, setTestimonials] = useState<Testimonial[] | null>(null)
   const [submitted, setSubmitted] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [rating, setRating] = useState(0)
   const [hovered, setHovered] = useState(0)
-  const [form, setForm] = useState({ name: "", role: "", message: "" })
+  const [form, setForm] = useState({ name: "", email: "", role: "", message: "" })
 
-  // Load admin-featured real reviews for the rotating carousel.
+  // Load admin-featured real reviews.
   useEffect(() => {
     getFeaturedReviews(12).then((reviews) => {
       setTestimonials(
         reviews.map((r) => ({
-          name: r.author?.name || "Verified traveler",
+          name: r.author?.name || "Traveler",
           role: r.is_verified_stay ? "Verified stay" : "Traveler",
           content: r.comment,
           rating: r.rating,
@@ -52,7 +53,7 @@ export function TestimonialsSection() {
       await submitInquiry({
         inquiry_type: "general",
         name: form.name,
-        email: "no-reply@algaale.com",
+        email: form.email,
         organization: form.role,
         message: `Testimonial (${rating}★ about Alga Alle):\n\n${form.message}`,
       })
@@ -67,73 +68,65 @@ export function TestimonialsSection() {
 
   function resetForm() {
     setSubmitted(false)
-    setForm({ name: "", role: "", message: "" })
+    setForm({ name: "", email: "", role: "", message: "" })
     setRating(0)
     setHovered(0)
   }
 
   return (
-    <section className="py-20 bg-muted/30">
-      <div className="container mx-auto px-4">
-        {/* Heading */}
-        <div className="mx-auto max-w-3xl text-center">
-          <span className="mb-4 inline-block rounded-full bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary">
-            Testimonials
-          </span>
-          <h2 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-            Trusted by Travelers Worldwide
-          </h2>
-          <p className="text-lg text-muted-foreground">
-            Real experiences from travelers exploring Ethiopia with Alga Alle
+    <>
+      <PageHero eyebrow="Testimonials" title="What travelers say">
+        <p className="text-muted-foreground">Reviews from people who traveled in Ethiopia with Alga Alle.</p>
+      </PageHero>
+    <section className="pt-12 px-4 md:px-[5%]">
+      <div>
+        {testimonials?.length === 0 && (
+          <p className="max-w-md rounded-3xl bg-muted p-6 text-muted-foreground">
+            No testimonials yet. If you have traveled with us, yours could be the first.
           </p>
-        </div>
-
-        {/* ── Rotating carousel — only rendered when we have featured reviews ── */}
-        {testimonials.length > 0 && (
-          <div className="mt-12 overflow-hidden">
-            {/* Double the items for a seamless infinite loop */}
-            <div className="testimonials-track flex gap-6" style={{ width: "max-content" }}>
-              {[...testimonials, ...testimonials].map((t, i) => (
-                <Card key={i} className="w-80 flex-shrink-0 shadow-sm">
-                  <CardContent className="p-6">
-                    <Quote className="mb-3 h-7 w-7 text-primary/20" />
-                    <p className="mb-4 text-sm leading-relaxed text-muted-foreground">{t.content}</p>
-                    <div className="mb-3 flex gap-0.5">
-                      {[...Array(5)].map((_, j) => (
-                        <Star
-                          key={j}
-                          className={`h-4 w-4 ${j < t.rating ? "fill-primary text-primary" : "text-muted-foreground/30"}`}
-                        />
-                      ))}
-                    </div>
-                    <p className="font-semibold">{t.name}</p>
-                    <p className="text-xs text-muted-foreground">{t.role}</p>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+        )}
+        {testimonials && testimonials.length > 0 && (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {testimonials.map((t, i) => (
+              <Card key={i} className="gap-0 rounded-3xl border-0 bg-muted py-0 shadow-none">
+                <CardContent className="p-6 md:p-8">
+                  <Quote className="mb-3 h-7 w-7 text-primary/20" />
+                  <p className="mb-4 leading-relaxed">{t.content}</p>
+                  <div className="mb-3 flex gap-0.5" role="img" aria-label={`${t.rating} out of 5 stars`}>
+                    {[...Array(5)].map((_, j) => (
+                      <Star
+                        key={j}
+                        className={`h-4 w-4 ${j < t.rating ? "fill-adey text-adey" : "text-muted-foreground/30"}`}
+                      />
+                    ))}
+                  </div>
+                  <p className="font-semibold">{t.name}</p>
+                  <p className="text-xs text-muted-foreground">{t.role}</p>
+                </CardContent>
+              </Card>
+            ))}
           </div>
         )}
 
         {/* ── Submission form ── */}
-        <div className="mx-auto mt-16 max-w-xl">
-          <div className="mb-6 text-center">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-              <MessageSquarePlus className="h-6 w-6 text-primary" />
+        <div className="mt-16 max-w-xl lg:mt-20">
+          <div className="mb-6">
+            <div className="mb-4 flex size-12 items-center justify-center rounded-[14px] bg-[#2A8836]">
+              <MessageSquarePlus className="size-6 text-white" />
             </div>
-            <h3 className="text-xl font-semibold">Share your experience</h3>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <h2 className="text-3xl leading-tight md:text-4xl">Share your experience</h2>
+            <p className="mt-2 text-[17px] text-muted-foreground">
               Help other travelers discover Ethiopia with confidence
             </p>
           </div>
 
           {submitted ? (
-            <Card className="border-primary/20">
+            <Card className="rounded-3xl border-0 bg-muted shadow-none">
               <CardContent className="py-10 text-center">
                 <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-primary" />
                 <h4 className="mb-2 text-lg font-semibold">Thank you!</h4>
                 <p className="text-sm text-muted-foreground">
-                  Your testimonial has been received and will be featured once reviewed.
+                  Your testimonial has been received and our team will read it.
                 </p>
                 <Button variant="ghost" className="mt-4" onClick={resetForm}>
                   Write another
@@ -141,7 +134,7 @@ export function TestimonialsSection() {
               </CardContent>
             </Card>
           ) : (
-            <Card>
+            <Card className="rounded-3xl border-0 bg-muted shadow-none [&_input]:bg-card [&_textarea]:bg-card">
               <CardContent className="pt-6">
                 <form onSubmit={handleSubmit} className="space-y-4">
                   {/* Star rating */}
@@ -152,6 +145,8 @@ export function TestimonialsSection() {
                         <button
                           key={s}
                           type="button"
+                          aria-label={`${s} star${s === 1 ? "" : "s"}`}
+                          aria-pressed={rating === s}
                           onClick={() => setRating(s)}
                           onMouseEnter={() => setHovered(s)}
                           onMouseLeave={() => setHovered(0)}
@@ -160,7 +155,7 @@ export function TestimonialsSection() {
                           <Star
                             className={`h-8 w-8 transition-colors ${
                               s <= (hovered || rating)
-                                ? "fill-primary text-primary"
+                                ? "fill-adey text-adey"
                                 : "text-muted-foreground/40"
                             }`}
                           />
@@ -192,6 +187,22 @@ export function TestimonialsSection() {
                   </div>
 
                   <div className="space-y-1.5">
+                    <label htmlFor="t-email" className="text-sm font-medium">
+                      Email <span className="text-destructive">*</span>
+                    </label>
+                    <Input
+                      id="t-email"
+                      type="email"
+                      autoComplete="email"
+                      placeholder="you@example.com"
+                      value={form.email}
+                      onChange={e => setForm(p => ({ ...p, email: e.target.value }))}
+                      required
+                    />
+                    <p className="text-xs text-muted-foreground">Only our team sees this. It is never published.</p>
+                  </div>
+
+                  <div className="space-y-1.5">
                     <label className="text-sm font-medium">
                       Your experience <span className="text-destructive">*</span>
                     </label>
@@ -214,5 +225,6 @@ export function TestimonialsSection() {
         </div>
       </div>
     </section>
+    </>
   )
 }

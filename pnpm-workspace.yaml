@@ -1,5 +1,10 @@
 onlyBuiltDependencies:
   - sharp
+# Minimum safe versions of packages pulled in by others (pnpm audit).
 overrides:
-  postcss: '>=8.5.10'
+  baseline-browser-mapping: '>=2.11.0'
+  browserslist: '>=4.28.7'
   lodash: '>=4.17.24'
+  nanoid@3: '>=3.3.18 <4'
+  postcss: '>=8.5.23'
+  source-map-js: '>=1.2.2'

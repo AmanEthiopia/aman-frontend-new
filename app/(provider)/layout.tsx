@@ -6,30 +6,22 @@ import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
 import {
   LayoutDashboard,
-  Calendar,
-  MessageSquare,
-  DollarSign,
+  Banknote,
   Star,
   ImageIcon,
   Settings,
   Bell,
   Building2,
-  ChevronDown,
   Plus,
-  UtensilsCrossed,
-  Car,
-  Map,
   LogOut,
-  User,
   Menu,
-  X,
   Package,
-  CalendarDays,
-  ShieldCheck,
+  Tag,
 } from "lucide-react"
+import { Calendar, MessageSquare, ChevronDown, UtensilsCrossed, Car, Map, User, CalendarDays, ShieldCheck, Hotel, Crown } from "@/components/brand/icons"
 import { cn } from "@/lib/utils"
 import { getMediaUrl } from "@/lib/utils/media"
-import { AlgaAleWordmark } from "@/components/brand/alga-ale-logo"
+import { AlgaAleMark, AlgaAleWordmark } from "@/components/brand/alga-ale-logo"
 import { Button } from "@/components/ui/button"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
@@ -70,7 +62,7 @@ function getSidebarItems(pendingBookings: number, unreadMessages: number): NavIt
       icon: Building2,
       children: [
         { href: "/provider/properties", label: "All Properties", icon: Building2 },
-        { href: "/provider/properties/new?type=hotel", label: "Add Hotel", icon: Building2 },
+        { href: "/provider/properties/new?type=hotel", label: "Add Hotel", icon: Hotel },
         { href: "/provider/properties/new?type=restaurant", label: "Add Restaurant", icon: UtensilsCrossed },
         { href: "/provider/properties/new?type=driver", label: "Add Driver", icon: Car },
       ],
@@ -100,10 +92,12 @@ function getSidebarItems(pendingBookings: number, unreadMessages: number): NavIt
     { href: "/provider/calendar", label: "Calendar", icon: Calendar },
     { href: "/provider/messages", label: "Messages", icon: MessageSquare, badge: unreadMessages > 0 ? unreadMessages : undefined },
     { href: "/provider/notifications", label: "Notifications", icon: Bell },
-    { href: "/provider/earnings", label: "Earnings", icon: DollarSign },
+    { href: "/provider/earnings", label: "Earnings", icon: Banknote },
     { href: "/provider/reviews", label: "Reviews", icon: Star },
     { href: "/provider/photos", label: "Photos", icon: ImageIcon },
     { href: "/provider/verification", label: "Verification", icon: ShieldCheck },
+    { href: "/provider/prices", label: "Prices & Discounts", icon: Tag },
+    { href: "/provider/featured", label: "Get Featured", icon: Crown },
     { href: "/provider/settings", label: "Settings", icon: Settings },
   ]
 }
@@ -149,7 +143,7 @@ function SidebarNav({ onItemClick, items }: { onItemClick?: () => void; items: N
     <nav className="space-y-1 p-4">
       {items.map((item) => {
         const Icon = item.icon
-        const isActive = pathname === item.href || pathname.startsWith(item.href + "/")
+        const isActive = pathname === item.href || (item.href !== "/provider" && pathname.startsWith(item.href + "/"))
         const hasChildren = item.children && item.children.length > 0
         const isOpen = openItems.includes(item.href)
 
@@ -274,19 +268,19 @@ export default function ProviderLayout({ children }: { children: ReactNode }) {
   const sidebarItems = getSidebarItems(pendingBookings, unreadMessages)
 
   const propertyTypeIcons: Record<string, typeof Building2> = {
-    hotel: Building2,
+    hotel: Hotel,
     restaurant: UtensilsCrossed,
     driver: Car,
     trip: Map,
   }
 
   return (
-    <div className="min-h-screen bg-muted/30">
+    <div className="min-h-screen bg-muted">
       {/* Top Header */}
       <header className="sticky top-0 z-50 border-b bg-background">
         <div className="flex h-16 items-center justify-between px-4 lg:px-6">
           {/* Logo & Property Selector */}
-          <div className="flex items-center gap-4">
+          <div className="flex min-w-0 items-center gap-1 sm:gap-4">
             {/* Mobile Menu Button */}
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
               <SheetTrigger asChild>
@@ -297,7 +291,7 @@ export default function ProviderLayout({ children }: { children: ReactNode }) {
               <SheetContent side="left" className="w-72 p-0">
                 <div className="flex h-16 items-center border-b px-4">
                   <Link href="/" className="flex items-center gap-2" aria-label="Alga Alle home">
-                    <AlgaAleWordmark size={32} />
+                    <AlgaAleWordmark size={28} />
                   </Link>
                 </div>
                 <SidebarNav items={sidebarItems} onItemClick={() => setMobileMenuOpen(false)} />
@@ -305,9 +299,9 @@ export default function ProviderLayout({ children }: { children: ReactNode }) {
             </Sheet>
 
             <Link href="/" className="flex items-center gap-2" aria-label="Alga Alle home">
-              <AlgaAleWordmark size={32} className="hidden sm:inline-flex" />
-              <AlgaAleWordmark size={32} showAmharic={false} className="sm:hidden" />
-              <Badge variant="secondary" className="ml-2">
+              <AlgaAleWordmark size={28} className="hidden sm:inline-flex" />
+              <AlgaAleMark size={26} className="sm:hidden" />
+              <Badge className="ml-1 bg-accent text-accent-foreground">
                 Provider
               </Badge>
             </Link>
@@ -423,7 +417,7 @@ export default function ProviderLayout({ children }: { children: ReactNode }) {
 
       <div className="flex">
         {/* Sidebar */}
-        <aside className="fixed left-0 top-16 z-40 hidden h-[calc(100vh-4rem)] w-64 overflow-y-auto border-r bg-background lg:block">
+        <aside className="sticky top-16 z-40 hidden h-[calc(100vh-4rem)] w-64 shrink-0 overflow-y-auto border-r bg-background lg:block">
           <SidebarNav items={sidebarItems} />
         </aside>
 
@@ -434,21 +428,21 @@ export default function ProviderLayout({ children }: { children: ReactNode }) {
               { href: "/provider", label: "Dashboard", icon: LayoutDashboard },
               { href: "/provider/properties", label: "Properties", icon: Building2 },
               { href: "/provider/bookings", label: "Bookings", icon: Calendar, badge: pendingBookings > 0 ? pendingBookings : undefined },
-              { href: "/provider/earnings", label: "Earnings", icon: DollarSign },
-              { href: "/provider/settings", label: "Settings", icon: Settings },
+              { href: "/provider/earnings", label: "Earnings", icon: Banknote },
+    { href: "/provider/settings", label: "Settings", icon: Settings },
             ].map((item) => {
               const Icon = item.icon
-              const isActive = pathname === item.href || pathname.startsWith(item.href + "/")
+              const isActive = pathname === item.href || (item.href !== "/provider" && pathname.startsWith(item.href + "/"))
               return (
                 <Link
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "relative flex flex-col items-center gap-1 px-3 py-2 text-xs transition-colors",
+                    "relative flex flex-col items-center gap-1 px-3 py-2 text-[11px] font-semibold transition-colors",
                     isActive ? "text-primary" : "text-muted-foreground"
                   )}
                 >
-                  <Icon className="h-5 w-5" />
+                  <Icon className="size-6" />
                   <span>{item.label}</span>
                   {item.badge && (
                     <span className="absolute -right-1 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] text-destructive-foreground">
@@ -462,7 +456,7 @@ export default function ProviderLayout({ children }: { children: ReactNode }) {
         </nav>
 
         {/* Main Content */}
-        <main className="flex-1 pb-24 lg:ml-64 lg:pb-6">
+        <main className="min-w-0 flex-1 pb-24 lg:pb-6">
           <div className="p-4 lg:p-6">{children}</div>
         </main>
       </div>

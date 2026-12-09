@@ -1,15 +1,16 @@
 "use client"
 
+import { formatBirr } from "@/lib/utils/money"
 import { useEffect, useState } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
+import { HostedStayPanel, HostedStays } from "@/components/booking/hosted-stay"
+import { PrivateGuestNotice } from "@/components/booking/private-stay"
 import { Badge } from "@/components/ui/badge"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { 
-  Calendar, Clock, Users, Phone, Mail, MessageSquare, 
-  Check, X, MoreHorizontal, AlertCircle
-} from "lucide-react"
+import { Clock, Users, Phone, Mail, Check, MoreHorizontal, AlertCircle } from "lucide-react"
+import { Calendar, MessageSquare, X } from "@/components/brand/icons"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -42,11 +43,12 @@ import { formatPrice } from "@/lib/utils"
 
 const STATUS_COLORS: Record<GuideBookingStatus, string> = {
   pending: "bg-yellow-100 text-yellow-800",
-  confirmed: "bg-green-100 text-green-800",
+  confirmed: "bg-accent text-accent-foreground",
   rejected: "bg-red-100 text-red-800",
-  cancelled: "bg-gray-100 text-gray-800",
-  completed: "bg-blue-100 text-blue-800",
+  cancelled: "bg-muted text-muted-foreground",
+  completed: "bg-accent text-accent-foreground",
   expired: "bg-amber-100 text-amber-800",
+  no_show: "bg-red-100 text-red-800",
 }
 
 export default function ProviderGuideBookingsPage() {
@@ -123,6 +125,7 @@ export default function ProviderGuideBookingsPage() {
   }
 
   return (
+    <HostedStays reloadKey={bookings}>
     <div className="space-y-6">
       {/* Header */}
       <div>
@@ -194,7 +197,7 @@ export default function ProviderGuideBookingsPage() {
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center gap-2">
                       <Badge className={STATUS_COLORS[booking.status]}>
-                        {booking.status.charAt(0).toUpperCase() + booking.status.slice(1)}
+                        {booking.status.charAt(0).toUpperCase() + booking.status.slice(1).replace("_", " ")}
                       </Badge>
                       <span className="font-mono text-sm text-muted-foreground">
                         {booking.booking_number}
@@ -230,16 +233,22 @@ export default function ProviderGuideBookingsPage() {
                     <div className="rounded-lg bg-muted/50 p-3">
                       <p className="mb-1 font-medium">{booking.guest_name}</p>
                       <div className="flex flex-wrap gap-3 text-sm text-muted-foreground">
-                        <a href={`mailto:${booking.guest_email}`} className="flex items-center gap-1 hover:text-foreground">
-                          <Mail className="h-3.5 w-3.5" />
-                          {booking.guest_email}
-                        </a>
+                        {booking.guest_email && (
+                          <a href={`mailto:${booking.guest_email}`} className="flex items-center gap-1 hover:text-foreground">
+                            <Mail className="h-3.5 w-3.5" />
+                            {booking.guest_email}
+                          </a>
+                        )}
                         {booking.guest_phone && (
                           <a href={`tel:${booking.guest_phone}`} className="flex items-center gap-1 hover:text-foreground">
                             <Phone className="h-3.5 w-3.5" />
                             {booking.guest_phone}
                           </a>
                         )}
+                      </div>
+                      <PrivateGuestNotice kind="guide" booking={booking} />
+                      <div className="mt-3 empty:hidden">
+                        <HostedStayPanel id={booking.id} />
                       </div>
                       {booking.special_requests && (
                         <div className="mt-2 flex items-start gap-1 text-sm">
@@ -253,7 +262,7 @@ export default function ProviderGuideBookingsPage() {
                   {/* Price & Actions */}
                   <div className="flex flex-col items-end gap-3">
                     <div className="text-right">
-                      <p className="text-2xl font-bold">${formatPrice(booking.total_price)}</p>
+                      <p className="text-2xl font-bold">{formatBirr(booking.total_price)}</p>
                       <p className="text-sm text-muted-foreground">{booking.currency}</p>
                     </div>
 
@@ -353,5 +362,6 @@ export default function ProviderGuideBookingsPage() {
         </DialogContent>
       </Dialog>
     </div>
+    </HostedStays>
   )
 }

@@ -1,5 +1,8 @@
 "use client"
 
+import { PageHero } from "@/components/shared/page-blocks"
+import { Price } from "@/components/shared/price"
+import { useMoney } from "@/lib/hooks/use-money"
 import { useEffect, useState, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import { Header } from "@/components/ui/header"
@@ -54,6 +57,7 @@ function ExperiencesLoading() {
 }
 
 function ExperiencesContent() {
+  const money = useMoney()
   const searchParams = useSearchParams()
   const [experiences, setExperiences] = useState<Package[]>([])
   const [loading, setLoading] = useState(true)
@@ -84,15 +88,12 @@ function ExperiencesContent() {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-1">
-        <section className="bg-gradient-to-b from-primary/5 to-background py-12">
-          <div className="container mx-auto px-4">
-            <h1 className="mb-2 text-3xl font-bold tracking-tight md:text-4xl">Experiences</h1>
-            <p className="text-muted-foreground">Discover unique tours and activities across Ethiopia</p>
-          </div>
-        </section>
+        <PageHero compact title="Experiences">
+          <p>Tours and activities across Ethiopia, led by local organisers.</p>
+        </PageHero>
 
         <section className="py-8">
-          <div className="container mx-auto px-4">
+          <div className="px-4 md:px-[5%]">
             <DiscoveryFilters
               basePath="/experiences"
               additionalFilters={[{ name: "category", label: "Category", options: categoryOptions }]}
@@ -125,15 +126,15 @@ function ExperiencesContent() {
                         slug={pkg.slug}
                         type="experience"
                         name={pkg.title}
-                        imageUrl={getMediaUrl(pkg.primary_photo?.photo_url || pkg.photos?.[0]?.photo_url) || "/tour-experience.jpg"}
+                        imageUrl={getMediaUrl(pkg.primary_photo?.photo_url || pkg.photos?.[0]?.photo_url) || "/placeholder.svg"}
                         location={pkg.cities?.map(c => c.city.name).join(" → ") || ""}
                         city={pkg.cities?.[0]?.city.name || ""}
                         description={pkg.short_description || pkg.description || ""}
-                        priceDisplay={`$${pkg.price_per_person} / person`}
+                        priceDisplay={<><Price amount={pkg.price_per_person} offers={pkg.offers} /> / person</>}
+                        offers={pkg.offers}
                         rating={pkg.average_rating ? parseFloat(pkg.average_rating) : 0}
                         reviewCount={pkg.review_count || 0}
-                        isVerified={pkg.is_published}
-                        isFeatured={false}
+                        isFeatured={pkg.is_featured}
                         tags={[
                           CATEGORY_LABELS[pkg.category] || pkg.category,
                           `${pkg.duration_days} days`,
@@ -153,7 +154,7 @@ function ExperiencesContent() {
           </div>
         </section>
       </main>
-      <Footer />
+      <Footer className="mt-16 lg:mt-24" />
       <FloatingAIAssistant />
     </div>
   )
@@ -161,7 +162,7 @@ function ExperiencesContent() {
 
 export default function ExperiencesPage() {
   return (
-    <Suspense fallback={<div className="flex min-h-screen flex-col"><main className="flex-1 py-8"><div className="container mx-auto px-4"><ExperiencesLoading /></div></main></div>}>
+    <Suspense fallback={<div className="flex min-h-screen flex-col"><main className="flex-1 py-8"><div className="px-4 md:px-[5%]"><ExperiencesLoading /></div></main></div>}>
       <ExperiencesContent />
     </Suspense>
   )

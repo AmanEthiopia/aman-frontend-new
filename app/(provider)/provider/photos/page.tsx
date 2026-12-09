@@ -1,7 +1,19 @@
 "use client"
 
 import { useState, useEffect, useCallback } from "react"
-import { Upload, Trash2, GripVertical, Eye, Star, ImageIcon, Plus, Loader2, Building2, UtensilsCrossed, Car, Map, Package as PackageIcon } from "lucide-react"
+import {
+  Upload,
+  Trash2,
+  GripVertical,
+  Eye,
+  Star,
+  ImageIcon,
+  Plus,
+  Building2,
+  Package as PackageIcon,
+} from "lucide-react"
+import { UtensilsCrossed, Car, Map } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -433,13 +445,13 @@ export default function ProviderPhotosPage() {
       </div>
 
       {/* Tips Card */}
-      <Card className="border-blue-200 bg-blue-50/50 dark:border-blue-900 dark:bg-blue-950/20">
+      <Card className="border-primary/30 bg-accent">
         <CardContent className="py-4">
           <div className="flex items-start gap-4">
-            <ImageIcon className="h-5 w-5 text-blue-600" />
+            <ImageIcon className="h-5 w-5 text-primary" />
             <div>
-              <p className="font-medium text-blue-800 dark:text-blue-200">Photo Tips</p>
-              <p className="text-sm text-blue-700 dark:text-blue-300">
+              <p className="font-medium text-accent-foreground">Photo Tips</p>
+              <p className="text-sm text-accent-foreground">
                 Properties with 10+ high-quality photos receive 40% more bookings. Show your best rooms, amenities, and
                 unique features.
               </p>

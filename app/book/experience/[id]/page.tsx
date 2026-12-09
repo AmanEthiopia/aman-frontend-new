@@ -1,5 +1,11 @@
 "use client"
 
+import { PriceLines } from "@/components/shared/price"
+import { ConfirmationButton, PayAheadOption, usePayAhead } from "@/components/booking/guest-stay"
+import { useQuote } from "@/lib/hooks/use-quote"
+import { ethiopiaToday } from "@/lib/utils/offers"
+import { UsdNote } from "@/components/shared/usd-note"
+import { useMoney } from "@/lib/hooks/use-money"
 import { useEffect, useState } from "react"
 import { useParams, useSearchParams } from "next/navigation"
 import Link from "next/link"
@@ -23,25 +29,14 @@ import {
   type Departure,
 } from "@/lib/api/experiences"
 import { useAuth } from "@/contexts/auth-context"
+import { PrivateStayOption, usePrivateStay } from "@/components/booking/private-stay"
 import { APIError } from "@/lib/api/client"
 import { trackBookingRequest } from "@/lib/analytics"
 import { getMediaUrl } from "@/lib/utils/media"
 import { formatRating } from "@/lib/utils"
-import {
-  ArrowLeft,
-  CalendarDays,
-  Users,
-  AlertCircle,
-  CheckCircle,
-  MapPin,
-  Clock,
-  Minus,
-  Plus,
-  Star,
-  Shield,
-  Loader2,
-  AlertTriangle,
-} from "lucide-react"
+import { ArrowLeft, Users, AlertCircle, CheckCircle, Clock, Minus, Plus, Star } from "lucide-react"
+import { CalendarDays, MapPin, Shield, AlertTriangle } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import {
   Dialog,
   DialogContent,
@@ -50,16 +45,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
-
-function formatCurrency(amount: string | number, currency = "ETB"): string {
-  const num = typeof amount === "string" ? parseFloat(amount) : amount
-  return new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency,
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 2,
-  }).format(num)
-}
 
 function formatDate(dateStr: string) {
   return new Date(dateStr).toLocaleDateString("en-US", {
@@ -71,6 +56,7 @@ function formatDate(dateStr: string) {
 }
 
 export default function BookExperiencePage() {
+  const money = useMoney()
   const params = useParams()
   const searchParams = useSearchParams()
   const slug = params.id as string
@@ -84,11 +70,13 @@ export default function BookExperiencePage() {
   const [submitting, setSubmitting] = useState(false)
   const [success, setSuccess] = useState(false)
   const [bookingNumber, setBookingNumber] = useState<string | null>(null)
+  const [bookingId, setBookingId] = useState("")
   const [existingBookings, setExistingBookings] = useState<any[]>([])
   const [duplicateWarning, setDuplicateWarning] = useState<string | null>(null)
   // Flexible (no fixed departure) request: traveler proposes a preferred date.
   const [flexibleDate, setFlexibleDate] = useState("")
 
+  const privateStay = usePrivateStay()
   const [formData, setFormData] = useState({
     numAdults: 1,
     numChildren: 0,
@@ -136,11 +124,23 @@ export default function BookExperiencePage() {
   }, [slug, userProfile, departureId])
 
   const pricePerPerson = pkg ? parseFloat(pkg.price_per_person) : 0
-  const childPrice = pkg?.child_price ? parseFloat(pkg.child_price) : pricePerPerson * 0.5
+  const childPrice = pkg?.child_price ? parseFloat(pkg.child_price) : 0
   const adultTotal = pricePerPerson * formData.numAdults
   const childTotal = childPrice * formData.numChildren
-  const totalPrice = adultTotal + childTotal
-  const currency = pkg?.price_currency || "ETB"
+  const payAhead = usePayAhead(pkg?.offers)
+  const quote = useQuote(
+    pkg
+      ? {
+          kind: "trip",
+          listing_id: pkg.id,
+          date: departure?.start_date || flexibleDate || ethiopiaToday(),
+          adults: formData.numAdults,
+          children: formData.numChildren,
+          pay_ahead: payAhead.value,
+        }
+      : null,
+  )
+  const totalPrice = quote.price?.total ?? adultTotal + childTotal
 
   const maxSeats = departure?.available_seats ?? Infinity
   const totalPax = formData.numAdults + formData.numChildren
@@ -159,8 +159,12 @@ export default function BookExperiencePage() {
         guest_email: formData.guestEmail,
         guest_phone: formData.guestPhone || undefined,
         special_requests: formData.specialRequests || undefined,
+        is_private: privateStay.value,
+        expected_total: totalPrice,
+        pay_ahead: payAhead.value,
       })
       setBookingNumber(response.booking.booking_number)
+      setBookingId(response.booking.id)
       trackBookingRequest("experience")
       setSuccess(true)
     } catch (err) {
@@ -169,6 +173,7 @@ export default function BookExperiencePage() {
       } else {
         setError("Failed to create booking. Please try again.")
       }
+      quote.refresh()
     } finally {
       setSubmitting(false)
     }
@@ -204,7 +209,7 @@ export default function BookExperiencePage() {
       <div className="flex min-h-screen flex-col">
         <Header />
         <main className="flex-1 bg-muted/30">
-          <div className="container mx-auto px-4 py-8">
+          <div className="px-4 md:px-[5%] py-8">
             <Skeleton className="mb-6 h-8 w-48" />
             <div className="grid gap-8 lg:grid-cols-3">
               <Skeleton className="h-[600px] lg:col-span-2" />
@@ -212,7 +217,7 @@ export default function BookExperiencePage() {
             </div>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -222,7 +227,7 @@ export default function BookExperiencePage() {
       <div className="flex min-h-screen flex-col">
         <Header />
         <main className="flex-1 bg-muted/30">
-          <div className="container mx-auto px-4 py-12">
+          <div className="px-4 md:px-[5%] py-12">
             <Link href="/experiences" className="mb-6 flex items-center gap-2 text-primary hover:underline">
               <ArrowLeft className="h-4 w-4" />
               Back to Experiences
@@ -233,7 +238,7 @@ export default function BookExperiencePage() {
             </Alert>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -245,13 +250,13 @@ export default function BookExperiencePage() {
       <div className="flex min-h-screen flex-col">
         <Header />
         <main className="flex-1 bg-muted/30">
-          <div className="container mx-auto px-4 py-12">
+          <div className="px-4 md:px-[5%] py-12">
             <Card className="mx-auto max-w-lg">
               <CardContent className="pt-8 text-center">
-                <CheckCircle className="mx-auto h-16 w-16 text-green-500" />
-                <h1 className="mt-4 text-2xl font-bold">Booking Confirmed!</h1>
+                <CheckCircle className="mx-auto h-16 w-16 text-primary" />
+                <h1 className="mt-4 text-2xl font-bold">Booking Request Submitted!</h1>
                 <p className="mt-2 text-muted-foreground">
-                  Your booking for <strong>{pkg.title}</strong> has been submitted.
+                  Your booking for <strong>{pkg.title}</strong> has been sent to the organizer, who will confirm it.
                 </p>
                 {departure && (
                   <p className="mt-2 text-sm text-muted-foreground">
@@ -270,6 +275,7 @@ export default function BookExperiencePage() {
                   <Link href="/bookings">
                     <Button className="w-full">View My Bookings</Button>
                   </Link>
+                  <ConfirmationButton kind="trip" id={bookingId} className="w-full" />
                   <Link href="/experiences">
                     <Button variant="outline" className="w-full">
                       Explore More Experiences
@@ -280,7 +286,7 @@ export default function BookExperiencePage() {
             </Card>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -291,7 +297,7 @@ export default function BookExperiencePage() {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-1 bg-muted/30">
-        <div className="container mx-auto px-4 py-8">
+        <div className="px-4 md:px-[5%] py-8">
           <Link
             href={`/experiences/${pkg.slug}`}
             className="mb-6 inline-flex items-center gap-2 text-primary hover:underline"
@@ -355,7 +361,7 @@ export default function BookExperiencePage() {
                               {departure.available_seats} seats left
                             </Badge>
                           ) : (
-                            <Badge variant="outline" className="text-green-600 border-green-300">
+                            <Badge variant="outline" className="text-primary border-primary/30">
                               {departure.available_seats} seats available
                             </Badge>
                           )}
@@ -417,7 +423,7 @@ export default function BookExperiencePage() {
                             </Button>
                           </div>
                           <p className="mt-1 text-xs text-muted-foreground">
-                            {formatCurrency(pricePerPerson, currency)} per adult
+                            {money(pricePerPerson)} per adult
                           </p>
                         </Field>
 
@@ -448,7 +454,7 @@ export default function BookExperiencePage() {
                             </Button>
                           </div>
                           <p className="mt-1 text-xs text-muted-foreground">
-                            {formatCurrency(childPrice, currency)} per child
+                            {money(childPrice)} per child
                           </p>
                         </Field>
                       </div>
@@ -516,6 +522,8 @@ export default function BookExperiencePage() {
                           placeholder="Dietary requirements, accessibility needs, etc."
                         />
                       </Field>
+                      <PayAheadOption {...payAhead} isPrivate={privateStay.value} />
+                      <PrivateStayOption {...privateStay} />
                     </FieldGroup>
                   </CardContent>
                 </Card>
@@ -533,6 +541,7 @@ export default function BookExperiencePage() {
                   className="w-full"
                   disabled={
                     submitting ||
+                    quote.loading ||
                     !isAuthenticated ||
                     (!departure && !flexibleDate) ||
                     (departure ? totalPax > departure.available_seats : false)
@@ -544,7 +553,7 @@ export default function BookExperiencePage() {
                       Processing...
                     </>
                   ) : (
-                    `Confirm Booking — ${formatCurrency(totalPrice, currency)}`
+                    quote.loading ? "Confirm Booking" : `Confirm Booking — ${money(totalPrice)}`
                   )}
                 </Button>
 
@@ -610,19 +619,21 @@ export default function BookExperiencePage() {
                   {/* Price Breakdown */}
                   <div className="mt-6 space-y-2 border-t pt-4">
                     <div className="flex justify-between text-sm">
-                      <span>Adults ({formData.numAdults} × {formatCurrency(pricePerPerson, currency)})</span>
-                      <span>{formatCurrency(adultTotal, currency)}</span>
+                      <span>Adults ({formData.numAdults} × {money(pricePerPerson)})</span>
+                      <span>{money(adultTotal)}</span>
                     </div>
                     {formData.numChildren > 0 && (
                       <div className="flex justify-between text-sm">
-                        <span>Children ({formData.numChildren} × {formatCurrency(childPrice, currency)})</span>
-                        <span>{formatCurrency(childTotal, currency)}</span>
+                        <span>Children ({formData.numChildren} × {money(childPrice)})</span>
+                        <span>{money(childTotal)}</span>
                       </div>
                     )}
+                    <PriceLines price={quote.price} withNormal={false} />
                     <div className="flex justify-between border-t pt-2 text-lg font-bold">
                       <span>Total</span>
-                      <span>{formatCurrency(totalPrice, currency)}</span>
+                      <span>{quote.loading ? "…" : money(totalPrice)}</span>
                     </div>
+                    <UsdNote />
                   </div>
 
                   <div className="mt-6 flex items-center gap-2 text-xs text-muted-foreground">
@@ -636,7 +647,7 @@ export default function BookExperiencePage() {
         </div>
       </main>
       <FloatingAIAssistant />
-      <Footer />
+      <Footer className="mt-16 lg:mt-24" />
 
       {/* Duplicate booking warning */}
       <Dialog open={!!duplicateWarning} onOpenChange={(open) => { if (!open) setDuplicateWarning(null) }}>

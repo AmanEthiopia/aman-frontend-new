@@ -1,5 +1,6 @@
 "use client"
 
+import { useMoney } from "@/lib/hooks/use-money"
 import type React from "react"
 import { useEffect, useState } from "react"
 import { useParams } from "next/navigation"
@@ -17,20 +18,8 @@ import { APIError } from "@/lib/api/client"
 import { getMediaUrl } from "@/lib/utils/media"
 import { addRecentlyViewed } from "@/lib/utils/recently-viewed"
 import type { Attraction } from "@/lib/api/content"
-import {
-  MapPin,
-  Phone,
-  Mail,
-  Globe,
-  ArrowLeft,
-  Heart,
-  AlertCircle,
-  Clock,
-  DollarSign,
-  Users,
-  Star,
-  Sparkles,
-} from "lucide-react"
+import { Phone, Mail, ArrowLeft, AlertCircle, Clock, Banknote, Users, Star } from "lucide-react"
+import { Globe, Heart } from "@/components/brand/icons"
 import { Skeleton } from "@/components/ui/skeleton"
 import { useApp } from "@/lib/contexts/app-context"
 import { AddToItineraryButton } from "@/components/itinerary/add-to-itinerary-button"
@@ -39,6 +28,7 @@ import { LocationMap } from "@/components/location/location-map"
 import { ShareButton } from "@/components/shared/share-button"
 
 export default function AttractionDetailPage() {
+  const money = useMoney()
   const params = useParams()
   const slug = params.id as string
   const [attraction, setAttraction] = useState<Attraction | null>(null)
@@ -96,7 +86,7 @@ export default function AttractionDetailPage() {
       <div className="flex min-h-screen flex-col">
         <Header />
         <main className="flex-1">
-          <div className="container mx-auto px-4 py-8">
+          <div className="px-4 md:px-[5%] py-8">
             <Skeleton className="mb-4 h-6 w-32" />
             <Skeleton className="mb-4 h-[400px] w-full rounded-xl" />
             <div className="grid gap-8 lg:grid-cols-3">
@@ -105,7 +95,7 @@ export default function AttractionDetailPage() {
             </div>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -115,7 +105,7 @@ export default function AttractionDetailPage() {
       <div className="flex min-h-screen flex-col">
         <Header />
         <main className="flex-1">
-          <div className="container mx-auto px-4 py-12">
+          <div className="px-4 md:px-[5%] py-12">
             <Link href="/attractions" className="mb-6 flex items-center gap-2 text-primary hover:underline">
               <ArrowLeft className="h-4 w-4" />
               Back to Attractions
@@ -126,7 +116,7 @@ export default function AttractionDetailPage() {
             </Alert>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -139,7 +129,7 @@ export default function AttractionDetailPage() {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-1">
-        <div className="container mx-auto px-4 py-8">
+        <div className="px-4 md:px-[5%] py-8">
           {/* Breadcrumb */}
           <Link href="/attractions" className="mb-6 flex items-center gap-2 text-primary hover:underline">
             <ArrowLeft className="h-4 w-4" />
@@ -199,10 +189,10 @@ export default function AttractionDetailPage() {
                 {attraction.entry_fee && (
                   <Card>
                     <CardContent className="flex items-center gap-4 pt-6">
-                      <DollarSign className="h-8 w-8 text-primary" />
+                      <Banknote className="h-8 w-8 text-primary" />
                       <div>
                         <p className="text-sm text-muted-foreground">Entry Fee</p>
-                        <p className="text-lg font-semibold">{attraction.entry_fee}</p>
+                        <p className="text-lg font-semibold">{money(attraction.entry_fee)}</p>
                       </div>
                     </CardContent>
                   </Card>
@@ -232,7 +222,7 @@ export default function AttractionDetailPage() {
                     </div>
                     {attraction.rating && (
                       <div className="flex items-center gap-1">
-                        <Star className="h-5 w-5 fill-yellow-400 text-yellow-400" />
+                        <Star className="h-5 w-5 fill-adey text-adey" />
                         <span className="font-semibold">{attraction.rating}</span>
                       </div>
                     )}
@@ -262,8 +252,8 @@ export default function AttractionDetailPage() {
                   {attraction.entry_fee && (
                     <div className="mb-4 rounded-lg bg-muted/60 p-3 text-sm">
                       <p className="font-medium flex items-center gap-1.5">
-                        <DollarSign className="h-4 w-4 text-primary" />
-                        Entry Fee: {attraction.entry_fee}
+                        <Banknote className="h-4 w-4 text-primary" />
+                        Entry Fee: {money(attraction.entry_fee)}
                       </p>
                       <p className="mt-1 text-xs text-muted-foreground">
                         Payment or ticket may be required at the venue.
@@ -313,7 +303,7 @@ export default function AttractionDetailPage() {
         </div>
       </main>
       <FloatingAIAssistant />
-      <Footer />
+      <Footer className="mt-16 lg:mt-24" />
     </div>
   )
 }

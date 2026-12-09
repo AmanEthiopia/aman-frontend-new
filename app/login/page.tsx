@@ -4,16 +4,15 @@ import { Suspense } from "react"
 import { useState } from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { Header } from "@/components/ui/header"
-import { Footer } from "@/components/ui/footer"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { AuthShell } from "@/components/auth/auth-shell"
 import { Alert, AlertDescription } from "@/components/ui/alert"
 import { useAuth } from "@/contexts/auth-context"
 
-import { Mail, Lock, Loader2, Eye, EyeOff, AlertCircle, Info } from "lucide-react"
+import { Mail, Lock, Eye, EyeOff, AlertCircle, Info } from "lucide-react"
+import { BedLoader, Loader2 } from "@/components/brand/bed-loader"
 import { GoogleLogin, GoogleOAuthProvider } from "@react-oauth/google"
 import { friendlyError, actionError } from "@/lib/utils/errors"
 
@@ -89,16 +88,12 @@ function LoginForm() {
   }
 
   return (
-    <Card className="w-full max-w-md">
-      <CardHeader className="text-center">
-        <CardTitle className="text-2xl">Welcome Back</CardTitle>
-        <CardDescription>Sign in to your Alga Alle account</CardDescription>
-      </CardHeader>
-      <CardContent>
+    <AuthShell title="Your bed is ready. Sign in.">
+      <div>
         {showVerifyNotice && (
-          <Alert className="mb-4 border-blue-500 bg-blue-50 dark:bg-blue-950">
-            <Info className="h-4 w-4 text-blue-600" />
-            <AlertDescription className="text-blue-600">
+          <Alert className="mb-4 border-primary/30 bg-accent">
+            <Info className="h-4 w-4 text-primary" />
+            <AlertDescription className="text-primary">
               Please verify your email before logging in.{" "}
               <Link
                 href={`/verify-email?email=${encodeURIComponent(formData.email)}`}
@@ -165,7 +160,7 @@ function LoginForm() {
             <div className="w-full border-t border-border" />
           </div>
           <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-card px-2 text-muted-foreground">Or sign in with email</span>
+            <span className="bg-background px-2 text-muted-foreground">Or sign in with email</span>
           </div>
         </div>
 
@@ -217,7 +212,7 @@ function LoginForm() {
               </button>
             </div>
           </div>
-          <Button type="submit" className="w-full" disabled={authLoading || googleLoading}>
+          <Button type="submit" size="lg" className="w-full" disabled={authLoading || googleLoading}>
             {authLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -235,23 +230,17 @@ function LoginForm() {
             Sign up
           </Link>
         </p>
-      </CardContent>
-    </Card>
+      </div>
+    </AuthShell>
   )
 }
 
 export default function LoginPage() {
   return (
     <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
-      <div className="flex min-h-screen flex-col">
-        <Header />
-        <main className="flex flex-1 items-center justify-center px-4 py-12">
-          <Suspense fallback={<div>Loading...</div>}>
-            <LoginForm />
-          </Suspense>
-        </main>
-        <Footer />
-      </div>
+      <Suspense fallback={<div className="flex min-h-screen items-center justify-center text-primary"><BedLoader size={48} /></div>}>
+        <LoginForm />
+      </Suspense>
     </GoogleOAuthProvider>
   )
 }

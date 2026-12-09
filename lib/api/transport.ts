@@ -1,7 +1,6 @@
-import { apiFetch } from "./client"
+import { normalizeListing } from "@/lib/utils/money"
+import { apiFetch, API_BASE_URL, listHeaders } from "./client"
 import type { Transport } from "@/lib/types"
-
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "https://api.aman.yichalal.ai/api/v1"
 
 export interface TransportFilters {
   city?: string // Uses slug
@@ -35,9 +34,9 @@ export async function getTransportsPaginated(filters: TransportFilters = {}): Pr
   const url = `${API_BASE_URL}/drivers/${queryString ? `?${queryString}` : ""}`
 
   try {
-    const res = await fetch(url, { method: "GET", headers: { "Content-Type": "application/json" } })
+    const res = await fetch(url, { method: "GET", headers: await listHeaders() })
     if (!res.ok) return { count: 0, next: null, previous: null, results: [] }
-    const raw = await res.json()
+    const raw = normalizeListing(await res.json())
 
     if (raw.meta?.pagination) {
       const p = raw.meta.pagination

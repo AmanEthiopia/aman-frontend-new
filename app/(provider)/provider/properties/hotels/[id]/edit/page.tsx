@@ -3,15 +3,9 @@
 import { useState, useEffect, use } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import {
-  ArrowLeft,
-  Loader2,
-  Check,
-  Building2,
-  Clock,
-  MapPin,
-  Star,
-} from "lucide-react"
+import { ArrowLeft, Check, Building2, Clock, Star } from "lucide-react"
+import { MapPin } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -225,7 +219,7 @@ export default function EditHotelPage({ params }: { params: Promise<{ id: string
                       <SelectItem key={rating} value={String(rating)}>
                         <div className="flex items-center gap-1">
                           {Array.from({ length: rating }).map((_, i) => (
-                            <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                            <Star key={i} className="h-4 w-4 fill-adey text-adey" />
                           ))}
                           <span className="ml-2">{rating} Star</span>
                         </div>

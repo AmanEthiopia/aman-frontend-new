@@ -3,17 +3,9 @@
 import { useState, useEffect, use } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
-import {
-  ArrowLeft,
-  Loader2,
-  Check,
-  Car,
-  DollarSign,
-  MapPin,
-  Globe,
-  Plus,
-  X,
-} from "lucide-react"
+import { ArrowLeft, Check, Banknote, Plus } from "lucide-react"
+import { Car, MapPin, Globe, X } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -513,7 +505,7 @@ export default function EditDriverPage({ params }: { params: Promise<{ id: strin
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <DollarSign className="h-5 w-5" />
+              <Banknote className="h-5 w-5" />
               Pricing
             </CardTitle>
             <CardDescription>Leave blank for rates you don't offer</CardDescription>
@@ -521,7 +513,7 @@ export default function EditDriverPage({ params }: { params: Promise<{ id: strin
           <CardContent>
             <div className="grid gap-4 sm:grid-cols-3">
               <div className="space-y-2">
-                <Label htmlFor="price_per_km">Price per km ($)</Label>
+                <Label htmlFor="price_per_km">Price per km (ETB)</Label>
                 <Input
                   id="price_per_km"
                   type="number"
@@ -533,7 +525,7 @@ export default function EditDriverPage({ params }: { params: Promise<{ id: strin
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="price_per_hour">Price per hour ($)</Label>
+                <Label htmlFor="price_per_hour">Price per hour (ETB)</Label>
                 <Input
                   id="price_per_hour"
                   type="number"
@@ -545,7 +537,7 @@ export default function EditDriverPage({ params }: { params: Promise<{ id: strin
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="price_per_day">Price per day ($)</Label>
+                <Label htmlFor="price_per_day">Price per day (ETB)</Label>
                 <Input
                   id="price_per_day"
                   type="number"

@@ -1,5 +1,7 @@
 "use client"
 
+import { OfferList, Price } from "@/components/shared/price"
+import { useMoney } from "@/lib/hooks/use-money"
 import { useParams, useRouter } from "next/navigation"
 import { useEffect, useState } from "react"
 import Link from "next/link"
@@ -8,14 +10,24 @@ import { Footer } from "@/components/ui/footer"
 import { FloatingAIAssistant } from "@/components/ai/floating-assistant"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
+import { FeaturedBadge } from "@/components/shared/featured-badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
-import { 
-  ArrowLeft, Star, MapPin, Languages, Clock, Users, Shield, 
-  Camera, Car, Compass, Mountain, Mic, Sparkles, CheckCircle,
-  Calendar, DollarSign, Award, MessageSquare, ChevronLeft, ChevronRight
+import {
+  ArrowLeft,
+  Star,
+  Clock,
+  Users,
+  Mountain,
+  Mic,
+  CheckCircle,
+  Banknote,
+  Award,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react"
+import { MapPin, Languages, Shield, Camera, Car, Sparkles, Calendar, MessageSquare, User } from "@/components/brand/icons"
 import { ShareButton } from "@/components/shared/share-button"
 import {
   getGuideBySlug,
@@ -30,6 +42,7 @@ import { ReviewsSection } from "@/components/reviews/reviews-section"
 import { LocationMap } from "@/components/location/location-map"
 import { ContactDialog } from "@/components/messaging/contact-dialog"
 import { formatRating, toNumber } from "@/lib/utils"
+import { ReportButton } from "@/components/trust/report-button"
 
 const API_BASE = "https://api.aman.yichalal.ai"
 
@@ -41,7 +54,7 @@ function getMediaUrl(path: string | null | undefined): string {
 }
 
 const SERVICE_TYPE_ICONS: Record<GuideServiceType, React.ReactNode> = {
-  private_tour: <Compass className="h-5 w-5" />,
+  private_tour: <User className="h-5 w-5" />,
   group_tour: <Users className="h-5 w-5" />,
   driver: <Car className="h-5 w-5" />,
   photographer: <Camera className="h-5 w-5" />,
@@ -52,6 +65,7 @@ const SERVICE_TYPE_ICONS: Record<GuideServiceType, React.ReactNode> = {
 }
 
 export default function GuideDetailPage() {
+  const money = useMoney()
   const params = useParams()
   const router = useRouter()
   const slug = params.id as string
@@ -81,7 +95,7 @@ export default function GuideDetailPage() {
       <>
         <Header />
         <main className="min-h-screen bg-background">
-          <div className="container mx-auto px-4 py-8">
+          <div className="px-4 md:px-[5%] py-8">
             <Skeleton className="mb-6 h-8 w-32" />
             <div className="grid gap-8 lg:grid-cols-3">
               <div className="lg:col-span-2">
@@ -96,7 +110,7 @@ export default function GuideDetailPage() {
             </div>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </>
     )
   }
@@ -107,7 +121,7 @@ export default function GuideDetailPage() {
         <Header />
         <main className="flex min-h-screen items-center justify-center bg-background">
           <div className="text-center">
-            <Compass className="mx-auto mb-4 h-16 w-16 text-muted-foreground/50" />
+            <MapPin className="mx-auto mb-4 h-16 w-16 text-muted-foreground/50" />
             <h1 className="mb-2 text-2xl font-bold">Guide Not Found</h1>
             <p className="mb-4 text-muted-foreground">The guide you're looking for doesn't exist.</p>
             <Button onClick={() => router.push("/guides")}>
@@ -116,7 +130,7 @@ export default function GuideDetailPage() {
             </Button>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </>
     )
   }
@@ -129,7 +143,7 @@ export default function GuideDetailPage() {
     <>
       <Header />
       <main className="min-h-screen bg-background">
-        <div className="container mx-auto px-4 py-8">
+        <div className="px-4 md:px-[5%] py-8">
           {/* Back Button */}
           <Button variant="ghost" className="mb-6" onClick={() => router.back()}>
             <ArrowLeft className="mr-2 h-4 w-4" />
@@ -182,13 +196,14 @@ export default function GuideDetailPage() {
                 </div>
               ) : (
                 <div className="mb-6 flex aspect-video items-center justify-center rounded-xl bg-muted">
-                  <Compass className="h-16 w-16 text-muted-foreground/30" />
+                  <MapPin className="h-16 w-16 text-muted-foreground/30" />
                 </div>
               )}
 
               {/* Title & Badges */}
               <div className="mb-6">
                 <div className="mb-3 flex flex-wrap items-start gap-2">
+                  {guide.is_featured && <FeaturedBadge />}
                   {guide.is_verified && (
                     <Badge className="flex items-center gap-1 bg-primary">
                       <Shield className="h-3 w-3" />
@@ -283,7 +298,7 @@ export default function GuideDetailPage() {
                   <ul className="space-y-2">
                     {guide.certifications.map((cert, i) => (
                       <li key={i} className="flex items-center gap-2 text-muted-foreground">
-                        <CheckCircle className="h-4 w-4 text-green-500" />
+                        <CheckCircle className="h-4 w-4 text-primary" />
                         {cert}
                       </li>
                     ))}
@@ -306,7 +321,7 @@ export default function GuideDetailPage() {
                 <CardHeader>
                   <CardTitle className="flex items-center justify-between">
                     <span className="text-2xl font-bold">
-                      ${toNumber(guide.price).toFixed(0)}
+                      <Price amount={guide.price} offers={guide.offers} />
                       <span className="text-base font-normal text-muted-foreground">
                         /{PRICING_TYPE_LABELS[guide.pricing_type].replace("Per ", "").toLowerCase()}
                       </span>
@@ -314,6 +329,7 @@ export default function GuideDetailPage() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
+                  <OfferList offers={guide.offers} />
                   {/* Quick Info */}
                   <div className="space-y-3 text-sm">
                     <div className="flex items-center justify-between">
@@ -376,7 +392,7 @@ export default function GuideDetailPage() {
                   {guide.organizer && (
                     <div className="mt-4 flex items-center gap-3 rounded-lg bg-muted/50 p-3">
                       <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
-                        <Compass className="h-5 w-5 text-primary" />
+                        <MapPin className="h-5 w-5 text-primary" />
                       </div>
                       <div>
                         <p className="font-medium">{guide.organizer.name}</p>
@@ -408,11 +424,12 @@ export default function GuideDetailPage() {
                 averageRating={guide.average_rating ? parseFloat(guide.average_rating) : 0}
                 reviewCount={guide.review_count || 0}
               />
+              <ReportButton listingType="guide" listingId={guide.id} listingName={guide.title} className="mt-6 -ml-3" />
             </div>
           </div>
         </div>
       </main>
-      <Footer />
+      <Footer className="mt-16 lg:mt-24" />
       <FloatingAIAssistant />
     </>
   )

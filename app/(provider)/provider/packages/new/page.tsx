@@ -18,7 +18,8 @@ import {
 } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { createPackage, type PackageCategory } from "@/lib/api/experiences"
-import { ArrowLeft, AlertCircle, Loader2 } from "lucide-react"
+import { ArrowLeft, AlertCircle } from "lucide-react"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { useDuplicateGuard } from "@/components/provider/use-duplicate-guard"
 
 const CATEGORIES: { value: PackageCategory; label: string }[] = [
@@ -31,8 +32,6 @@ const CATEGORIES: { value: PackageCategory; label: string }[] = [
   { value: "spiritual", label: "Spiritual" },
   { value: "historical", label: "Historical" },
 ]
-
-const CURRENCIES = ["USD", "ETB", "EUR", "GBP"]
 
 export default function NewPackagePage() {
   const router = useRouter()
@@ -240,9 +239,9 @@ export default function NewPackagePage() {
               </CardHeader>
               <CardContent>
                 <FieldGroup>
-                  <div className="grid gap-4 sm:grid-cols-3">
+                  <div className="grid gap-4 sm:grid-cols-2">
                     <Field>
-                      <FieldLabel htmlFor="price_per_person">Price per Person *</FieldLabel>
+                      <FieldLabel htmlFor="price_per_person">Price per Person (ETB) *</FieldLabel>
                       <Input
                         id="price_per_person"
                         type="number"
@@ -251,29 +250,12 @@ export default function NewPackagePage() {
                         required
                         value={formData.price_per_person}
                         onChange={(e) => setFormData({ ...formData, price_per_person: e.target.value })}
-                        placeholder="450.00"
+                        placeholder="e.g., 45000"
                       />
                     </Field>
 
                     <Field>
-                      <FieldLabel>Currency</FieldLabel>
-                      <Select
-                        value={formData.price_currency}
-                        onValueChange={(value) => setFormData({ ...formData, price_currency: value })}
-                      >
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {CURRENCIES.map((curr) => (
-                            <SelectItem key={curr} value={curr}>{curr}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </Field>
-
-                    <Field>
-                      <FieldLabel htmlFor="child_price">Child Price</FieldLabel>
+                      <FieldLabel htmlFor="child_price">Child Price (ETB)</FieldLabel>
                       <Input
                         id="child_price"
                         type="number"
@@ -281,7 +263,7 @@ export default function NewPackagePage() {
                         step="0.01"
                         value={formData.child_price}
                         onChange={(e) => setFormData({ ...formData, child_price: e.target.value })}
-                        placeholder="250.00"
+                        placeholder="e.g., 25000"
                       />
                     </Field>
                   </div>

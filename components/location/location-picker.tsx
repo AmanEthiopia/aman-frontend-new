@@ -4,7 +4,9 @@ import { useState } from "react"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Button } from "@/components/ui/button"
-import { Loader2, MapPin, Navigation, X } from "lucide-react"
+import { Navigation } from "lucide-react"
+import { MapPin, X } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { toast } from "sonner"
 import {
   type Coords,

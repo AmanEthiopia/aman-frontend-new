@@ -1,5 +1,4 @@
-import { apiGet, apiPatch, apiPost, apiDelete, apiFetch, getToken } from "./client"
-import { getAuthCookie } from "@/lib/utils/cookies"
+import { apiGet, apiPatch, apiPost, apiDelete, apiFetch } from "./client"
 
 // ============================================================================
 // Types
@@ -36,6 +35,7 @@ export interface UserProfile {
     notif_email_marketing: boolean
     notif_push_bookings: boolean
     notif_push_messages: boolean
+    private_stays?: boolean
   }
   role: {
     is_provider: boolean
@@ -72,6 +72,7 @@ export interface UpdateProfilePayload {
   notif_email_marketing?: boolean
   notif_push_bookings?: boolean
   notif_push_messages?: boolean
+  private_stays?: boolean
 }
 
 // ============================================================================
@@ -198,24 +199,7 @@ export async function uploadProfilePhoto(file: File): Promise<{ profile_photo: s
   const formData = new FormData()
   formData.append("profile_photo", file)
 
-  const token = getAuthCookie() || getToken()
-  if (!token) throw new Error("Authentication required. Please sign in again.")
-
-  const response = await fetch("https://api.aman.yichalal.ai/api/v1/users/profile/photo/", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${token}` },
-    body: formData,
-  })
-
-  if (!response.ok) {
-    if (response.status === 401) throw new Error("Session expired. Please sign in again.")
-    const errorData = await response.json().catch(() => ({}))
-    throw new Error(errorData.message || errorData.detail || "Failed to upload profile photo")
-  }
-
-  const envelope = await response.json()
-  if (!envelope.success) throw new Error(envelope.message || "Upload failed")
-  return envelope.data
+  return apiFetch("/users/profile/photo/", { method: "POST", body: formData })
 }
 
 export async function deleteProfilePhoto(): Promise<void> {

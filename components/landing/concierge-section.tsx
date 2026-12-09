@@ -2,12 +2,13 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent } from "@/components/ui/card"
-import { CheckCircle2, Sparkles, ArrowRight } from "lucide-react"
+import { CheckCircle2 } from "lucide-react"
+import { Sparkles, ArrowRight } from "@/components/brand/icons"
 
 const premiumTiers = [
   {
     name: "Essential",
-    price: "$99",
+    price: "ETB 16,000",
     period: "one-time",
     badge: null,
     description: "For independent travelers who want a smoother Ethiopia experience.",
@@ -24,7 +25,7 @@ const premiumTiers = [
   },
   {
     name: "Business",
-    price: "$199",
+    price: "ETB 33,000",
     period: "one-time",
     badge: "Most Popular",
     description: "For business travelers, delegations, and frequent Ethiopia visitors.",
@@ -42,7 +43,7 @@ const premiumTiers = [
   },
   {
     name: "Executive",
-    price: "$299",
+    price: "ETB 49,000",
     period: "one-time",
     badge: "VIP",
     description: "White-glove service for executives, diplomats, and VIP delegations.",

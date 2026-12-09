@@ -64,7 +64,7 @@ export function ShareButton({ title, className, variant = "outline", iconOnly = 
           className="flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm transition-colors hover:bg-muted"
         >
           {copied
-            ? <Check className="h-4 w-4 text-green-500 flex-shrink-0" />
+            ? <Check className="h-4 w-4 text-primary flex-shrink-0" />
             : <Copy className="h-4 w-4 text-muted-foreground flex-shrink-0" />}
           {copied ? "Copied!" : "Copy link"}
         </button>

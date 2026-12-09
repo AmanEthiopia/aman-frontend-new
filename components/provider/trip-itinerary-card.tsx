@@ -7,16 +7,9 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Badge } from "@/components/ui/badge"
-import {
-  CalendarDays,
-  Clock,
-  ImagePlus,
-  Loader2,
-  MapPin,
-  Plus,
-  Trash2,
-  X,
-} from "lucide-react"
+import { Clock, ImagePlus, Plus, Trash2 } from "lucide-react"
+import { CalendarDays, MapPin, X } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { toast } from "sonner"
 import { getMediaUrl } from "@/lib/utils/media"
 import {

@@ -4,7 +4,7 @@ import { apiGet, apiPost } from "./client"
 // Types
 // ============================================================================
 
-export type RelatedToType = "hotel" | "restaurant" | "experience" | "booking" | "general" | "guide"
+export type RelatedToType = "hotel" | "restaurant" | "experience" | "booking" | "general" | "guide" | "driver" | "transport" | "trip"
 
 export interface MessageSender {
   id: string
@@ -175,13 +175,17 @@ export async function getFlaggedConversations(filters?: {
 
   try {
     const raw = await apiGet<any>(`/messages/admin/flagged/?${params.toString()}`)
-    return { data: raw?.results ?? raw?.data ?? [], count: raw?.count ?? 0 }
+    // The client unwraps the envelope, so a page arrives as the array itself
+    const data: Conversation[] = Array.isArray(raw) ? raw : raw?.results ?? raw?.data ?? []
+    return { data, count: raw?.count ?? data.length }
   } catch {
     return { data: [], count: 0 }
   }
 }
 
-export async function getAdminConversation(conversationId: string): Promise<ConversationDetail & { messages: Message[] }> {
+export async function getAdminConversation(
+  conversationId: string,
+): Promise<ConversationDetail & { messages: Message[]; flag_reason?: string }> {
   return apiGet(`/messages/admin/${conversationId}/`)
 }
 
@@ -201,6 +205,9 @@ export function getRelatedTypeLabel(type: RelatedToType): string {
     booking: "Booking",
     general: "General",
     guide: "Tour Guide",
+    driver: "Driver",
+    transport: "Transport",
+    trip: "Trip",
   }
   return labels[type] || type
 }
@@ -213,6 +220,9 @@ export function getRelatedTypeIcon(type: RelatedToType): string {
     booking: "Calendar",
     general: "MessageSquare",
     guide: "Map",
+    driver: "Car",
+    transport: "Car",
+    trip: "Compass",
   }
   return icons[type] || "MessageSquare"
 }

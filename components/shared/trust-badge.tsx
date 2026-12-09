@@ -1,4 +1,5 @@
-import { Shield, Users, DollarSign, CheckCircle, Info } from "lucide-react"
+import { Users, Banknote, CheckCircle, Info } from "lucide-react"
+import { Shield } from "@/components/brand/icons"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 
 interface TrustBadgeProps {
@@ -63,7 +64,7 @@ export function TrustBadge({ lastVerified, foreignTravelerCount, disputeFreeDays
           </div>
         )}
         <div className="flex items-center gap-2 text-xs text-muted-foreground">
-          <DollarSign className="h-3 w-3 text-primary" />
+          <Banknote className="h-3 w-3 text-primary" />
           Price within local fair range
         </div>
         {disputeFreeDays && disputeFreeDays > 60 && (

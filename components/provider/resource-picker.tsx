@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react"
 import { Input } from "@/components/ui/input"
-import { Loader2, MapPin, Search } from "lucide-react"
+import { MapPin, Search } from "@/components/brand/icons"
+import { Loader2 } from "@/components/brand/bed-loader"
 import { searchHotels } from "@/lib/api/hotels"
 import { getRestaurantsPaginated } from "@/lib/api/restaurants"
 import { getAttractions } from "@/lib/api/content"
