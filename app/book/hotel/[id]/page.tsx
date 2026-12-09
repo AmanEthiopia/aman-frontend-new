@@ -340,7 +340,7 @@ export default function BookHotelPage() {
       <div className="flex min-h-screen flex-col">
         <Header />
         <main className="flex-1">
-          <div className="container mx-auto px-4 py-8">
+          <div className="px-4 md:px-[5%] py-8">
             <Skeleton className="mb-8 h-8 w-48" />
             <div className="grid gap-8 lg:grid-cols-3">
               <div className="lg:col-span-2">
@@ -352,7 +352,7 @@ export default function BookHotelPage() {
             </div>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -362,14 +362,14 @@ export default function BookHotelPage() {
       <div className="flex min-h-screen flex-col">
         <Header />
         <main className="flex-1">
-          <div className="container mx-auto px-4 py-12 text-center">
+          <div className="px-4 md:px-[5%] py-12 text-center">
             <h1 className="mb-4 text-2xl font-bold">Hotel not found</h1>
             <Button asChild>
               <Link href="/hotels">Browse Hotels</Link>
             </Button>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -379,7 +379,7 @@ export default function BookHotelPage() {
       <div className="flex min-h-screen flex-col">
         <Header />
         <main className="flex-1">
-          <div className="container mx-auto px-4 py-12">
+          <div className="px-4 md:px-[5%] py-12">
             <div className="mx-auto max-w-lg text-center">
               <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-accent">
                 <CheckCircle className="h-10 w-10 text-primary" />
@@ -418,7 +418,7 @@ export default function BookHotelPage() {
             </div>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -429,7 +429,7 @@ export default function BookHotelPage() {
       <main className="flex-1">
         {/* Back Navigation */}
         <div className="border-b border-border bg-muted/30">
-          <div className="container mx-auto px-4 py-4">
+          <div className="px-4 md:px-[5%] py-4">
             <Link
               href={`/hotels/${hotel.slug || hotel.id}`}
               className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
@@ -441,7 +441,7 @@ export default function BookHotelPage() {
         </div>
 
         <section className="py-8">
-          <div className="container mx-auto px-4">
+          <div className="px-4 md:px-[5%]">
             <h1 className="mb-8 text-2xl font-bold md:text-3xl">Book Your Stay</h1>
 
             {!isAuthenticated && (
@@ -972,7 +972,7 @@ export default function BookHotelPage() {
           </div>
         </section>
       </main>
-      <Footer />
+      <Footer className="mt-16 lg:mt-24" />
       <FloatingAIAssistant />
 
       {/* Duplicate booking warning */}

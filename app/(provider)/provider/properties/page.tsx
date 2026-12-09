@@ -195,7 +195,7 @@ function PropertyCard({
         </div>
         {!property.is_active && (
           <div className="absolute right-2 top-2">
-            <Badge variant="secondary" className="bg-gray-900/70 text-white">
+            <Badge variant="secondary" className="bg-ink/70 text-white">
               Unpublished
             </Badge>
           </div>
@@ -246,7 +246,7 @@ function PropertyCard({
           <div className="mt-3 flex items-center gap-4 text-sm">
             {property.rating !== undefined && (
               <div className="flex items-center gap-1">
-                <Star className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                <Star className="h-4 w-4 fill-adey text-adey" />
                 <span className="font-medium">{formatRating(property.rating)}</span>
               </div>
             )}

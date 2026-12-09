@@ -4,6 +4,8 @@ import { useMemo, useRef, useState } from "react"
 import { Phone, Mail, ChevronRight, CreditCard, Building2 } from "lucide-react"
 import { Search, MessageSquare, Shield, Calendar, User, ArrowRight } from "@/components/brand/icons"
 import { Card, CardContent } from "@/components/ui/card"
+import { IconTile, PageHero } from "@/components/shared/page-blocks"
+import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
@@ -217,31 +219,30 @@ export default function HelpPage() {
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
-      <main className="flex-1 bg-muted/30">
-        {/* Hero + Search */}
-        <section className="bg-background py-16">
-          <div className="container">
-            <div className="mx-auto max-w-2xl text-center">
-              <h1 className="text-3xl font-bold">How can we help?</h1>
-              <p className="mt-2 text-muted-foreground">Search our help center or browse topics below</p>
-              <div className="relative mt-6">
-                <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  placeholder="Search for help (e.g. cancel booking, refund, verify)..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="h-12 pl-12 text-lg"
-                />
-              </div>
+      <main className="flex-1">
+        <PageHero
+          eyebrow="Help Center"
+          title="How can we help?"
+          actions={
+            <div className="relative w-full max-w-xl">
+              <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+              <Input
+                placeholder="Search for help (e.g. cancel booking, refund, verify)..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="h-14 rounded-full bg-card pl-12 text-base"
+              />
             </div>
-          </div>
-        </section>
+          }
+        >
+          <p>Search our help center or browse the topics below.</p>
+        </PageHero>
 
         {/* Search results */}
         {query ? (
-          <section className="py-12">
-            <div className="container">
-              <div className="mx-auto max-w-3xl">
+          <section className="pt-16">
+            <div className="px-4 md:px-[5%]">
+              <div className="max-w-3xl">
                 <h2 className="mb-6 text-xl font-semibold">
                   {searchResults.length} result{searchResults.length !== 1 ? "s" : ""} for &ldquo;{searchQuery}&rdquo;
                 </h2>
@@ -260,7 +261,7 @@ export default function HelpPage() {
                 ) : (
                   <Accordion type="single" collapsible className="space-y-2">
                     {searchResults.map((a, i) => (
-                      <AccordionItem key={i} value={`r-${i}`} className="rounded-lg border bg-background px-4">
+                      <AccordionItem key={i} value={`r-${i}`} className="rounded-2xl border-0 bg-muted px-5">
                         <AccordionTrigger className="text-left hover:no-underline">
                           <span className="flex items-center gap-2">
                             {a.q}
@@ -278,30 +279,31 @@ export default function HelpPage() {
         ) : (
           <>
             {/* Browse by topic */}
-            <section className="py-12">
-              <div className="container">
-                <h2 className="mb-6 text-xl font-semibold">Browse by topic</h2>
+            <section className="pt-16">
+              <div className="px-4 md:px-[5%]">
+                <h2 className="mb-6 text-3xl md:text-4xl">Browse by topic</h2>
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
                   {topics.map((topic) => {
                     const Icon = topic.icon
                     const isActive = topic.id === selectedTopic
                     return (
-                      <Card
+                      <button
+                        type="button"
                         key={topic.id}
                         onClick={() => selectTopic(topic.id)}
-                        className={`cursor-pointer transition-all hover:border-primary ${isActive ? "border-primary ring-1 ring-primary/30" : ""}`}
+                        aria-pressed={isActive}
+                        className={cn(
+                          "flex items-center gap-3 rounded-3xl p-4 text-left transition-colors",
+                          isActive ? "bg-forest text-white dark:bg-mint dark:text-forest" : "bg-muted hover:bg-mint-soft/60 dark:hover:bg-forest",
+                        )}
                       >
-                        <CardContent className="flex items-center gap-3 py-4">
-                          <div className="rounded-lg bg-primary/10 p-2">
-                            <Icon className="h-5 w-5 text-primary" />
-                          </div>
-                          <div className="min-w-0">
-                            <p className="font-medium">{topic.label}</p>
-                            <p className="text-sm text-muted-foreground">{topic.articles.length} articles</p>
-                          </div>
-                          <ChevronRight className={`ml-auto h-4 w-4 ${isActive ? "text-primary" : "text-muted-foreground"}`} />
-                        </CardContent>
-                      </Card>
+                        <IconTile icon={Icon} className="size-10 rounded-xl" />
+                        <span className="min-w-0">
+                          <span className="block font-semibold">{topic.label}</span>
+                          <span className={cn("text-sm", isActive ? "opacity-80" : "text-muted-foreground")}>{topic.articles.length} articles</span>
+                        </span>
+                        <ChevronRight className="ml-auto h-4 w-4 shrink-0 opacity-70" />
+                      </button>
                     )
                   })}
                 </div>
@@ -309,13 +311,11 @@ export default function HelpPage() {
             </section>
 
             {/* Selected topic articles */}
-            <section className="py-4 pb-12" ref={articlesRef}>
-              <div className="container">
-                <div className="mx-auto max-w-3xl">
+            <section className="scroll-mt-24 pt-10" ref={articlesRef}>
+              <div className="px-4 md:px-[5%]">
+                <div className="max-w-3xl">
                   <div className="mb-6 flex items-center gap-3">
-                    <div className="rounded-lg bg-primary/10 p-2">
-                      <activeTopic.icon className="h-5 w-5 text-primary" />
-                    </div>
+                    <IconTile icon={activeTopic.icon} />
                     <div>
                       <h2 className="text-xl font-semibold">{activeTopic.label}</h2>
                       <p className="text-sm text-muted-foreground">{activeTopic.blurb}</p>
@@ -323,7 +323,7 @@ export default function HelpPage() {
                   </div>
                   <Accordion type="single" collapsible className="space-y-2">
                     {activeTopic.articles.map((a, i) => (
-                      <AccordionItem key={i} value={`a-${i}`} className="rounded-lg border bg-background px-4">
+                      <AccordionItem key={i} value={`a-${i}`} className="rounded-2xl border-0 bg-muted px-5">
                         <AccordionTrigger className="text-left hover:no-underline">{a.q}</AccordionTrigger>
                         <AccordionContent className="text-muted-foreground">{a.a}</AccordionContent>
                       </AccordionItem>
@@ -336,13 +336,13 @@ export default function HelpPage() {
         )}
 
         {/* FAQs */}
-        <section id="faq" className="scroll-mt-20 py-12">
-          <div className="container">
-            <div className="mx-auto max-w-3xl">
-              <h2 className="mb-6 text-xl font-semibold">Frequently Asked Questions</h2>
+        <section id="faq" className="scroll-mt-20 pt-16">
+          <div className="px-4 md:px-[5%]">
+            <div className="max-w-3xl">
+              <h2 className="mb-6 text-3xl md:text-4xl">Frequently asked questions</h2>
               <Accordion type="single" collapsible className="space-y-2">
                 {faqs.map((faq, index) => (
-                  <AccordionItem key={index} value={`faq-${index}`} className="rounded-lg border bg-background px-4">
+                  <AccordionItem key={index} value={`faq-${index}`} className="rounded-2xl border-0 bg-muted px-5">
                     <AccordionTrigger className="text-left hover:no-underline">{faq.q}</AccordionTrigger>
                     <AccordionContent className="text-muted-foreground">{faq.a}</AccordionContent>
                   </AccordionItem>
@@ -353,31 +353,24 @@ export default function HelpPage() {
         </section>
 
         {/* Contact Options */}
-        <section className="py-12">
-          <div className="container">
-            <h2 className="mb-6 text-center text-xl font-semibold">Still need help?</h2>
-            <div className="mx-auto grid max-w-3xl gap-4 sm:grid-cols-3">
+        <section className="pt-16">
+          <div className="px-4 md:px-[5%]">
+            <h2 className="mb-6 text-3xl md:text-4xl">Still need help?</h2>
+            <div className="grid gap-6 sm:grid-cols-3">
               {/* Live chat -> Alga Alle AI */}
-              <Card>
-                <CardContent className="flex flex-col items-center py-6 text-center">
-                  <div className="mb-3 rounded-full bg-primary/10 p-3">
-                    <MessageSquare className="h-6 w-6 text-primary" />
-                  </div>
-                  <h3 className="font-semibold">Live Chat</h3>
+              <div className="flex flex-col items-start gap-1 rounded-3xl bg-muted p-6 md:p-8">
+                  <IconTile icon={MessageSquare} className="mb-3" />
+                  <h3 className="text-xl font-semibold">Live Chat</h3>
                   <p className="mt-1 text-sm text-muted-foreground">Ask the Alga Alle AI assistant</p>
                   <Button size="sm" className="mt-4" onClick={() => setIsAIAssistantOpen(true)}>
                     Start Chat
                   </Button>
-                </CardContent>
-              </Card>
+              </div>
 
               {/* Call us -> WhatsApp */}
-              <Card>
-                <CardContent className="flex flex-col items-center py-6 text-center">
-                  <div className="mb-3 rounded-full bg-primary/10 p-3">
-                    <Phone className="h-6 w-6 text-primary" />
-                  </div>
-                  <h3 className="font-semibold">Call / WhatsApp</h3>
+              <div className="flex flex-col items-start gap-1 rounded-3xl bg-muted p-6 md:p-8">
+                  <IconTile icon={Phone} className="mb-3" />
+                  <h3 className="text-xl font-semibold">Call / WhatsApp</h3>
                   <p className="mt-1 text-sm text-muted-foreground">Chat with us on WhatsApp</p>
                   <Button variant="outline" size="sm" className="mt-4 bg-transparent" asChild>
                     <a
@@ -388,16 +381,12 @@ export default function HelpPage() {
                       Message on WhatsApp
                     </a>
                   </Button>
-                </CardContent>
-              </Card>
+              </div>
 
               {/* Email -> contact/message form */}
-              <Card>
-                <CardContent className="flex flex-col items-center py-6 text-center">
-                  <div className="mb-3 rounded-full bg-primary/10 p-3">
-                    <Mail className="h-6 w-6 text-primary" />
-                  </div>
-                  <h3 className="font-semibold">Email</h3>
+              <div className="flex flex-col items-start gap-1 rounded-3xl bg-muted p-6 md:p-8">
+                  <IconTile icon={Mail} className="mb-3" />
+                  <h3 className="text-xl font-semibold">Email</h3>
                   <p className="mt-1 text-sm text-muted-foreground">We&apos;ll respond within 24h</p>
                   <Button variant="outline" size="sm" className="mt-4 bg-transparent" asChild>
                     <Link href="/contact">
@@ -405,10 +394,9 @@ export default function HelpPage() {
                       <ArrowRight className="ml-2 h-4 w-4" />
                     </Link>
                   </Button>
-                </CardContent>
-              </Card>
+              </div>
             </div>
-            <p className="mt-6 text-center text-sm text-muted-foreground">
+            <p className="mt-6 text-sm text-muted-foreground">
               Or email us directly at{" "}
               <a href={`mailto:${SUPPORT_EMAIL}`} className="text-primary hover:underline">
                 {SUPPORT_EMAIL}
@@ -417,7 +405,7 @@ export default function HelpPage() {
           </div>
         </section>
       </main>
-      <Footer />
+      <Footer className="mt-20 lg:mt-28" />
       <FloatingAIAssistant />
     </div>
   )

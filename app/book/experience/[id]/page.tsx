@@ -209,7 +209,7 @@ export default function BookExperiencePage() {
       <div className="flex min-h-screen flex-col">
         <Header />
         <main className="flex-1 bg-muted/30">
-          <div className="container mx-auto px-4 py-8">
+          <div className="px-4 md:px-[5%] py-8">
             <Skeleton className="mb-6 h-8 w-48" />
             <div className="grid gap-8 lg:grid-cols-3">
               <Skeleton className="h-[600px] lg:col-span-2" />
@@ -217,7 +217,7 @@ export default function BookExperiencePage() {
             </div>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -227,7 +227,7 @@ export default function BookExperiencePage() {
       <div className="flex min-h-screen flex-col">
         <Header />
         <main className="flex-1 bg-muted/30">
-          <div className="container mx-auto px-4 py-12">
+          <div className="px-4 md:px-[5%] py-12">
             <Link href="/experiences" className="mb-6 flex items-center gap-2 text-primary hover:underline">
               <ArrowLeft className="h-4 w-4" />
               Back to Experiences
@@ -238,7 +238,7 @@ export default function BookExperiencePage() {
             </Alert>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -250,7 +250,7 @@ export default function BookExperiencePage() {
       <div className="flex min-h-screen flex-col">
         <Header />
         <main className="flex-1 bg-muted/30">
-          <div className="container mx-auto px-4 py-12">
+          <div className="px-4 md:px-[5%] py-12">
             <Card className="mx-auto max-w-lg">
               <CardContent className="pt-8 text-center">
                 <CheckCircle className="mx-auto h-16 w-16 text-primary" />
@@ -286,7 +286,7 @@ export default function BookExperiencePage() {
             </Card>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -297,7 +297,7 @@ export default function BookExperiencePage() {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-1 bg-muted/30">
-        <div className="container mx-auto px-4 py-8">
+        <div className="px-4 md:px-[5%] py-8">
           <Link
             href={`/experiences/${pkg.slug}`}
             className="mb-6 inline-flex items-center gap-2 text-primary hover:underline"
@@ -647,7 +647,7 @@ export default function BookExperiencePage() {
         </div>
       </main>
       <FloatingAIAssistant />
-      <Footer />
+      <Footer className="mt-16 lg:mt-24" />
 
       {/* Duplicate booking warning */}
       <Dialog open={!!duplicateWarning} onOpenChange={(open) => { if (!open) setDuplicateWarning(null) }}>

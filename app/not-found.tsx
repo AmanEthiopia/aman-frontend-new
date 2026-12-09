@@ -33,7 +33,7 @@ export default function NotFound() {
           </Button>
         </div>
       </main>
-      <Footer />
+      <Footer className="mt-16 lg:mt-24" />
     </div>
   )
 }

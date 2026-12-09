@@ -80,7 +80,7 @@ function StarRating({
             className={cn(
               sizeClasses[size],
               (hoverRating || safeRating) >= star
-                ? "fill-yellow-400 text-yellow-400"
+                ? "fill-adey text-adey"
                 : "fill-muted text-muted"
             )}
           />
@@ -106,7 +106,7 @@ function RatingBreakdown({ reviews }: { reviews: Review[] }) {
       {distribution.map((item) => (
         <div key={item.rating} className="flex items-center gap-2">
           <span className="w-3 text-sm text-muted-foreground">{item.rating}</span>
-          <Star className="h-3 w-3 fill-yellow-400 text-yellow-400" />
+          <Star className="h-3 w-3 fill-adey text-adey" />
           <Progress value={item.percentage} className="h-2 flex-1" />
           <span className="w-8 text-right text-xs text-muted-foreground">{item.count}</span>
         </div>

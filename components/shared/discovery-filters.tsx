@@ -171,7 +171,7 @@ export function DiscoveryFilters({ basePath, additionalFilters }: DiscoveryFilte
   return (
     <>
       {/* Desktop Filters */}
-      <div className="hidden rounded-xl border border-border bg-card p-4 shadow-sm lg:block">
+      <div className="hidden rounded-3xl bg-muted p-5 lg:block [&_input]:border-0 [&_input]:bg-card [&_[data-slot=select-trigger]]:border-0 [&_[data-slot=select-trigger]]:bg-card">
         <FilterContent />
         {hasFilters && (
           <div className="mt-4 flex items-center justify-end">

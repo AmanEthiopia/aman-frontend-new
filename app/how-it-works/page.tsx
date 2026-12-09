@@ -1,5 +1,6 @@
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
+import { ForestBand, PageSection, cta } from "@/components/shared/page-blocks"
+import { cn } from "@/lib/utils"
 import { Footer } from "@/components/ui/footer"
 import { Header } from "@/components/ui/header"
 import { HowItWorksSection } from "@/components/landing/how-it-works-section"
@@ -15,37 +16,32 @@ export default function HowItWorksPage() {
       <Header />
       <main className="flex-1">
         <HowItWorksSection />
-        <section id="order" className="border-t border-border py-12">
-          <div className="container mx-auto max-w-3xl px-4">
-            <h2 className="text-2xl font-bold">How we choose what you see first</h2>
-            <ul className="mt-4 list-disc space-y-2 pl-5 text-muted-foreground">
-              <li>
-                <strong className="text-foreground">Featured</strong> listings come first. Their providers paid for that
-                place, and we accept only listings we verified. They always carry the &ldquo;Featured&rdquo; label.
-              </li>
-              <li>
-                After them come verified listings with the best guest ratings. Many good reviews count more than one
-                perfect score. If you&apos;re signed in, cities you saved or booked get a small lift.
-              </li>
-              <li>If you sort by price, rating or distance, payment changes nothing. The AI planner never looks at it.</li>
-            </ul>
-          </div>
-        </section>
-        <section className="border-t border-border py-12">
-          <div className="container mx-auto flex flex-col items-center gap-5 px-4 text-center">
-            <p className="text-muted-foreground">Still have a question, or want to list your own place?</p>
-            <div className="flex flex-wrap justify-center gap-3">
-              <Button asChild>
-                <Link href="/help">Visit the Help Center</Link>
-              </Button>
-              <Button asChild variant="outline">
-                <Link href="/host">How it works for hosts</Link>
-              </Button>
-            </div>
-          </div>
-        </section>
+        <PageSection id="order" title="How we choose what you see first" narrow>
+          <ul className="space-y-4 text-[17px] leading-relaxed text-muted-foreground">
+            <li>
+              <strong className="text-foreground">Featured</strong> listings come first. Their providers paid for that
+              place, and we accept only listings we verified. They always carry the &ldquo;Featured&rdquo; label.
+            </li>
+            <li>
+              After them come verified listings with the best guest ratings. Many good reviews count more than one
+              perfect score. If you&apos;re signed in, cities you saved or booked get a small lift.
+            </li>
+            <li>If you sort by price, rating or distance, payment changes nothing. The AI planner never looks at it.</li>
+          </ul>
+        </PageSection>
+        <ForestBand
+          title="Still have a question?"
+          actions={
+            <>
+              <Link href="/help" className={cn(cta.base, cta.light)}>Visit the Help Center</Link>
+              <Link href="/host" className={cn(cta.base, cta.outline)}>How it works for hosts</Link>
+            </>
+          }
+        >
+          Or want to list your own place? We&apos;re here to help.
+        </ForestBand>
       </main>
-      <Footer />
+      <Footer className="mt-20 lg:mt-28" />
     </div>
   )
 }

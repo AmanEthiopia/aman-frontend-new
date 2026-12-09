@@ -5,14 +5,12 @@ import type React from "react"
 import { useState } from "react"
 import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
-import { Header } from "@/components/ui/header"
-import { Footer } from "@/components/ui/footer"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { AuthShell } from "@/components/auth/auth-shell"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Mail, Lock, Eye, EyeOff, AlertCircle, CheckCircle, Clock } from "lucide-react"
+import { Mail, Lock, Eye, EyeOff, AlertCircle, Clock } from "lucide-react"
 import { Loader2 } from "@/components/brand/bed-loader"
 import { resetPassword } from "@/lib/api/auth"
 import { friendlyError } from "@/lib/utils/errors"
@@ -73,28 +71,19 @@ function ResetPasswordForm() {
 
   if (success) {
     return (
-      <Card className="w-full max-w-md">
-        <CardHeader className="text-center">
-          <CheckCircle className="mx-auto h-12 w-12 text-primary mb-4" />
-          <CardTitle className="text-2xl">Password Reset Successful!</CardTitle>
-          <CardDescription>You can now log in with your new password</CardDescription>
-        </CardHeader>
-        <CardContent className="text-center space-y-4">
+      <AuthShell title="Password changed." description="You can now log in with your new password">
+        <div className="space-y-4">
           <Button asChild className="w-full">
             <Link href={`/login?email=${encodeURIComponent(formData.email)}`}>Go to Login</Link>
           </Button>
-        </CardContent>
-      </Card>
+        </div>
+    </AuthShell>
     )
   }
 
   return (
-    <Card className="w-full max-w-md">
-      <CardHeader className="text-center">
-        <CardTitle className="text-2xl">Reset Password</CardTitle>
-        <CardDescription>Enter the code from your email and create a new password</CardDescription>
-      </CardHeader>
-      <CardContent>
+    <AuthShell title="Set a new password." description="Enter the code from your email and create a new password">
+      <div>
         {error && (
           <Alert variant="destructive" className="mb-4">
             <AlertCircle className="h-4 w-4" />
@@ -216,21 +205,15 @@ function ResetPasswordForm() {
             Back to Login
           </Link>
         </p>
-      </CardContent>
-    </Card>
+      </div>
+  </AuthShell>
   )
 }
 
 export default function ResetPasswordPage() {
   return (
-    <div className="flex min-h-screen flex-col">
-      <Header />
-      <main className="flex flex-1 items-center justify-center px-4 py-12">
-        <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<div className="min-h-screen bg-forest" />}>
           <ResetPasswordForm />
         </Suspense>
-      </main>
-      <Footer />
-    </div>
   )
 }

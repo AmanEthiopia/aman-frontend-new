@@ -164,7 +164,7 @@ export default function HotelDetailPage() {
       <div className="flex min-h-screen flex-col">
         <Header />
         <main className="flex-1">
-          <div className="container mx-auto px-4 py-8">
+          <div className="px-4 md:px-[5%] py-8">
             <Skeleton className="mb-4 h-6 w-32" />
             <Skeleton className="mb-4 h-[400px] w-full rounded-xl" />
             <div className="grid gap-8 lg:grid-cols-3">
@@ -179,7 +179,7 @@ export default function HotelDetailPage() {
             </div>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -189,7 +189,7 @@ export default function HotelDetailPage() {
       <div className="flex min-h-screen flex-col">
         <Header />
         <main className="flex-1">
-          <div className="container mx-auto px-4 py-8">
+          <div className="px-4 md:px-[5%] py-8">
             <Alert variant="destructive">
               <AlertCircle className="h-4 w-4" />
               <AlertDescription>{error || "Hotel not found"}</AlertDescription>
@@ -202,7 +202,7 @@ export default function HotelDetailPage() {
             </Button>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -221,7 +221,7 @@ export default function HotelDetailPage() {
       <main className="flex-1">
         {/* Back Navigation */}
         <div className="border-b border-border bg-muted/30">
-          <div className="container mx-auto flex items-center justify-between px-4 py-4">
+          <div className="flex items-center justify-between px-4 md:px-[5%] py-4">
             <Link
               href="/hotels"
               className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"
@@ -244,7 +244,7 @@ export default function HotelDetailPage() {
         </div>
 
         {/* Gallery */}
-        <section className="container mx-auto px-4 py-6">
+        <section className="px-4 md:px-[5%] py-6">
           {(() => {
             // Handle different image formats from API
             const images = hotel.images || hotel.photos || []
@@ -295,7 +295,7 @@ export default function HotelDetailPage() {
         </section>
 
         {/* Content */}
-        <section className="container mx-auto px-4 pb-12">
+        <section className="px-4 md:px-[5%] pb-12">
           <div className="grid gap-8 lg:grid-cols-3">
             {/* Main Content */}
             <div className="lg:col-span-2">
@@ -737,7 +737,7 @@ export default function HotelDetailPage() {
           </div>
         </section>
       </main>
-      <Footer />
+      <Footer className="mt-16 lg:mt-24" />
       <FloatingAIAssistant />
 
       {/* Room Detail Modal */}

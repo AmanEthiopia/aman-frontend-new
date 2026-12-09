@@ -277,7 +277,7 @@ export default function ExperienceDetailPage() {
       <div className="flex min-h-screen flex-col">
         <Header />
         <main className="flex-1">
-          <div className="container mx-auto px-4 py-8">
+          <div className="px-4 md:px-[5%] py-8">
             <Skeleton className="mb-4 h-6 w-32" />
             <Skeleton className="mb-4 h-[400px] w-full rounded-xl" />
             <div className="grid gap-8 lg:grid-cols-3">
@@ -286,7 +286,7 @@ export default function ExperienceDetailPage() {
             </div>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -296,7 +296,7 @@ export default function ExperienceDetailPage() {
       <div className="flex min-h-screen flex-col">
         <Header />
         <main className="flex-1">
-          <div className="container mx-auto px-4 py-12">
+          <div className="px-4 md:px-[5%] py-12">
             <Link href="/experiences" className="mb-6 flex items-center gap-2 text-primary hover:underline">
               <ArrowLeft className="h-4 w-4" />
               Back to Experiences
@@ -307,7 +307,7 @@ export default function ExperienceDetailPage() {
             </Alert>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -375,7 +375,7 @@ export default function ExperienceDetailPage() {
           </div>
         </div>
 
-        <div className="container mx-auto px-4 py-8">
+        <div className="px-4 md:px-[5%] py-8">
           <div className="grid gap-8 lg:grid-cols-3">
             {/* Left Column - Main Content */}
             <div className="lg:col-span-2">
@@ -693,7 +693,7 @@ export default function ExperienceDetailPage() {
         </div>
       </main>
       <FloatingAIAssistant />
-      <Footer />
+      <Footer className="mt-16 lg:mt-24" />
     </div>
   )
 }

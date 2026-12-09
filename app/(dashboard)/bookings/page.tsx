@@ -1290,7 +1290,7 @@ function GuideBookingCard({ booking, onCancel, onModified }: { booking: GuideBoo
     pending: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-400",
     confirmed: "bg-accent text-accent-foreground",
     rejected: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
-    cancelled: "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-400",
+    cancelled: "bg-muted text-muted-foreground",
     completed: "bg-accent text-accent-foreground",
     expired: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400",
     no_show: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",

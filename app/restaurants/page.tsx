@@ -1,5 +1,6 @@
 "use client"
 
+import { PageHero } from "@/components/shared/page-blocks"
 import { useMoney } from "@/lib/hooks/use-money"
 import { useEffect, useRef, useState, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
@@ -122,17 +123,12 @@ function RestaurantsContent() {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-1">
-        <section className="bg-gradient-to-b from-primary/5 to-background py-12">
-          <div className="container mx-auto px-4">
-            <h1 className="mb-2 text-3xl font-bold tracking-tight md:text-4xl">Restaurants</h1>
-            <p className="text-muted-foreground">
-              Discover verified restaurants and dining experiences across Ethiopia
-            </p>
-          </div>
-        </section>
+        <PageHero compact title="Restaurants">
+          <p>Restaurants and dining across Ethiopia, from coffee houses to fine dining.</p>
+        </PageHero>
 
         <section className="py-8">
-          <div className="container mx-auto px-4">
+          <div className="px-4 md:px-[5%]">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <DiscoveryFilters
                 basePath="/restaurants"
@@ -226,7 +222,7 @@ function RestaurantsContent() {
           </div>
         </section>
       </main>
-      <Footer />
+      <Footer className="mt-16 lg:mt-24" />
       <FloatingAIAssistant />
     </div>
   )
@@ -234,7 +230,7 @@ function RestaurantsContent() {
 
 export default function RestaurantsPage() {
   return (
-    <Suspense fallback={<div className="flex min-h-screen flex-col"><main className="flex-1 py-8"><div className="container mx-auto px-4"><RestaurantsLoading /></div></main></div>}>
+    <Suspense fallback={<div className="flex min-h-screen flex-col"><main className="flex-1 py-8"><div className="px-4 md:px-[5%]"><RestaurantsLoading /></div></main></div>}>
       <RestaurantsContent />
     </Suspense>
   )

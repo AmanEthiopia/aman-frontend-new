@@ -64,7 +64,7 @@ const itemTypeConfig: Record<ItemType, { icon: typeof Building2; color: string; 
   experience: { icon: Camera, color: "bg-accent text-primary", label: "Experience" },
   guide: { icon: Map, color: "bg-accent text-primary", label: "Guide" },
   transport: { icon: Car, color: "bg-accent text-primary", label: "Transport" },
-  custom: { icon: Calendar, color: "bg-gray-500/10 text-gray-600", label: "Custom" },
+  custom: { icon: Calendar, color: "bg-muted text-muted-foreground", label: "Custom" },
 }
 
 function ItineraryItemCard({

@@ -221,7 +221,7 @@ export default function BookGuidePage() {
             </div>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </>
     )
   }
@@ -241,7 +241,7 @@ export default function BookGuidePage() {
             </Button>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </>
     )
   }
@@ -271,7 +271,7 @@ export default function BookGuidePage() {
             </div>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </>
     )
   }
@@ -517,7 +517,7 @@ export default function BookGuidePage() {
           </div>
         </div>
       </main>
-      <Footer />
+      <Footer className="mt-16 lg:mt-24" />
 
       {/* Duplicate booking warning */}
       <Dialog open={!!duplicateWarning} onOpenChange={(open) => { if (!open) setDuplicateWarning(null) }}>

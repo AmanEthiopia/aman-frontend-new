@@ -94,7 +94,7 @@ export default function GuideDetailPage() {
       <>
         <Header />
         <main className="min-h-screen bg-background">
-          <div className="container mx-auto px-4 py-8">
+          <div className="px-4 md:px-[5%] py-8">
             <Skeleton className="mb-6 h-8 w-32" />
             <div className="grid gap-8 lg:grid-cols-3">
               <div className="lg:col-span-2">
@@ -109,7 +109,7 @@ export default function GuideDetailPage() {
             </div>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </>
     )
   }
@@ -129,7 +129,7 @@ export default function GuideDetailPage() {
             </Button>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </>
     )
   }
@@ -142,7 +142,7 @@ export default function GuideDetailPage() {
     <>
       <Header />
       <main className="min-h-screen bg-background">
-        <div className="container mx-auto px-4 py-8">
+        <div className="px-4 md:px-[5%] py-8">
           {/* Back Button */}
           <Button variant="ghost" className="mb-6" onClick={() => router.back()}>
             <ArrowLeft className="mr-2 h-4 w-4" />
@@ -427,7 +427,7 @@ export default function GuideDetailPage() {
           </div>
         </div>
       </main>
-      <Footer />
+      <Footer className="mt-16 lg:mt-24" />
       <FloatingAIAssistant />
     </>
   )

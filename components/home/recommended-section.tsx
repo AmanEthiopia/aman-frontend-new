@@ -95,7 +95,7 @@ export function RecommendedSection() {
                   <span className="truncate">{pick.city}</span>
                   {pick.reviews > 0 && (
                     <span className="flex shrink-0 items-center gap-1 text-foreground">
-                      <Star className="h-3 w-3 fill-amber-400 text-amber-400" aria-hidden />
+                      <Star className="h-3 w-3 fill-adey text-adey" aria-hidden />
                       {pick.rating.toFixed(1)}
                     </span>
                   )}

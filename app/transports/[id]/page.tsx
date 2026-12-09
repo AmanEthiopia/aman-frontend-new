@@ -72,7 +72,7 @@ export default function TransportDetailPage({ params }: { params: Promise<{ id: 
         <main className="flex flex-1 items-center justify-center">
           <Loader2 className="h-10 w-10 animate-spin text-primary" />
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -88,7 +88,7 @@ export default function TransportDetailPage({ params }: { params: Promise<{ id: 
             Go Back
           </Button>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -151,7 +151,7 @@ export default function TransportDetailPage({ params }: { params: Promise<{ id: 
         </div>
 
         {/* Content */}
-        <div className="container mx-auto px-4 py-8">
+        <div className="px-4 md:px-[5%] py-8">
           <div className="grid gap-8 lg:grid-cols-3">
             {/* Main */}
             <div className="space-y-6 lg:col-span-2">
@@ -299,7 +299,7 @@ export default function TransportDetailPage({ params }: { params: Promise<{ id: 
                               key={i}
                               className={`h-4 w-4 ${
                                 i < Math.round(rating)
-                                  ? "fill-yellow-400 text-yellow-400"
+                                  ? "fill-adey text-adey"
                                   : "text-muted-foreground"
                               }`}
                             />
@@ -409,7 +409,7 @@ export default function TransportDetailPage({ params }: { params: Promise<{ id: 
           </div>
         </div>
       </main>
-      <Footer />
+      <Footer className="mt-16 lg:mt-24" />
     </div>
   )
 }

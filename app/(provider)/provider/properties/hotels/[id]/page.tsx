@@ -1165,11 +1165,11 @@ export default function HotelDetailPage({ params }: { params: Promise<{ id: stri
               )}
               <div className="absolute left-4 top-4 flex gap-2">
                 <Badge className="bg-background/90 text-foreground">
-                  <Star className="mr-1 h-3 w-3 fill-yellow-400 text-yellow-400" />
+                  <Star className="mr-1 h-3 w-3 fill-adey text-adey" />
                   {hotel.star_rating} Star Hotel
                 </Badge>
                 {!hotel.is_active && (
-                  <Badge variant="secondary" className="bg-gray-900/70 text-white">
+                  <Badge variant="secondary" className="bg-ink/70 text-white">
                     Inactive
                   </Badge>
                 )}
@@ -1233,7 +1233,7 @@ export default function HotelDetailPage({ params }: { params: Promise<{ id: stri
                         key={i}
                         className={`h-4 w-4 ${
                           i < Math.round(hotel.rating || 0)
-                            ? "fill-yellow-400 text-yellow-400"
+                            ? "fill-adey text-adey"
                             : "text-muted-foreground"
                         }`}
                       />

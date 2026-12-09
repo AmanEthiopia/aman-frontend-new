@@ -73,7 +73,7 @@ function RatingInput({
                 className={cn(
                   "h-6 w-6 transition-colors",
                   isFilled
-                    ? "fill-yellow-400 text-yellow-400"
+                    ? "fill-adey text-adey"
                     : "text-muted-foreground/30 hover:text-yellow-400/50"
                 )}
               />

@@ -985,7 +985,7 @@ export default function PlannerPage() {
             </CardContent>
           </Card>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -994,7 +994,7 @@ export default function PlannerPage() {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-1">
-        <div className="container mx-auto px-4 py-8">
+        <div className="px-4 md:px-[5%] py-8">
           {stage !== "form" && (
             <Button variant="ghost" className="mb-6" onClick={() => setStage("form")}>
               <ArrowLeft className="mr-2 h-4 w-4" />
@@ -1015,7 +1015,7 @@ export default function PlannerPage() {
           )}
         </div>
       </main>
-      <Footer />
+      <Footer className="mt-16 lg:mt-24" />
     </div>
   )
 }

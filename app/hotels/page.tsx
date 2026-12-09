@@ -1,5 +1,6 @@
 "use client"
 
+import { PageHero } from "@/components/shared/page-blocks"
 import { Price } from "@/components/shared/price"
 import { useMoney } from "@/lib/hooks/use-money"
 import { useEffect, useRef, useState, Suspense } from "react"
@@ -130,15 +131,12 @@ function HotelsContent() {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-1">
-        <section className="bg-gradient-to-b from-primary/5 to-background py-12">
-          <div className="container mx-auto px-4">
-            <h1 className="mb-2 text-3xl font-bold tracking-tight md:text-4xl">Hotels & Stays</h1>
-            <p className="text-muted-foreground">Discover verified hotels across Ethiopia</p>
-          </div>
-        </section>
+        <PageHero compact title="Hotels &amp; Stays">
+          <p>Hotels, guesthouses and lodges across Ethiopia. Look for the Verified badge.</p>
+        </PageHero>
 
         <section className="py-8">
-          <div className="container mx-auto px-4">
+          <div className="px-4 md:px-[5%]">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <DiscoveryFilters basePath="/hotels" />
               <NearMeButton active={!!coords} onLocate={setCoords} className="shrink-0" />
@@ -237,7 +235,7 @@ function HotelsContent() {
           </div>
         </section>
       </main>
-      <Footer />
+      <Footer className="mt-16 lg:mt-24" />
       <FloatingAIAssistant />
     </div>
   )
@@ -245,7 +243,7 @@ function HotelsContent() {
 
 export default function HotelsPage() {
   return (
-    <Suspense fallback={<div className="flex min-h-screen flex-col"><main className="flex-1 py-8"><div className="container mx-auto px-4"><HotelsLoading /></div></main></div>}>
+    <Suspense fallback={<div className="flex min-h-screen flex-col"><main className="flex-1 py-8"><div className="px-4 md:px-[5%]"><HotelsLoading /></div></main></div>}>
       <HotelsContent />
     </Suspense>
   )

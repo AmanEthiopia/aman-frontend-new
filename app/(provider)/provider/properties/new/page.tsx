@@ -420,7 +420,7 @@ function HotelForm({
                     <SelectItem key={rating} value={String(rating)}>
                       <div className="flex items-center gap-1">
                         {Array.from({ length: rating }).map((_, i) => (
-                          <Star key={i} className="h-4 w-4 fill-yellow-400 text-yellow-400" />
+                          <Star key={i} className="h-4 w-4 fill-adey text-adey" />
                         ))}
                         <span className="ml-2">{rating} Star</span>
                       </div>

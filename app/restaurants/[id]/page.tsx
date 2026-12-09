@@ -494,7 +494,7 @@ export default function RestaurantDetailPage() {
       <div className="flex min-h-screen flex-col">
         <Header />
         <main className="flex-1">
-          <div className="container mx-auto px-4 py-8">
+          <div className="px-4 md:px-[5%] py-8">
             <Skeleton className="mb-4 h-6 w-32" />
             <Skeleton className="mb-4 h-[400px] w-full rounded-xl" />
             <div className="grid gap-8 lg:grid-cols-3">
@@ -503,7 +503,7 @@ export default function RestaurantDetailPage() {
             </div>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -513,7 +513,7 @@ export default function RestaurantDetailPage() {
       <div className="flex min-h-screen flex-col">
         <Header />
         <main className="flex-1">
-          <div className="container mx-auto px-4 py-12">
+          <div className="px-4 md:px-[5%] py-12">
             <Link href="/restaurants" className="mb-6 flex items-center gap-2 text-primary hover:underline">
               <ArrowLeft className="h-4 w-4" />
               Back to Restaurants
@@ -524,7 +524,7 @@ export default function RestaurantDetailPage() {
             </Alert>
           </div>
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -543,7 +543,7 @@ export default function RestaurantDetailPage() {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-1">
-        <div className="container mx-auto px-4 py-8">
+        <div className="px-4 md:px-[5%] py-8">
           {/* Back link */}
           <Link href="/restaurants" className="mb-6 flex items-center gap-2 text-primary hover:underline">
             <ArrowLeft className="h-4 w-4" />
@@ -572,7 +572,7 @@ export default function RestaurantDetailPage() {
                 )}
                 {rating !== undefined && (
                   <span className="flex items-center gap-1">
-                    <Star className="h-3.5 w-3.5 fill-yellow-400 text-yellow-400" />
+                    <Star className="h-3.5 w-3.5 fill-adey text-adey" />
                     {rating.toFixed(1)}
                     {restaurant.review_count ? ` (${restaurant.review_count})` : ""}
                   </span>
@@ -817,7 +817,7 @@ export default function RestaurantDetailPage() {
         </div>
       </main>
       <FloatingAIAssistant />
-      <Footer />
+      <Footer className="mt-16 lg:mt-24" />
     </div>
   )
 }

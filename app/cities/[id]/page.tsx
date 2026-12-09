@@ -122,7 +122,7 @@ export default function CityDetailPage() {
         <main className="flex flex-1 items-center justify-center">
           <Loader2 className="h-8 w-8 animate-spin text-primary" />
         </main>
-        <Footer />
+        <Footer className="mt-16 lg:mt-24" />
       </div>
     )
   }
@@ -208,7 +208,7 @@ export default function CityDetailPage() {
 
         {/* Content */}
         <section className="py-12">
-          <div className="container mx-auto px-4">
+          <div className="px-4 md:px-[5%]">
             <Tabs defaultValue="attractions" className="w-full">
               <TabsList className="mb-8 grid w-full grid-cols-4 lg:w-[500px]">
                 <TabsTrigger value="attractions" className="gap-2">
@@ -345,7 +345,7 @@ export default function CityDetailPage() {
 
         {/* Safety Info */}
         <section className="bg-muted/30 py-12">
-          <div className="container mx-auto px-4">
+          <div className="px-4 md:px-[5%]">
             <h2 className="mb-6 text-2xl font-bold">Safety Information</h2>
             {safetyInfo.length > 0 ? (
               <div className="grid gap-4 md:grid-cols-2">
@@ -419,7 +419,7 @@ export default function CityDetailPage() {
 
         {/* City Reviews */}
         <section className="py-12">
-          <div className="container mx-auto px-4">
+          <div className="px-4 md:px-[5%]">
             <ReviewsSection
               contentType="city"
               contentId={city.id}
@@ -429,7 +429,7 @@ export default function CityDetailPage() {
           </div>
         </section>
       </main>
-      <Footer />
+      <Footer className="mt-16 lg:mt-24" />
       <FloatingAIAssistant />
     </div>
   )

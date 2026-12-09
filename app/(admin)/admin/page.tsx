@@ -115,7 +115,7 @@ const statusColors: Record<string, string> = {
 const priorityColors: Record<string, string> = {
   high: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-500",
   medium: "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-500",
-  low: "bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-500",
+  low: "bg-muted text-muted-foreground",
 }
 
 export default function AdminDashboardPage() {

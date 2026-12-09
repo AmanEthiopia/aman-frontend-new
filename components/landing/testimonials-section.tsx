@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { Card, CardContent } from "@/components/ui/card"
+import { PageHero } from "@/components/shared/page-blocks"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -73,38 +74,29 @@ export function TestimonialsSection() {
   }
 
   return (
-    <section className="py-20 bg-muted/30">
-      <div className="container mx-auto px-4">
-        {/* Heading */}
-        <div className="mx-auto max-w-3xl text-center">
-          <span className="mb-4 inline-block rounded-full bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary">
-            Testimonials
-          </span>
-          <h1 className="mb-4 text-3xl font-bold tracking-tight md:text-4xl">
-            What Travelers Say
-          </h1>
-          <p className="text-lg text-muted-foreground">
-            Reviews from people who traveled in Ethiopia with Alga Alle
-          </p>
-        </div>
-
+    <>
+      <PageHero eyebrow="Testimonials" title="What travelers say">
+        <p className="text-muted-foreground">Reviews from people who traveled in Ethiopia with Alga Alle.</p>
+      </PageHero>
+    <section className="pt-12 px-4 md:px-[5%]">
+      <div>
         {testimonials?.length === 0 && (
-          <p className="mx-auto mt-10 max-w-md rounded-xl border border-dashed border-border p-6 text-center text-muted-foreground">
+          <p className="max-w-md rounded-3xl bg-muted p-6 text-muted-foreground">
             No testimonials yet. If you have traveled with us, yours could be the first.
           </p>
         )}
         {testimonials && testimonials.length > 0 && (
-          <div className="mx-auto mt-12 grid max-w-6xl gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {testimonials.map((t, i) => (
-              <Card key={i} className="shadow-sm">
-                <CardContent className="p-6">
+              <Card key={i} className="gap-0 rounded-3xl border-0 bg-muted py-0 shadow-none">
+                <CardContent className="p-6 md:p-8">
                   <Quote className="mb-3 h-7 w-7 text-primary/20" />
-                  <p className="mb-4 text-sm leading-relaxed text-muted-foreground">{t.content}</p>
+                  <p className="mb-4 leading-relaxed">{t.content}</p>
                   <div className="mb-3 flex gap-0.5" role="img" aria-label={`${t.rating} out of 5 stars`}>
                     {[...Array(5)].map((_, j) => (
                       <Star
                         key={j}
-                        className={`h-4 w-4 ${j < t.rating ? "fill-primary text-primary" : "text-muted-foreground/30"}`}
+                        className={`h-4 w-4 ${j < t.rating ? "fill-adey text-adey" : "text-muted-foreground/30"}`}
                       />
                     ))}
                   </div>
@@ -117,19 +109,19 @@ export function TestimonialsSection() {
         )}
 
         {/* ── Submission form ── */}
-        <div className="mx-auto mt-16 max-w-xl">
-          <div className="mb-6 text-center">
-            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-              <MessageSquarePlus className="h-6 w-6 text-primary" />
+        <div className="mt-16 max-w-xl lg:mt-20">
+          <div className="mb-6">
+            <div className="mb-4 flex size-12 items-center justify-center rounded-[14px] bg-[#2A8836]">
+              <MessageSquarePlus className="size-6 text-white" />
             </div>
-            <h3 className="text-xl font-semibold">Share your experience</h3>
-            <p className="mt-1 text-sm text-muted-foreground">
+            <h2 className="text-3xl leading-tight md:text-4xl">Share your experience</h2>
+            <p className="mt-2 text-[17px] text-muted-foreground">
               Help other travelers discover Ethiopia with confidence
             </p>
           </div>
 
           {submitted ? (
-            <Card className="border-primary/20">
+            <Card className="rounded-3xl border-0 bg-muted shadow-none">
               <CardContent className="py-10 text-center">
                 <CheckCircle2 className="mx-auto mb-4 h-12 w-12 text-primary" />
                 <h4 className="mb-2 text-lg font-semibold">Thank you!</h4>
@@ -142,7 +134,7 @@ export function TestimonialsSection() {
               </CardContent>
             </Card>
           ) : (
-            <Card>
+            <Card className="rounded-3xl border-0 bg-muted shadow-none [&_input]:bg-card [&_textarea]:bg-card">
               <CardContent className="pt-6">
                 <form onSubmit={handleSubmit} className="space-y-4">
                   {/* Star rating */}
@@ -163,7 +155,7 @@ export function TestimonialsSection() {
                           <Star
                             className={`h-8 w-8 transition-colors ${
                               s <= (hovered || rating)
-                                ? "fill-primary text-primary"
+                                ? "fill-adey text-adey"
                                 : "text-muted-foreground/40"
                             }`}
                           />
@@ -233,5 +225,6 @@ export function TestimonialsSection() {
         </div>
       </div>
     </section>
+    </>
   )
 }

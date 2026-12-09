@@ -56,7 +56,7 @@ function StarRating({ rating }: { rating: number | string }) {
           key={i}
           className={cn(
             "h-4 w-4",
-            i < numRating ? "fill-yellow-400 text-yellow-400" : "text-muted-foreground/30"
+            i < numRating ? "fill-adey text-adey" : "text-muted-foreground/30"
           )}
         />
       ))}

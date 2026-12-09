@@ -1,5 +1,6 @@
 "use client"
 
+import { PageHero } from "@/components/shared/page-blocks"
 import { useEffect, useState, useCallback, useRef } from "react"
 import Link from "next/link"
 import { AlertCircle } from "lucide-react"
@@ -130,37 +131,33 @@ export default function CitiesPage() {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-1">
-        <section className="bg-gradient-to-b from-primary/5 to-background py-12">
-          <div className="container mx-auto px-4">
-            <div className="flex items-end justify-between mb-6">
-              <div>
-                <h1 className="mb-2 text-3xl font-bold tracking-tight md:text-4xl">Explore Ethiopian Cities</h1>
-                <p className="text-muted-foreground">
-                  Discover hotels, restaurants, guides, and experiences in Ethiopia&apos;s most popular destinations
-                </p>
-              </div>
-              {!loading && cities.length > 0 && (
-                <Button variant="outline" size="sm" onClick={reshuffle} className="shrink-0">
+        <PageHero
+          compact
+          title="Explore Ethiopian cities"
+          actions={
+            !loading && cities.length > 0 && (
+              <>
+                <div className="relative w-full max-w-md">
+                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    placeholder="Search cities..."
+                    value={query}
+                    onChange={(e) => setQuery(e.target.value)}
+                    className="h-11 rounded-full bg-card pl-9"
+                  />
+                </div>
+                <Button variant="outline" onClick={reshuffle} className="h-11 rounded-full bg-card">
                   Shuffle
                 </Button>
-              )}
-            </div>
-            {!loading && cities.length > 0 && (
-              <div className="relative max-w-md">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  placeholder="Search cities..."
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  className="pl-9"
-                />
-              </div>
-            )}
-          </div>
-        </section>
+              </>
+            )
+          }
+        >
+          <p>Hotels, restaurants, guides and experiences in Ethiopia&apos;s most popular destinations.</p>
+        </PageHero>
 
         <section className="py-12">
-          <div className="container mx-auto px-4">
+          <div className="px-4 md:px-[5%]">
             {loading ? (
               <div className="flex min-h-[400px] items-center justify-center">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -212,7 +209,7 @@ export default function CitiesPage() {
           </div>
         </section>
       </main>
-      <Footer />
+      <Footer className="mt-16 lg:mt-24" />
       <FloatingAIAssistant />
     </div>
   )

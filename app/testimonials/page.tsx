@@ -14,7 +14,7 @@ export default function TestimonialsPage() {
       <main className="flex-1">
         <TestimonialsSection />
       </main>
-      <Footer />
+      <Footer className="mt-20 lg:mt-28" />
     </div>
   )
 }

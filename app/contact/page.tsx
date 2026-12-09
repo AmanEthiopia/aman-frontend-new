@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { Header } from "@/components/ui/header"
 import { Footer } from "@/components/ui/footer"
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { PageHero, PageSection } from "@/components/shared/page-blocks"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -42,60 +42,37 @@ export default function ContactPage() {
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-1">
-        <section className="bg-gradient-to-b from-primary/5 to-background py-12">
-          <div className="container mx-auto max-w-2xl px-4 text-center">
-            <h1 className="text-3xl font-bold md:text-4xl">Contact Us</h1>
-            <p className="mt-3 text-muted-foreground">
-              Questions, feedback, or help with a booking — we respond within 24 hours.
-            </p>
-          </div>
-        </section>
-
-        <section className="py-12">
-          <div className="container mx-auto grid max-w-4xl gap-8 px-4 md:grid-cols-3">
-            {/* Direct channels */}
-            <div className="space-y-4">
-              <div className="flex items-start gap-3">
-                <Phone className="mt-0.5 h-5 w-5 text-primary" />
-                <div>
-                  <p className="font-medium">24/7 Support</p>
-                  <a href="tel:+251708029422" className="text-sm text-muted-foreground hover:text-foreground">
-                    +251 708 029 422
-                  </a>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <Mail className="mt-0.5 h-5 w-5 text-primary" />
-                <div>
-                  <p className="font-medium">Email</p>
-                  <a href="mailto:team@yichalal.ai" className="text-sm text-muted-foreground hover:text-foreground">
-                    team@yichalal.ai
-                  </a>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <MessageCircle className="mt-0.5 h-5 w-5 text-[#25D366]" />
-                <div>
-                  <p className="font-medium">WhatsApp</p>
-                  <a
-                    href="https://wa.me/251708029422"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-sm text-muted-foreground hover:text-foreground"
-                  >
-                    +251 708 029 422
-                  </a>
-                </div>
-              </div>
+        <PageHero
+          eyebrow="Contact"
+          title="Talk to the Alga Alle team."
+          aside={
+            <div className="flex w-full flex-col justify-center gap-1 rounded-3xl bg-forest p-4 text-white md:p-6">
+              <a href="tel:+251708029422" className="flex items-start gap-3 rounded-2xl p-3 transition-colors hover:bg-white/10">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#2A8836]"><Phone className="size-5" /></span>
+                <span><span className="block font-semibold">24/7 support</span><span className="text-mint-soft">+251 708 029 422</span></span>
+              </a>
+              <a href="mailto:team@yichalal.ai" className="flex items-start gap-3 rounded-2xl p-3 transition-colors hover:bg-white/10">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#2A8836]"><Mail className="size-5" /></span>
+                <span><span className="block font-semibold">Email</span><span className="text-mint-soft">team@yichalal.ai</span></span>
+              </a>
+              <a href="https://wa.me/251708029422" target="_blank" rel="noopener noreferrer" className="flex items-start gap-3 rounded-2xl p-3 transition-colors hover:bg-white/10">
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-[#2A8836]"><MessageCircle className="size-5" /></span>
+                <span><span className="block font-semibold">WhatsApp</span><span className="text-mint-soft">+251 708 029 422</span></span>
+              </a>
             </div>
+          }
+        >
+          <p>Questions, feedback, or help with a booking: we respond within 24 hours.</p>
+        </PageHero>
 
+        <PageSection>
+          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+            <div className="flex flex-col gap-3">
+              <h2 className="text-3xl leading-tight md:text-4xl">Send us a message</h2>
+              <p className="text-[17px] leading-relaxed text-muted-foreground">It lands directly in the founders&apos; inboxes.</p>
+            </div>
             {/* Form */}
-            <Card className="md:col-span-2">
-              <CardHeader>
-                <CardTitle>Send us a message</CardTitle>
-                <CardDescription>It lands directly in the founders&apos; inboxes.</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
+            <div className="space-y-4 rounded-3xl bg-muted p-6 md:p-8 [&_input]:bg-card [&_textarea]:bg-card">
                 {submitted ? (
                   <div className="py-8 text-center">
                     <CheckCircle2 className="mx-auto mb-3 h-10 w-10 text-primary" />
@@ -160,12 +137,11 @@ export default function ContactPage() {
                     </Button>
                   </>
                 )}
-              </CardContent>
-            </Card>
+            </div>
           </div>
-        </section>
+        </PageSection>
       </main>
-      <Footer />
+      <Footer className="mt-20 lg:mt-28" />
     </div>
   )
 }

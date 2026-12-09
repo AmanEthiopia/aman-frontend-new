@@ -144,7 +144,7 @@ export default function HotelBookingDetailPage() {
           {(booking.hotel?.star_rating ?? 0) > 0 && (
             <div className="mt-1 flex items-center gap-1">
               {Array.from({ length: booking.hotel!.star_rating! }).map((_, i) => (
-                <Star key={i} className="h-3.5 w-3.5 fill-yellow-400 text-yellow-400" />
+                <Star key={i} className="h-3.5 w-3.5 fill-adey text-adey" />
               ))}
             </div>
           )}

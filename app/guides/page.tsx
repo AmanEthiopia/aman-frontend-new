@@ -15,8 +15,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Skeleton } from "@/components/ui/skeleton"
-import { Star, Clock, Users, Mountain, Mic, ChevronRight, CheckCircle, Award } from "lucide-react"
-import { Search, MapPin, Languages, Shield, Camera, Car, Sparkles, Globe, User } from "@/components/brand/icons"
+import { Star, Clock, Users, Mountain, Mic, ChevronRight } from "lucide-react"
+import { Search, MapPin, Languages, Shield, Camera, Car, Sparkles, User } from "@/components/brand/icons"
 import {
   searchGuides,
   type Guide,
@@ -27,6 +27,7 @@ import {
 } from "@/lib/api/guides"
 import { getCities, type City } from "@/lib/api/content"
 import { SafeCardImage } from "@/components/ui/safe-image"
+import { PageHero } from "@/components/shared/page-blocks"
 import { formatRating, toNumber } from "@/lib/utils"
 import { WishlistButton } from "@/components/wishlist-button"
 import { toast } from "sonner"
@@ -199,7 +200,7 @@ function GuideCard({ guide }: { guide: Guide }) {
 
           <div className="flex items-center justify-between border-t pt-3">
             <div className="flex items-center gap-1">
-              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+              <Star className="h-3.5 w-3.5 fill-adey text-adey" />
               <span className="text-sm font-semibold">{formatRating(guide.average_rating)}</span>
               <span className="text-xs text-muted-foreground">({guide.review_count || 0})</span>
             </div>
@@ -288,61 +289,31 @@ function GuidesContent() {
 
   return (
     <main className="min-h-screen bg-background">
-      {/* ─── Hero Banner ─── (matches the Premium Concierge pitch tone) */}
-      <section className="relative overflow-hidden bg-primary py-16 text-primary-foreground">
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute inset-0 bg-[url('/abstract-geometric-pattern.png')] bg-cover bg-center" />
-        </div>
-        <div className="relative container mx-auto px-4 text-center">
-          <Badge variant="secondary" className="mb-4 bg-white/10 text-primary-foreground border-white/20 backdrop-blur">
-            <Shield className="mr-1.5 h-3.5 w-3.5" />
-            Verified Local Experts
-          </Badge>
-          <h1 className="mb-4 text-4xl font-bold tracking-tight md:text-5xl lg:text-6xl">
-            Find Your Perfect{" "}
-            <span className="text-secondary">Ethiopian Guide</span>
-          </h1>
-          <p className="mx-auto mb-8 max-w-2xl text-lg text-primary-foreground/80">
-            Explore with trusted local guides, experienced drivers, talented photographers, and cultural experts — handpicked across Ethiopia.
-          </p>
-
-          {/* Hero Search */}
-          <div className="mx-auto flex max-w-2xl gap-2">
-            <div className="relative flex-1">
-              <Search className="absolute left-3.5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                placeholder="Search by name, skill, language..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="h-12 rounded-xl bg-background pl-10 text-base text-foreground shadow-lg"
-              />
-            </div>
-            <Button size="lg" variant="secondary" className="h-12 rounded-xl px-6 shadow-lg">
-              Search
-            </Button>
+      <PageHero
+        compact
+        eyebrow="Local experts"
+        title="Find your Ethiopian guide"
+        actions={
+          <div className="relative w-full max-w-xl">
+            <Search className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              placeholder="Search by name, skill, language..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              aria-label="Search guides"
+              className="h-12 rounded-full border-0 bg-card pl-11 text-base shadow-sm"
+            />
           </div>
-
-          {/* Trust Indicators */}
-          <div className="mt-8 flex flex-wrap justify-center gap-6 text-sm text-primary-foreground/70">
-            <span className="flex items-center gap-1.5">
-              <CheckCircle className="h-4 w-4" />
-              Background-checked guides
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Globe className="h-4 w-4" />
-              20+ languages spoken
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Award className="h-4 w-4" />
-              Certified professionals
-            </span>
-          </div>
-        </div>
-      </section>
+        }
+      >
+        <p className="text-muted-foreground">
+          Explore with local guides, drivers, photographers, and cultural experts across Ethiopia.
+        </p>
+      </PageHero>
 
       {/* ─── Service Category Quick-Filters ─── */}
-      <section className="border-b bg-muted/30 py-6">
-        <div className="container mx-auto px-4">
+      <section className="pt-8 px-4 md:px-[5%]">
+        <div>
           <div className="flex gap-3 overflow-x-auto pb-1 scrollbar-none">
             {SERVICE_CATEGORIES.map((cat) => {
               const Icon = cat.icon
@@ -351,16 +322,16 @@ function GuidesContent() {
                 <button
                   key={cat.type}
                   onClick={() => handleCategorySelect(cat.type as string)}
-                  className={`flex min-w-[110px] flex-col items-center gap-2 rounded-xl border-2 p-3 transition-all hover:border-primary/40 hover:shadow-sm ${
+                  className={`flex min-w-[110px] flex-col items-center gap-2 rounded-2xl p-3 transition-colors ${
                     isActive
-                      ? "border-primary bg-primary/5 shadow-sm"
-                      : "border-transparent bg-background"
+                      ? "bg-forest text-white dark:bg-mint dark:text-forest"
+                      : "bg-muted hover:bg-muted/70"
                   }`}
                 >
-                  <div className={`rounded-full p-2.5 ${isActive ? "bg-primary/15" : cat.bgColor}`}>
-                    <Icon className={`h-5 w-5 ${isActive ? "text-primary" : cat.color}`} />
+                  <div className={`rounded-[12px] p-2.5 ${isActive ? "bg-white/15" : "bg-[#2A8836]"}`}>
+                    <Icon className="h-5 w-5 text-white" />
                   </div>
-                  <span className={`text-center text-xs font-medium leading-tight ${isActive ? "text-primary" : "text-foreground"}`}>
+                  <span className="text-center text-xs font-medium leading-tight">
                     {cat.label}
                   </span>
                 </button>
@@ -371,7 +342,7 @@ function GuidesContent() {
       </section>
 
       {/* ─── Filters & Results ─── */}
-      <div className="container mx-auto px-4 py-8">
+      <div className="px-4 py-8 md:px-[5%]">
         {/* Secondary Filters */}
         <div className="mb-6 flex flex-wrap items-center gap-3">
           <Select value={city} onValueChange={setCity}>
@@ -468,32 +439,32 @@ function GuidesContent() {
 
         {/* Why Choose Section */}
         {!loading && guides.length > 0 && (
-          <section className="mt-16 rounded-2xl bg-muted/40 p-8">
-            <h2 className="mb-6 text-center text-2xl font-bold">Why Book Through Alga Alle?</h2>
+          <section className="mt-16 rounded-3xl bg-muted p-6 md:p-10">
+            <h2 className="mb-8 text-3xl leading-tight md:text-4xl">Why book through Alga Alle?</h2>
             <div className="grid gap-6 sm:grid-cols-3">
-              <div className="flex flex-col items-center gap-3 text-center">
-                <div className="rounded-full bg-accent p-4">
-                  <Shield className="h-7 w-7 text-primary" />
+              <div className="flex flex-col gap-3">
+                <div className="w-fit rounded-[14px] bg-[#2A8836] p-3">
+                  <Shield className="size-6 text-white" />
                 </div>
-                <h3 className="font-semibold">Verified & Vetted</h3>
+                <h3 className="text-lg font-semibold">Reviewed by our team</h3>
                 <p className="text-sm text-muted-foreground">
-                  Every guide is personally reviewed and background-checked before listing.
+                  Our team reviews guides one by one. The Verified badge shows who has passed.
                 </p>
               </div>
-              <div className="flex flex-col items-center gap-3 text-center">
-                <div className="rounded-full bg-accent p-4">
-                  <Languages className="h-7 w-7 text-primary" />
+              <div className="flex flex-col gap-3">
+                <div className="w-fit rounded-[14px] bg-[#2A8836] p-3">
+                  <Languages className="size-6 text-white" />
                 </div>
-                <h3 className="font-semibold">Multilingual Experts</h3>
+                <h3 className="text-lg font-semibold">Multilingual Experts</h3>
                 <p className="text-sm text-muted-foreground">
                   Guides fluent in English, Amharic, French, and many more languages.
                 </p>
               </div>
-              <div className="flex flex-col items-center gap-3 text-center">
-                <div className="rounded-full bg-amber-100 p-4 dark:bg-amber-950/40">
-                  <Star className="h-7 w-7 text-amber-600" />
+              <div className="flex flex-col gap-3">
+                <div className="w-fit rounded-[14px] bg-[#2A8836] p-3">
+                  <Star className="size-6 text-white" />
                 </div>
-                <h3 className="font-semibold">Rated & Reviewed</h3>
+                <h3 className="text-lg font-semibold">Rated & Reviewed</h3>
                 <p className="text-sm text-muted-foreground">
                   Real ratings from real travelers who've experienced Ethiopia firsthand.
                 </p>
@@ -526,8 +497,8 @@ export default function GuidesPage() {
       <Suspense
         fallback={
           <main className="min-h-screen bg-background">
-            <div className="bg-primary py-24" />
-            <div className="container mx-auto px-4 py-8">
+            <div className="mx-4 mt-4 h-56 rounded-3xl bg-muted md:mx-[5%]" />
+            <div className="px-4 py-8 md:px-[5%]">
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {[...Array(8)].map((_, i) => (
                   <GuideCardSkeleton key={i} />
@@ -539,7 +510,7 @@ export default function GuidesPage() {
       >
         <GuidesContent />
       </Suspense>
-      <Footer />
+      <Footer className="mt-20 lg:mt-28" />
       <FloatingAIAssistant />
     </>
   )

@@ -45,7 +45,7 @@ const STATUS_COLORS: Record<GuideBookingStatus, string> = {
   pending: "bg-yellow-100 text-yellow-800",
   confirmed: "bg-accent text-accent-foreground",
   rejected: "bg-red-100 text-red-800",
-  cancelled: "bg-gray-100 text-gray-800",
+  cancelled: "bg-muted text-muted-foreground",
   completed: "bg-accent text-accent-foreground",
   expired: "bg-amber-100 text-amber-800",
   no_show: "bg-red-100 text-red-800",

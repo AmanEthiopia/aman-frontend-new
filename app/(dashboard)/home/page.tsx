@@ -396,7 +396,7 @@ export default function HomePage() {
                       <span className="truncate">{attraction.city_name || "Ethiopia"}</span>
                       {attraction.rating && (
                         <>
-                          <Star className="ml-auto h-3 w-3 flex-shrink-0 fill-amber-400 text-amber-400" />
+                          <Star className="ml-auto h-3 w-3 flex-shrink-0 fill-adey text-adey" />
                           <span className="text-xs font-medium text-foreground">{attraction.rating}</span>
                         </>
                       )}
