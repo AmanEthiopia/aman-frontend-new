@@ -111,15 +111,18 @@ function WishlistSkeleton() {
 export default function WishlistPage() {
   const [items, setItems] = useState<WishlistItem[]>([])
   const [loading, setLoading] = useState(true)
+  const [failed, setFailed] = useState(false)
   const [activeTab, setActiveTab] = useState<FilterTab>("all")
 
   const load = useCallback(async () => {
     setLoading(true)
+    setFailed(false)
     try {
       const data = await getWishlists()
-      setItems(data)
+      setItems(data.filter((i) => i.item))
     } catch {
       setItems([])
+      setFailed(true)
     } finally {
       setLoading(false)
     }
@@ -155,7 +158,7 @@ export default function WishlistPage() {
       <div>
         <h1 className="text-2xl font-bold">My Wishlist</h1>
         <p className="text-muted-foreground">
-          {items.length > 0 ? `${items.length} saved ${items.length === 1 ? "item" : "items"}` : "No saved items yet"}
+          {failed ? "" : items.length > 0 ? `${items.length} saved ${items.length === 1 ? "item" : "items"}` : "No saved items yet"}
         </p>
       </div>
 
@@ -191,6 +194,12 @@ export default function WishlistPage() {
           {Array.from({ length: 6 }).map((_, i) => (
             <WishlistSkeleton key={i} />
           ))}
+        </div>
+      ) : failed ? (
+        <div className="flex flex-col items-center justify-center rounded-lg border bg-background py-20 text-center">
+          <h3 className="text-lg font-semibold">We couldn&apos;t load your wishlist</h3>
+          <p className="mt-1 text-sm text-muted-foreground">Your saved items are safe. Please try again.</p>
+          <Button className="mt-4" onClick={load}>Try again</Button>
         </div>
       ) : filtered.length === 0 ? (
         <div className="flex flex-col items-center justify-center rounded-lg border bg-background py-20 text-center">
