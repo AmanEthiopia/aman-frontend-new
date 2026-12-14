@@ -3,6 +3,7 @@ import { ExternalLink } from "lucide-react"
 import { ShieldCheck } from "@/components/brand/icons"
 import { AlgaAleLockup } from "@/components/brand/alga-ale-logo"
 import { cn } from "@/lib/utils"
+import { MobileTabBar } from "@/components/ui/mobile-tab-bar"
 
 const columns = [
   {
@@ -37,9 +38,17 @@ const family = [
   ["Yichalal Global Edu", "https://global.edu.yichalal.ai/"],
 ]
 
-export function Footer({ className }: { className?: string }) {
+/** `tabBar`: the phone bottom tabs ride along with the footer on public pages. */
+export function Footer({ className, tabBar = true }: { className?: string; tabBar?: boolean }) {
   return (
-    <footer className={cn("flex flex-col gap-12 bg-forest px-4 pb-8 pt-16 text-white md:px-[5%]", className)}>
+    <footer
+      className={cn(
+        "flex flex-col gap-12 bg-forest px-4 pb-8 pt-16 text-white md:px-[5%]",
+        tabBar && "max-md:pb-[calc(96px+env(safe-area-inset-bottom))]",
+        className,
+      )}
+    >
+      {tabBar && <MobileTabBar />}
       <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
         <div className="flex max-w-[420px] flex-col gap-[18px] sm:col-span-2 lg:col-span-1">
           <Link href="/" className="w-fit max-w-full">

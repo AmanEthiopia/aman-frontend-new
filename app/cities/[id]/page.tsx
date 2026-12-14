@@ -164,7 +164,7 @@ export default function CityDetailPage() {
                 >
                   <Hotel className="h-4 w-4" />
                   {countsLoading ? (
-                    <span className="inline-block h-4 w-6 animate-pulse rounded bg-white/30" />
+                    <span className="inline-block h-4 w-6 rounded bg-white/30 opacity-60 [animation:bed-skeleton-white_2s_ease-in-out_infinite]" />
                   ) : (
                     <span className="font-medium">{liveCounts.hotels}</span>
                   )}
@@ -176,7 +176,7 @@ export default function CityDetailPage() {
                 >
                   <Utensils className="h-4 w-4" />
                   {countsLoading ? (
-                    <span className="inline-block h-4 w-6 animate-pulse rounded bg-white/30" />
+                    <span className="inline-block h-4 w-6 rounded bg-white/30 opacity-60 [animation:bed-skeleton-white_2s_ease-in-out_infinite]" />
                   ) : (
                     <span className="font-medium">{liveCounts.restaurants}</span>
                   )}
@@ -188,7 +188,7 @@ export default function CityDetailPage() {
                 >
                   <Compass className="h-4 w-4" />
                   {countsLoading ? (
-                    <span className="inline-block h-4 w-6 animate-pulse rounded bg-white/30" />
+                    <span className="inline-block h-4 w-6 rounded bg-white/30 opacity-60 [animation:bed-skeleton-white_2s_ease-in-out_infinite]" />
                   ) : (
                     <span className="font-medium">{liveCounts.experiences}</span>
                   )}
@@ -274,7 +274,7 @@ export default function CityDetailPage() {
                   <h3 className="mb-2 text-lg font-semibold">Hotels in {city.name}</h3>
                   <p className="text-muted-foreground">
                     {countsLoading ? (
-                      <span className="inline-block h-4 w-48 animate-pulse rounded bg-muted" />
+                      <span className="inline-block h-4 w-48 bed-skeleton rounded" />
                     ) : liveCounts.hotels > 0 ? (
                       `Explore ${liveCounts.hotels} verified hotels in ${city.name}.`
                     ) : (
@@ -298,7 +298,7 @@ export default function CityDetailPage() {
                   <h3 className="mb-2 text-lg font-semibold">Restaurants in {city.name}</h3>
                   <p className="text-muted-foreground">
                     {countsLoading ? (
-                      <span className="inline-block h-4 w-48 animate-pulse rounded bg-muted" />
+                      <span className="inline-block h-4 w-48 bed-skeleton rounded" />
                     ) : liveCounts.restaurants > 0 ? (
                       `Discover ${liveCounts.restaurants} restaurants in ${city.name}.`
                     ) : (
@@ -322,7 +322,7 @@ export default function CityDetailPage() {
                   <h3 className="mb-2 text-lg font-semibold">Experiences in {city.name}</h3>
                   <p className="text-muted-foreground">
                     {countsLoading ? (
-                      <span className="inline-block h-4 w-48 animate-pulse rounded bg-muted" />
+                      <span className="inline-block h-4 w-48 bed-skeleton rounded" />
                     ) : liveCounts.experiences > 0 ? (
                       `Find ${liveCounts.experiences} unique experiences in ${city.name}.`
                     ) : (

@@ -1,20 +1,21 @@
 "use client"
 
-import { PageHero } from "@/components/shared/page-blocks"
-import { Price } from "@/components/shared/price"
-import { useMoney } from "@/lib/hooks/use-money"
-import { useEffect, useState, Suspense } from "react"
+import { Suspense, useCallback, useMemo } from "react"
 import { useSearchParams } from "next/navigation"
+import { PageHero } from "@/components/shared/page-blocks"
 import { Header } from "@/components/ui/header"
 import { Footer } from "@/components/ui/footer"
-import { ListingCard } from "@/components/shared/listing-card"
 import { DiscoveryFilters } from "@/components/shared/discovery-filters"
 import { FloatingAIAssistant } from "@/components/ai/floating-assistant"
-import { getExperiences, type Package } from "@/lib/api/experiences"
-import { getMediaUrl } from "@/lib/utils/media"
-import { Skeleton } from "@/components/ui/skeleton"
 import { CityStatsBar } from "@/components/shared/city-stats-bar"
-import { toast } from "sonner"
+import { FeedFooter, Masonry, MasonrySkeleton } from "@/components/shared/masonry"
+import { PinCard, pinRatio, type Pin } from "@/components/shared/pin-card"
+import { experiencePin } from "@/components/shared/pins"
+import { getExperiencesPaginated } from "@/lib/api/experiences"
+import { useInfiniteFeed } from "@/lib/hooks/use-infinite-feed"
+
+const PAGE_SIZE = 20
+const getKey = (p: Pin) => p.key
 
 const categoryOptions = [
   { value: "city_tour", label: "City Tour" },
@@ -27,62 +28,29 @@ const categoryOptions = [
   { value: "historical", label: "Historical" },
 ]
 
-const CATEGORY_LABELS: Record<string, string> = {
-  city_tour: "City Tour",
-  multi_city: "Multi-City",
-  adventure: "Adventure",
-  culture: "Cultural",
-  food: "Food & Culinary",
-  nature: "Nature",
-  spiritual: "Spiritual",
-  historical: "Historical",
-}
-
-function ExperiencesLoading() {
-  return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {[...Array(6)].map((_, i) => (
-        <div key={i} className="rounded-xl border border-border bg-card">
-          <Skeleton className="aspect-[4/3]" />
-          <div className="p-4">
-            <Skeleton className="mb-2 h-5 w-3/4" />
-            <Skeleton className="mb-2 h-4 w-1/2" />
-            <Skeleton className="mb-3 h-12" />
-            <Skeleton className="h-6 w-1/3" />
-          </div>
-        </div>
-      ))}
-    </div>
-  )
-}
-
 function ExperiencesContent() {
-  const money = useMoney()
   const searchParams = useSearchParams()
-  const [experiences, setExperiences] = useState<Package[]>([])
-  const [loading, setLoading] = useState(true)
+  // City filter uses slug from URL params
+  const city = searchParams.get("city") || ""
+  const category = searchParams.get("category") || ""
+  const search = searchParams.get("search") || ""
 
-  useEffect(() => {
-    async function loadExperiences() {
-      setLoading(true)
-      try {
-        // City filter uses slug from URL params
-        const data = await getExperiences({
-          city: searchParams.get("city") || undefined,
-          category: searchParams.get("category") || undefined,
-          search: searchParams.get("search") || undefined,
-        })
-        setExperiences(data)
-      } catch (error) {
-        console.error("Failed to load experiences:", error)
-        toast.error("We couldn't load the experiences. Please refresh the page.")
-        setExperiences([])
-      } finally {
-        setLoading(false)
-      }
-    }
-    loadExperiences()
-  }, [searchParams])
+  const fetchPage = useCallback(
+    async (page: number) => {
+      const res = await getExperiencesPaginated({
+        city: city || undefined,
+        category: category || undefined,
+        search: search || undefined,
+        page,
+        page_size: PAGE_SIZE,
+      })
+      return { results: (res.results ?? []).map(experiencePin), next: res.next, count: res.count }
+    },
+    [city, category, search],
+  )
+  const resetKey = useMemo(() => [city, category, search].join("|"), [city, category, search])
+  const feed = useInfiniteFeed(fetchPage, resetKey, { getKey })
+  const total = feed.total ?? feed.items.length
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -92,62 +60,55 @@ function ExperiencesContent() {
           <p>Tours and activities across Ethiopia, led by local organisers.</p>
         </PageHero>
 
-        <section className="py-8">
+        <section className="py-6 md:py-8">
           <div className="px-4 md:px-[5%]">
             <DiscoveryFilters
               basePath="/experiences"
               additionalFilters={[{ name: "category", label: "Category", options: categoryOptions }]}
             />
 
-            <CityStatsBar
-              citySlug={searchParams.get("city")}
-              activeStat="experiences"
-              className="mt-4"
-            />
+            <CityStatsBar citySlug={searchParams.get("city")} activeStat="experiences" className="mt-4" />
 
-            <div className="mt-8">
-              {loading ? (
-                <ExperiencesLoading />
-              ) : experiences.length === 0 ? (
-                <div className="rounded-xl border border-border bg-card p-12 text-center">
-                  <h3 className="mb-2 text-lg font-semibold">No experiences found</h3>
-                  <p className="text-muted-foreground">Try adjusting your filters or search criteria.</p>
+            <div className="mt-6 md:mt-8">
+              {feed.loading ? (
+                <MasonrySkeleton />
+              ) : feed.items.length === 0 ? (
+                <div className="rounded-3xl bg-paper p-12 text-center dark:bg-secondary">
+                  <h3 className="mb-2 font-display text-2xl">
+                    {feed.error ? "We couldn’t load experiences" : "No experiences found"}
+                  </h3>
+                  <p className="text-muted-foreground">
+                    {feed.error ? "Check your connection and try again." : "Try adjusting your filters or search."}
+                  </p>
+                  {feed.error && (
+                    <button type="button" onClick={feed.retry} className="go mt-5 rounded-[14px] bg-forest px-6 py-3 font-semibold text-white">
+                      Try again
+                    </button>
+                  )}
                 </div>
               ) : (
                 <>
-                  <p className="mb-6 text-muted-foreground">
-                    Showing {experiences.length} experience{experiences.length !== 1 ? "s" : ""}
+                  <p className="mb-5 text-[15px] text-muted-foreground" aria-live="polite">
+                    {total} experience{total !== 1 ? "s" : ""}
+                    {feed.items.length < total ? ` · showing ${feed.items.length}` : ""}
                   </p>
-                  <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                    {experiences.map((pkg) => (
-                      <ListingCard
-                        key={pkg.id}
-                        id={pkg.id}
-                        slug={pkg.slug}
-                        type="experience"
-                        name={pkg.title}
-                        imageUrl={getMediaUrl(pkg.primary_photo?.photo_url || pkg.photos?.[0]?.photo_url) || "/placeholder.svg"}
-                        location={pkg.cities?.map(c => c.city.name).join(" → ") || ""}
-                        city={pkg.cities?.[0]?.city.name || ""}
-                        description={pkg.short_description || pkg.description || ""}
-                        priceDisplay={<><Price amount={pkg.price_per_person} offers={pkg.offers} /> / person</>}
-                        offers={pkg.offers}
-                        rating={pkg.average_rating ? parseFloat(pkg.average_rating) : 0}
-                        reviewCount={pkg.review_count || 0}
-                        isFeatured={pkg.is_featured}
-                        tags={[
-                          CATEGORY_LABELS[pkg.category] || pkg.category,
-                          `${pkg.duration_days} days`,
-                          pkg.next_departure
-                            ? `Next: ${new Date(pkg.next_departure.start_date).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`
-                            : null,
-                          pkg.next_departure && pkg.next_departure.available_seats <= 3
-                            ? `${pkg.next_departure.available_seats} seats left`
-                            : null,
-                        ].filter(Boolean) as string[]}
-                      />
-                    ))}
-                  </div>
+                  <Masonry
+                    items={feed.items}
+                    getKey={getKey}
+                    getRatio={pinRatio}
+                    renderItem={(pin, i) => <PinCard pin={pin} priority={i < 4} />}
+                  />
+                  <FeedFooter
+                    sentinelRef={feed.sentinelRef}
+                    loadingMore={feed.loadingMore}
+                    hasMore={feed.hasMore}
+                    error={feed.error}
+                    onRetry={feed.retry}
+                    onMore={feed.loadMore}
+                    autoPaused={feed.autoPaused}
+                    shown={feed.items.length}
+                    endLabel="That’s every experience for this search."
+                  />
                 </>
               )}
             </div>
@@ -162,7 +123,17 @@ function ExperiencesContent() {
 
 export default function ExperiencesPage() {
   return (
-    <Suspense fallback={<div className="flex min-h-screen flex-col"><main className="flex-1 py-8"><div className="px-4 md:px-[5%]"><ExperiencesLoading /></div></main></div>}>
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen flex-col">
+          <main className="flex-1 py-8">
+            <div className="px-4 md:px-[5%]">
+              <MasonrySkeleton />
+            </div>
+          </main>
+        </div>
+      }
+    >
       <ExperiencesContent />
     </Suspense>
   )

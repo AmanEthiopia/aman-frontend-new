@@ -2,7 +2,7 @@ import { Header } from "@/components/ui/header"
 import { Footer } from "@/components/ui/footer"
 import { HeroSection } from "@/components/landing/hero-section"
 import { CitiesSection } from "@/components/landing/cities-section"
-import { FeaturedHotelsSection } from "@/components/landing/featured-hotels-section"
+import { PlacesFeedSection } from "@/components/landing/places-feed-section"
 import { TrustSection } from "@/components/landing/trust-section"
 import { PlannerConciergeSection } from "@/components/landing/planner-concierge-section"
 import { FloatingAIAssistant } from "@/components/ai/floating-assistant"
@@ -14,7 +14,7 @@ export default function HomePage() {
       <main className="flex-1">
         <HeroSection />
         <CitiesSection />
-        <FeaturedHotelsSection />
+        <PlacesFeedSection />
         <TrustSection />
         <PlannerConciergeSection />
       </main>

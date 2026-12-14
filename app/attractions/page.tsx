@@ -1,23 +1,25 @@
 "use client"
 
-import { PageHero } from "@/components/shared/page-blocks"
-import { useMoney } from "@/lib/hooks/use-money"
-import { Suspense, useEffect, useState } from "react"
+import { Suspense, useMemo, useState } from "react"
 import { useSearchParams } from "next/navigation"
+import { PageHero } from "@/components/shared/page-blocks"
 import { Header } from "@/components/ui/header"
 import { Footer } from "@/components/ui/footer"
-import { ListingCard } from "@/components/shared/listing-card"
 import { DiscoveryFilters } from "@/components/shared/discovery-filters"
 import { FloatingAIAssistant } from "@/components/ai/floating-assistant"
-import { getAttractions, type Attraction } from "@/lib/api/content"
-import { getMediaUrl } from "@/lib/utils/media"
-import { Skeleton } from "@/components/ui/skeleton"
 import { CityStatsBar } from "@/components/shared/city-stats-bar"
-import { toast } from "sonner"
 import { NearMeButton } from "@/components/location/near-me-button"
+import { FeedFooter, Masonry, MasonrySkeleton } from "@/components/shared/masonry"
+import { PinCard, pinRatio, type Pin } from "@/components/shared/pin-card"
+import { attractionPin } from "@/components/shared/pins"
+import { getAttractions, type Attraction } from "@/lib/api/content"
+import { useMoney } from "@/lib/hooks/use-money"
+import { pageLocally, useInfiniteFeed } from "@/lib/hooks/use-infinite-feed"
 import type { Coords } from "@/lib/utils/geo"
 
 const NEAR_ME_RADIUS_KM = 25
+const getKey = (p: Pin) => p.key
+const getAttractionKey = (a: Attraction) => `attraction-${a.id}`
 
 const categoryOptions = [
   { value: "historical", label: "Historical" },
@@ -27,51 +29,34 @@ const categoryOptions = [
   { value: "archaeological", label: "Archaeological" },
 ]
 
-function AttractionsLoading() {
-  return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {[...Array(6)].map((_, i) => (
-        <div key={i} className="rounded-xl border border-border bg-card">
-          <Skeleton className="aspect-[4/3]" />
-          <div className="p-4">
-            <Skeleton className="mb-2 h-5 w-3/4" />
-            <Skeleton className="mb-2 h-4 w-1/2" />
-            <Skeleton className="mb-3 h-12" />
-            <Skeleton className="h-6 w-1/3" />
-          </div>
-        </div>
-      ))}
-    </div>
-  )
-}
-
 function AttractionsContent() {
   const money = useMoney()
   const searchParams = useSearchParams()
-  const [attractions, setAttractions] = useState<Attraction[]>([])
-  const [loading, setLoading] = useState(true)
+  const city = searchParams.get("city") || ""
+  const search = searchParams.get("search") || ""
   const [coords, setCoords] = useState<Coords | null>(null)
 
-  useEffect(() => {
-    async function loadAttractions() {
-      setLoading(true)
-      try {
+  // The endpoint returns every match at once; hand it out a page at a time
+  const fetchPage = useMemo(
+    () =>
+      pageLocally(async () => {
         const data = await getAttractions({
-          city: searchParams.get("city") || undefined,
-          search: searchParams.get("search") || undefined,
+          city: city || undefined,
+          search: search || undefined,
           ...(coords ? { latitude: coords.lat, longitude: coords.lng, radius_km: NEAR_ME_RADIUS_KM } : {}),
         })
-        setAttractions(data)
-      } catch (error) {
-        console.error("Failed to load attractions:", error)
-        toast.error("We couldn't load the attractions. Please refresh the page.")
-        setAttractions([])
-      } finally {
-        setLoading(false)
-      }
-    }
-    loadAttractions()
-  }, [searchParams, coords])
+        return data ?? []
+      }, 16),
+    [city, search, coords],
+  )
+  const resetKey = useMemo(
+    () => [city, search, coords ? `${coords.lat},${coords.lng}` : ""].join("|"),
+    [city, search, coords],
+  )
+  const feed = useInfiniteFeed(fetchPage, resetKey, { getKey: getAttractionKey })
+  // Mapped at render so prices follow a currency switch without reloading
+  const pins = useMemo(() => feed.items.map((a) => attractionPin(a, money)), [feed.items, money])
+  const total = feed.total ?? feed.items.length
 
   return (
     <>
@@ -80,46 +65,48 @@ function AttractionsContent() {
         <NearMeButton active={!!coords} onLocate={setCoords} className="shrink-0" />
       </div>
 
-      <CityStatsBar
-        citySlug={searchParams.get("city")}
-        activeStat="attractions"
-        className="mt-4"
-      />
+      <CityStatsBar citySlug={searchParams.get("city")} activeStat="attractions" className="mt-4" />
 
-      <div className="mt-8">
-        {loading ? (
-          <AttractionsLoading />
-        ) : attractions.length === 0 ? (
-          <div className="rounded-xl border border-border bg-card p-12 text-center">
-            <h3 className="mb-2 text-lg font-semibold">No attractions found</h3>
-            <p className="text-muted-foreground">Try adjusting your filters or search criteria.</p>
+      <div className="mt-6 md:mt-8">
+        {feed.loading ? (
+          <MasonrySkeleton />
+        ) : feed.items.length === 0 ? (
+          <div className="rounded-3xl bg-paper p-12 text-center dark:bg-secondary">
+            <h3 className="mb-2 font-display text-2xl">
+              {feed.error ? "We couldn’t load attractions" : "No attractions found"}
+            </h3>
+            <p className="text-muted-foreground">
+              {feed.error ? "Check your connection and try again." : "Try adjusting your filters or search."}
+            </p>
+            {feed.error && (
+              <button type="button" onClick={feed.retry} className="go mt-5 rounded-[14px] bg-forest px-6 py-3 font-semibold text-white">
+                Try again
+              </button>
+            )}
           </div>
         ) : (
           <>
-            <p className="mb-6 text-muted-foreground">
-              Showing {attractions.length} attraction{attractions.length !== 1 ? "s" : ""}
+            <p className="mb-5 text-[15px] text-muted-foreground" aria-live="polite">
+              {total} attraction{total !== 1 ? "s" : ""}
+              {feed.items.length < total ? ` · showing ${feed.items.length}` : ""}
             </p>
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {attractions.map((attraction) => (
-                <ListingCard
-                  key={attraction.id}
-                  id={attraction.id}
-                  slug={attraction.slug}
-                  type="attraction"
-                  name={attraction.name}
-                  imageUrl={getMediaUrl(attraction.photo_url) || "/placeholder.svg?height=300&width=400&query=attraction"}
-                  location={attraction.address || attraction.city_name || attraction.city || ""}
-                  city={attraction.city_name || attraction.city || ""}
-                  description={attraction.description || ""}
-                  priceDisplay={attraction.entry_fee ? `Entry: ${money(attraction.entry_fee)}` : "Free"}
-                  rating={attraction.rating || 0}
-                  reviewCount={0}
-                  isVerified={true}
-                  tags={[attraction.category].filter(Boolean)}
-                  distanceKm={(attraction as any).distance_km}
-                />
-              ))}
-            </div>
+            <Masonry
+              items={pins}
+              getKey={getKey}
+              getRatio={pinRatio}
+              renderItem={(pin, i) => <PinCard pin={pin} priority={i < 4} />}
+            />
+            <FeedFooter
+              sentinelRef={feed.sentinelRef}
+              loadingMore={feed.loadingMore}
+              hasMore={feed.hasMore}
+              error={feed.error}
+              onRetry={feed.retry}
+              onMore={feed.loadMore}
+              autoPaused={feed.autoPaused}
+              shown={feed.items.length}
+              endLabel="That’s every attraction for this search."
+            />
           </>
         )}
       </div>
@@ -136,9 +123,9 @@ export default function AttractionsPage() {
           <p>Historical sites, natural landmarks and cultural places across Ethiopia.</p>
         </PageHero>
 
-        <section className="py-8">
+        <section className="py-6 md:py-8">
           <div className="px-4 md:px-[5%]">
-            <Suspense fallback={<AttractionsLoading />}>
+            <Suspense fallback={<MasonrySkeleton />}>
               <AttractionsContent />
             </Suspense>
           </div>

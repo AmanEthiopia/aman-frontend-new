@@ -15,6 +15,8 @@ interface WishlistButtonProps {
   className?: string
   size?: "sm" | "default" | "lg" | "icon"
   variant?: "ghost" | "outline" | "default"
+  /** Colour of the heart while not saved (default: muted). */
+  iconClassName?: string
 }
 
 export function WishlistButton({
@@ -24,6 +26,7 @@ export function WishlistButton({
   className,
   size = "icon",
   variant = "ghost",
+  iconClassName = "text-muted-foreground",
 }: WishlistButtonProps) {
   const { isAuthenticated } = useAuth()
   const [wishlisted, setWishlisted] = useState(initialWishlisted)
@@ -63,11 +66,12 @@ export function WishlistButton({
       onClick={handleToggle}
       disabled={loading}
       aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
+      aria-pressed={wishlisted}
     >
       <Heart
         className={cn(
-          "h-4 w-4 transition-colors",
-          wishlisted ? "fill-red-500 text-red-500" : "text-muted-foreground"
+          "h-4 w-4 transition-[color,fill,transform] duration-200",
+          wishlisted ? "scale-110 fill-primary text-primary" : iconClassName
         )}
       />
     </Button>
