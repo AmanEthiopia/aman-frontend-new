@@ -157,7 +157,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
 
         {/* Footer — extra bottom padding on mobile so it clears the fixed bottom nav */}
         <div className="pb-16 md:pb-0">
-          <Footer />
+          <Footer tabBar={false} />
         </div>
       </div>
     </ProtectedRoute>

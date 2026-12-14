@@ -1,45 +1,35 @@
 "use client"
 
-import { OfferBadges, Price } from "@/components/shared/price"
-import { useMoney } from "@/lib/hooks/use-money"
-import { useEffect, useState, Suspense } from "react"
+import { useCallback, useEffect, useMemo, useState, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import Link from "next/link"
 import { Header } from "@/components/ui/header"
 import { Footer } from "@/components/ui/footer"
 import { FloatingAIAssistant } from "@/components/ai/floating-assistant"
-import { Card, CardContent } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { FeaturedBadge } from "@/components/shared/featured-badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { Skeleton } from "@/components/ui/skeleton"
-import { Star, Clock, Users, Mountain, Mic, ChevronRight } from "lucide-react"
+import { Star, Users, Mountain, ChevronRight } from "lucide-react"
 import { Search, MapPin, Languages, Shield, Camera, Car, Sparkles, User } from "@/components/brand/icons"
 import {
   searchGuides,
-  type Guide,
   type GuideServiceType,
   type GuidePricingType,
+  type GuidesSearchParams,
   SERVICE_TYPE_LABELS,
   PRICING_TYPE_LABELS,
 } from "@/lib/api/guides"
 import { getCities, type City } from "@/lib/api/content"
-import { SafeCardImage } from "@/components/ui/safe-image"
 import { PageHero } from "@/components/shared/page-blocks"
-import { formatRating, toNumber } from "@/lib/utils"
-import { WishlistButton } from "@/components/wishlist-button"
-import { toast } from "sonner"
+import { FeedFooter, Masonry, MasonrySkeleton } from "@/components/shared/masonry"
+import { PinCard, pinRatio, type Pin } from "@/components/shared/pin-card"
+import { guidePin } from "@/components/shared/pins"
+import { useDebouncedValue } from "@/lib/hooks/use-debounced-value"
+import { useInfiniteFeed } from "@/lib/hooks/use-infinite-feed"
 
-const API_BASE = "https://api.aman.yichalal.ai"
-
-function getMediaUrl(path: string | null | undefined): string {
-  if (!path) return ""
-  if (path.startsWith("http://") || path.startsWith("https://")) return path
-  if (path.startsWith("/media/")) return `${API_BASE}${path}`
-  return `${API_BASE}/media/${path}`
-}
+const PAGE_SIZE = 20
+const getKey = (p: Pin) => p.key
 
 const SERVICE_CATEGORIES: {
   type: GuideServiceType | "all"
@@ -115,129 +105,9 @@ const SERVICE_CATEGORIES: {
   },
 ]
 
-function GuideCard({ guide }: { guide: Guide }) {
-  const money = useMoney()
-  const photoUrl = guide.primary_photo?.photo_url || guide.photos?.[0]?.photo_url
-  const cityNames = guide.cities?.map((c) => c.city.name).join(", ") || "Ethiopia"
-  const category = SERVICE_CATEGORIES.find((c) => c.type === guide.service_type)
-
-  return (
-    <Link href={`/guides/${guide.slug}`}>
-      <Card className="group h-full gap-0 overflow-hidden py-0 border transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/30 hover:shadow-lg">
-        <SafeCardImage
-          src={getMediaUrl(photoUrl) || `/placeholder.svg?height=300&width=400&query=tour guide ethiopia ${guide.service_type}`}
-          alt={guide.title}
-          aspectRatio="aspect-[4/3]"
-          enableHoverZoom={true}
-          overlay={
-            <>
-              <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
-                {guide.is_featured && <FeaturedBadge />}
-                {guide.is_verified && (
-                  <Badge className="flex items-center gap-1 bg-primary/90 text-primary-foreground shadow-sm">
-                    <Shield className="h-3 w-3" />
-                    Verified
-                  </Badge>
-                )}
-              </div>
-              <WishlistButton
-                itemType="guide"
-                itemId={guide.id}
-                className="absolute right-3 top-3 h-8 w-8 rounded-full bg-background/80 hover:bg-background"
-              />
-              <div className="absolute bottom-3 right-3 rounded-full bg-background/95 px-3 py-1.5 text-sm font-bold shadow-md">
-                <Price amount={guide.price} offers={guide.offers} />
-                <span className="text-xs font-normal text-muted-foreground">
-                  /{PRICING_TYPE_LABELS[guide.pricing_type].replace("Per ", "").toLowerCase()}
-                </span>
-              </div>
-            </>
-          }
-        />
-        <CardContent className="p-4">
-          {/* Service Type Badge */}
-          {category && category.type !== "all" && (
-            <div className={`mb-2 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ${category.bgColor} ${category.color}`}>
-              <category.icon className="h-3.5 w-3.5" />
-              {category.label}
-            </div>
-          )}
-
-          <OfferBadges offers={guide.offers} className="mb-2" />
-          <h3 className="mb-1 line-clamp-1 font-semibold leading-snug group-hover:text-primary transition-colors">
-            {guide.title}
-          </h3>
-          {guide.nickname && (
-            <p className="mb-1.5 text-xs text-muted-foreground">{guide.nickname}</p>
-          )}
-
-          <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-            <span className="flex items-center gap-1">
-              <MapPin className="h-3.5 w-3.5 flex-shrink-0" />
-              <span className="line-clamp-1">{cityNames}</span>
-            </span>
-            {guide.years_experience ? (
-              <span className="flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5" />
-                {guide.years_experience} yrs
-              </span>
-            ) : null}
-          </div>
-
-          {/* Languages */}
-          <div className="mb-3 flex flex-wrap gap-1">
-            {guide.languages?.slice(0, 3).map((lang) => (
-              <Badge key={lang} variant="outline" className="h-5 px-1.5 text-[11px]">
-                {lang}
-              </Badge>
-            ))}
-            {(guide.languages?.length || 0) > 3 && (
-              <Badge variant="outline" className="h-5 px-1.5 text-[11px]">
-                +{guide.languages.length - 3}
-              </Badge>
-            )}
-          </div>
-
-          <div className="flex items-center justify-between border-t pt-3">
-            <div className="flex items-center gap-1">
-              <Star className="h-3.5 w-3.5 fill-adey text-adey" />
-              <span className="text-sm font-semibold">{formatRating(guide.average_rating)}</span>
-              <span className="text-xs text-muted-foreground">({guide.review_count || 0})</span>
-            </div>
-            {guide.max_group_size && (
-              <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                <Users className="h-3.5 w-3.5" />
-                Up to {guide.max_group_size}
-              </span>
-            )}
-          </div>
-        </CardContent>
-      </Card>
-    </Link>
-  )
-}
-
-function GuideCardSkeleton() {
-  return (
-    <Card className="gap-0 overflow-hidden py-0">
-      <Skeleton className="aspect-[4/3] w-full" />
-      <CardContent className="p-4">
-        <Skeleton className="mb-2 h-5 w-24 rounded-full" />
-        <Skeleton className="mb-1 h-5 w-3/4" />
-        <Skeleton className="mb-3 h-3.5 w-1/2" />
-        <Skeleton className="mb-3 h-4 w-full" />
-        <Skeleton className="h-4 w-2/3" />
-      </CardContent>
-    </Card>
-  )
-}
-
 function GuidesContent() {
   const searchParams = useSearchParams()
-  const [guides, setGuides] = useState<Guide[]>([])
   const [cities, setCities] = useState<City[]>([])
-  const [loading, setLoading] = useState(true)
-  const [totalCount, setTotalCount] = useState(0)
 
   const [searchQuery, setSearchQuery] = useState(searchParams.get("search") || "")
   const [serviceType, setServiceType] = useState<string>(searchParams.get("service_type") || "all")
@@ -246,31 +116,35 @@ function GuidesContent() {
   const [sortBy, setSortBy] = useState(searchParams.get("sort") || "recommended")
 
   useEffect(() => {
-    async function loadData() {
-      setLoading(true)
-      try {
-        const [guidesRes, citiesData] = await Promise.all([
-          searchGuides({
-            search: searchQuery || undefined,
-            service_type: serviceType !== "all" ? (serviceType as GuideServiceType) : undefined,
-            city: city !== "all" ? city : undefined,
-            pricing_type: pricingType !== "all" ? (pricingType as GuidePricingType) : undefined,
-            sort: sortBy as any,
-          }),
-          getCities(),
-        ])
-        setGuides(guidesRes.results)
-        setTotalCount(guidesRes.count)
-        setCities(citiesData)
-      } catch (error) {
-        console.error("Failed to load guides:", error)
-        toast.error("We couldn't load the guides. Please refresh the page.")
-      } finally {
-        setLoading(false)
-      }
-    }
-    loadData()
-  }, [searchQuery, serviceType, city, pricingType, sortBy])
+    getCities()
+      .then(setCities)
+      .catch((error) => console.error("Failed to load cities:", error))
+  }, [])
+
+  const settledSearch = useDebouncedValue(searchQuery, 300)
+  const fetchPage = useCallback(
+    async (page: number) => {
+      const res = await searchGuides({
+        search: settledSearch || undefined,
+        service_type: serviceType !== "all" ? (serviceType as GuideServiceType) : undefined,
+        city: city !== "all" ? city : undefined,
+        pricing_type: pricingType !== "all" ? (pricingType as GuidePricingType) : undefined,
+        sort: sortBy as GuidesSearchParams["sort"],
+        page,
+        page_size: PAGE_SIZE,
+      })
+      return { results: (res.results ?? []).map(guidePin), next: res.next, count: res.count }
+    },
+    [settledSearch, serviceType, city, pricingType, sortBy],
+  )
+  const resetKey = useMemo(
+    () => [settledSearch, serviceType, city, pricingType, sortBy].join("|"),
+    [settledSearch, serviceType, city, pricingType, sortBy],
+  )
+  // A few pages on their own, then "Show more", so the section below stays reachable
+  const feed = useInfiniteFeed(fetchPage, resetKey, { getKey, maxAutoPages: 4 })
+  const loading = feed.loading
+  const total = feed.total ?? feed.items.length
 
   const handleCategorySelect = (type: string) => {
     setServiceType(type)
@@ -393,8 +267,10 @@ function GuidesContent() {
                 Clear filters
               </Button>
             )}
-            <span className="text-sm text-muted-foreground">
-              {loading ? "Loading..." : `${totalCount} ${totalCount === 1 ? "guide" : "guides"} found`}
+            <span className="text-[15px] text-muted-foreground" aria-live="polite">
+              {loading
+                ? "Loading…"
+                : `${total} guide${total !== 1 ? "s" : ""}${feed.items.length < total ? ` · showing ${feed.items.length}` : ""}`}
             </span>
           </div>
         </div>
@@ -405,40 +281,53 @@ function GuidesContent() {
             <h2 className="text-lg font-semibold">
               {SERVICE_TYPE_LABELS[serviceType as GuideServiceType]}
             </h2>
-            <Badge variant="secondary">{totalCount}</Badge>
+            <Badge variant="secondary">{total}</Badge>
           </div>
         )}
 
-        {/* Results Grid */}
+        {/* Results feed */}
         {loading ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {[...Array(8)].map((_, i) => (
-              <GuideCardSkeleton key={i} />
-            ))}
-          </div>
-        ) : guides.length > 0 ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {guides.map((guide) => (
-              <GuideCard key={guide.id} guide={guide} />
-            ))}
+          <MasonrySkeleton />
+        ) : feed.items.length === 0 ? (
+          <div className="rounded-3xl bg-paper p-12 text-center dark:bg-secondary">
+            <h3 className="mb-2 font-display text-2xl">{feed.error ? "We couldn’t load guides" : "No guides found"}</h3>
+            <p className="text-muted-foreground">
+              {feed.error ? "Check your connection and try again." : "Try adjusting your filters or search for something else."}
+            </p>
+            {feed.error ? (
+              <button type="button" onClick={feed.retry} className="go mt-5 rounded-[14px] bg-forest px-6 py-3 font-semibold text-white">
+                Try again
+              </button>
+            ) : hasActiveFilters ? (
+              <button type="button" onClick={clearFilters} className="go mt-5 rounded-[14px] bg-forest px-6 py-3 font-semibold text-white">
+                Clear all filters
+              </button>
+            ) : null}
           </div>
         ) : (
-          <div className="py-20 text-center">
-            <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-full bg-muted">
-              <MapPin className="h-10 w-10 text-muted-foreground/40" />
-            </div>
-            <h3 className="mb-2 text-xl font-semibold">No guides found</h3>
-            <p className="mb-6 text-muted-foreground">
-              Try adjusting your filters or search for something else.
-            </p>
-            <Button onClick={clearFilters}>
-              Clear All Filters
-            </Button>
-          </div>
+          <>
+            <Masonry
+              items={feed.items}
+              getKey={getKey}
+              getRatio={pinRatio}
+              renderItem={(pin, i) => <PinCard pin={pin} priority={i < 4} />}
+            />
+            <FeedFooter
+              sentinelRef={feed.sentinelRef}
+              loadingMore={feed.loadingMore}
+              hasMore={feed.hasMore}
+              error={feed.error}
+              onRetry={feed.retry}
+              onMore={feed.loadMore}
+              autoPaused={feed.autoPaused}
+              shown={feed.items.length}
+              endLabel="That’s every guide for this search."
+            />
+          </>
         )}
 
         {/* Why Choose Section */}
-        {!loading && guides.length > 0 && (
+        {!loading && feed.items.length > 0 && (
           <section className="mt-16 rounded-3xl bg-muted p-6 md:p-10">
             <h2 className="mb-8 text-3xl leading-tight md:text-4xl">Why book through Alga Alle?</h2>
             <div className="grid gap-6 sm:grid-cols-3">
@@ -499,11 +388,7 @@ export default function GuidesPage() {
           <main className="min-h-screen bg-background">
             <div className="mx-4 mt-4 h-56 rounded-3xl bg-muted md:mx-[5%]" />
             <div className="px-4 py-8 md:px-[5%]">
-              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                {[...Array(8)].map((_, i) => (
-                  <GuideCardSkeleton key={i} />
-                ))}
-              </div>
+              <MasonrySkeleton />
             </div>
           </main>
         }

@@ -74,7 +74,7 @@ export function FloatingAIAssistant() {
     return (
       <Button
         onClick={() => setIsAIAssistantOpen(true)}
-        className="fixed bottom-6 right-6 z-50 h-14 w-14 rounded-full shadow-lg"
+        className="fixed bottom-[calc(84px+env(safe-area-inset-bottom))] right-4 z-50 h-14 w-14 rounded-full shadow-lg transition-transform active:scale-95 md:bottom-6 md:right-6"
         size="icon"
         aria-label="Open Alga Alle AI Assistant"
       >
@@ -88,7 +88,7 @@ export function FloatingAIAssistant() {
     return (
       <Button
         onClick={() => setIsMinimized(false)}
-        className="fixed bottom-6 right-6 z-50 gap-2 rounded-full px-4 shadow-lg"
+        className="fixed bottom-[calc(84px+env(safe-area-inset-bottom))] right-4 z-50 gap-2 rounded-full px-4 shadow-lg md:bottom-6 md:right-6"
       >
         <AlgaAleMark size={20} tone="current" title="Alga Alle AI" />
         AI Assistant
@@ -97,7 +97,7 @@ export function FloatingAIAssistant() {
   }
 
   return (
-    <Card className="fixed bottom-6 right-6 z-50 flex h-[500px] w-[380px] flex-col shadow-2xl sm:w-[420px]">
+    <Card className="fixed inset-x-3 bottom-[calc(84px+env(safe-area-inset-bottom))] z-50 flex h-[min(500px,calc(100dvh-120px))] flex-col shadow-2xl sm:inset-x-auto sm:right-6 sm:w-[420px] md:bottom-6">
       <CardHeader className="flex flex-row items-center justify-between border-b p-3">
         <div className="flex items-center gap-2">
           <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-primary-foreground">

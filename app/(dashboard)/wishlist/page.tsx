@@ -1,14 +1,14 @@
 "use client"
 
-import { useState, useEffect, useCallback } from "react"
+import { useState, useEffect, useCallback, useMemo } from "react"
 import Link from "next/link"
-import { Star, Trash2 } from "lucide-react"
-import { Heart, MapPin } from "@/components/brand/icons"
-import { Card, CardContent } from "@/components/ui/card"
+import { Trash2 } from "lucide-react"
+import { Heart } from "@/components/brand/icons"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
-import { Skeleton } from "@/components/ui/skeleton"
-import { cn } from "@/lib/utils"
+import { Masonry, MasonrySkeleton } from "@/components/shared/masonry"
+import { PinCard, pinRatio, type Pin } from "@/components/shared/pin-card"
+import { cn, formatRating } from "@/lib/utils"
 import {
   getWishlists,
   removeFromWishlist,
@@ -16,7 +16,6 @@ import {
   type WishlistItem,
   type WishlistItemType,
 } from "@/lib/api/wishlists"
-import { SafeCardImage } from "@/components/ui/safe-image"
 import { toast } from "sonner"
 
 type FilterTab = "all" | WishlistItemType
@@ -38,75 +37,49 @@ const TYPE_HREF: Record<WishlistItemType, string> = {
   driver: "/transport",
 }
 
-function WishlistCard({
-  item,
-  onRemove,
-}: {
-  item: WishlistItem
-  onRemove: (wishlistId: string) => void
-}) {
+const TYPE_LABEL: Record<WishlistItemType, string> = {
+  hotel: "Hotel",
+  restaurant: "Restaurant",
+  experience: "Experience",
+  guide: "Guide",
+  driver: "Driver",
+}
+
+/** Saved items carry a short summary, not the full listing, so the pin is built from that. */
+function savedPin(item: WishlistItem): Pin {
   const { item: detail, item_type } = item
-  const href = `${TYPE_HREF[item_type]}/${detail.slug || detail.id}`
   const rating = parseFloat(detail.average_rating || "0")
+  return {
+    key: item.id,
+    href: `${TYPE_HREF[item_type]}/${detail.slug || detail.id}`,
+    title: detail.title,
+    meta: detail.city || undefined,
+    typeLabel: TYPE_LABEL[item_type],
+    imageUrl: detail.photo_url,
+    note: rating > 0 ? `Rated ${formatRating(rating)}` : null,
+  }
+}
 
+function SavedPin({ item, onRemove }: { item: WishlistItem; onRemove: (wishlistId: string) => void }) {
+  const pin = useMemo(() => savedPin(item), [item])
   return (
-    <Card className="group gap-0 overflow-hidden py-0 transition-shadow hover:shadow-lg">
-      <div className="relative">
-        <Link href={href}>
-          <SafeCardImage
-            src={detail.photo_url || "/placeholder.svg?height=200&width=300&query=travel"}
-            alt={detail.title}
-            aspectRatio="aspect-[4/3]"
-            enableHoverZoom
-            overlay={
-              <div className="absolute left-3 top-3">
-                <Badge variant="secondary" className="text-xs">
-                  {WISHLIST_ITEM_TYPE_LABELS[item_type]}
-                </Badge>
-              </div>
-            }
-          />
-        </Link>
-        <Button
-          variant="ghost"
-          size="icon"
-          className="absolute right-2 top-2 h-8 w-8 rounded-full bg-background/80 hover:bg-background hover:text-destructive"
-          onClick={() => onRemove(item.id)}
-          aria-label="Remove from wishlist"
-        >
-          <Trash2 className="h-4 w-4" />
-        </Button>
-      </div>
-      <CardContent className="p-4">
-        <Link href={href}>
-          <h3 className="line-clamp-1 font-semibold hover:text-primary">{detail.title}</h3>
-        </Link>
-        <div className="mt-1 flex items-center gap-1 text-sm text-muted-foreground">
-          <MapPin className="h-3.5 w-3.5" />
-          <span>{detail.city}</span>
-        </div>
-        {rating > 0 && (
-          <div className="mt-2 flex items-center gap-1">
-            <Star className="h-3.5 w-3.5 fill-adey text-adey" />
-            <span className="text-sm font-medium">{rating.toFixed(1)}</span>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+    <div className="relative">
+      <PinCard pin={pin} />
+      {/* The page's own remove, so the card leaves the list straight away */}
+      <button
+        type="button"
+        onClick={() => onRemove(item.id)}
+        aria-label={`Remove ${item.item.title} from wishlist`}
+        className="absolute right-1.5 top-1.5 flex size-10 items-center justify-center rounded-full bg-white text-forest transition-colors hover:text-destructive active:scale-90 sm:right-2 sm:top-2 sm:size-11"
+      >
+        <Trash2 className="size-[18px]" />
+      </button>
+    </div>
   )
 }
 
-function WishlistSkeleton() {
-  return (
-    <Card className="gap-0 overflow-hidden py-0">
-      <Skeleton className="aspect-[4/3] w-full" />
-      <CardContent className="p-4 space-y-2">
-        <Skeleton className="h-4 w-3/4" />
-        <Skeleton className="h-3 w-1/2" />
-      </CardContent>
-    </Card>
-  )
-}
+const getKey = (i: WishlistItem) => i.id
+const getRatio = (i: WishlistItem) => pinRatio(savedPin(i))
 
 export default function WishlistPage() {
   const [items, setItems] = useState<WishlistItem[]>([])
@@ -171,7 +144,7 @@ export default function WishlistPage() {
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
               className={cn(
-                "flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
+                "flex min-h-10 shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium transition-colors",
                 activeTab === tab.id
                   ? "bg-background text-foreground shadow-sm"
                   : "text-muted-foreground hover:text-foreground"
@@ -188,13 +161,9 @@ export default function WishlistPage() {
         })}
       </div>
 
-      {/* Grid */}
+      {/* Saved items */}
       {loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 6 }).map((_, i) => (
-            <WishlistSkeleton key={i} />
-          ))}
-        </div>
+        <MasonrySkeleton count={8} />
       ) : failed ? (
         <div className="flex flex-col items-center justify-center rounded-lg border bg-background py-20 text-center">
           <h3 className="text-lg font-semibold">We couldn&apos;t load your wishlist</h3>
@@ -215,11 +184,12 @@ export default function WishlistPage() {
           </Link>
         </div>
       ) : (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((item) => (
-            <WishlistCard key={item.id} item={item} onRemove={handleRemove} />
-          ))}
-        </div>
+        <Masonry
+          items={filtered}
+          getKey={getKey}
+          getRatio={getRatio}
+          renderItem={(item) => <SavedPin item={item} onRemove={handleRemove} />}
+        />
       )}
     </div>
   )

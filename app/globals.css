@@ -195,6 +195,7 @@
 }
 
 /* Skeletons pulse paper to off-white, 2s, never red */
+@keyframes bed-skeleton-white { 50% { opacity: .3; } }
 .bed-skeleton { background: #EDEBE4; animation: bed-skeleton 2s ease-in-out infinite; }
 @keyframes bed-skeleton { 50% { background: #F5F4EF; } }
 .dark .bed-skeleton { background: #173322; animation-name: bed-skeleton-dark; }
@@ -207,4 +208,102 @@
   .bed-loop .bed-mattress, .bed-loop .bed-foot, .bed-loop .bed-centre, .bed-dot, .bed-skeleton { animation: none; }
   .bed-dot { opacity: 1; }
   .lift, .lift:hover { transition: none; transform: none; }
+}
+
+/* ---------------------------------------------------------------------------
+   Web motion (design file "Website — home", December 2026)
+   --------------------------------------------------------------------------- */
+
+/* City marks: each city's mark moves in its own small way */
+.ci-spin, .ci-bloom, .ci-c1, .ci-c2, .ci-c3, .ci-rock { transform-box: view-box; transform-origin: 80px 80px; }
+.ci-spin { animation: ci-spin 18s linear infinite; }
+@keyframes ci-spin { to { transform: rotate(360deg); } }
+.ci-bloom { animation: ci-bloom 3s ease-in-out infinite; }
+@keyframes ci-bloom { 50% { transform: scale(.88); } }
+.ci-c1 { animation: ci-carve 3.6s ease-in-out infinite; }
+.ci-c2 { animation: ci-carve 3.6s ease-in-out -1.2s infinite; }
+.ci-c3 { animation: ci-carve 3.6s ease-in-out -2.4s infinite; }
+@keyframes ci-carve { 0%, 100% { transform: scale(1); } 50% { transform: scale(.9); } }
+.ci-tl { animation: ci-rise 3.2s ease-in-out infinite; }
+.ci-tr { animation: ci-rise 3.2s ease-in-out -1.6s infinite; }
+@keyframes ci-rise { 50% { transform: translateY(-10px); } }
+.ci-win { animation: ci-glow 3.2s ease-in-out infinite; }
+@keyframes ci-glow { 50% { fill: #F2A900; } }
+.ci-cr { animation: ci-pop 2.4s ease-in-out infinite; }
+@keyframes ci-pop { 0%, 60%, 100% { transform: translateY(0); } 30% { transform: translateY(-8px); } }
+.ci-door { transform-box: fill-box; transform-origin: 50% 100%; animation: ci-door 3s ease-in-out infinite; }
+@keyframes ci-door { 50% { transform: scaleY(.75); fill: #7BD389; } }
+.ci-lt { opacity: .25; animation: ci-light 3s ease-in-out infinite; }
+@keyframes ci-light { 0%, 100% { opacity: .25; } 35%, 70% { opacity: 1; fill: #F2A900; } }
+.ci-rock { transform-origin: 80px 112px; animation: ci-rock 3.4s ease-in-out infinite; }
+@keyframes ci-rock { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+.ci-oar { transform-box: view-box; transform-origin: 109px 87px; animation: ci-oar 1.7s ease-in-out infinite; }
+@keyframes ci-oar { 50% { transform: rotate(18deg); } }
+.ci-w1 { animation: ci-wave 2.6s ease-in-out infinite; }
+.ci-w2 { animation: ci-wave 2.6s ease-in-out -1.3s infinite; }
+@keyframes ci-wave { 50% { transform: translateX(12px); } }
+.ci-d1 { animation-delay: -.6s; }
+.ci-d2 { animation-delay: -1.2s; }
+.ci-d3 { animation-delay: -1.8s; }
+.ci-d5 { animation-delay: -2.4s; }
+/* Marks only move while their card is on screen (set by CityMarquee) */
+[data-still="true"] [class*="ci-"], [data-still="true"] .drift { animation-play-state: paused; }
+
+/* City patterns drift one tile, forever */
+.drift { animation: drift 9s linear infinite; }
+@keyframes drift { to { transform: translate(var(--dx), var(--dy)); } }
+
+/* "Pick a city": the row moves on its own and stops under the pointer */
+.mq-track { animation: mq 60s linear infinite; }
+.mq:hover .mq-track, .mq:focus-within .mq-track { animation-play-state: paused; }
+/* Tiles carry their own right margin, so one copy = half the track minus half the left inset */
+@keyframes mq { to { transform: translateX(calc(-50% + var(--mq-pad, 0px) / 2)); } }
+
+/* City cards rise, listing photos settle */
+.cc { transition: transform 300ms cubic-bezier(.2, .7, .2, 1); }
+.cc:hover, .cc:focus-visible { transform: translateY(-6px); }
+.pc .ph { transition: transform 300ms cubic-bezier(.2, .7, .2, 1); }
+.pc:hover .ph, .pc:focus-visible .ph { transform: scale(.98); }
+.pc .ph img { transition: transform 600ms cubic-bezier(.2, .7, .2, 1); }
+.pc:hover .ph img { transform: scale(1.06); }
+
+/* Pins rise into place as the feed grows */
+.pin-in { animation: pin-in 520ms cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes pin-in { from { opacity: 0; transform: translateY(18px) scale(.985); } to { opacity: 1; transform: none; } }
+
+/* Chips and segmented controls */
+.seg, .chip, .go { transition: background-color 150ms, color 150ms, transform 150ms; }
+.chip:active, .seg:active, .go:active { transform: scale(.97); }
+
+.bob { animation: bob 4s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translateY(-8px); } }
+
+/* Splash and page load: the bed stretches across once, then the wordmark settles */
+.bed-once .bed-mattress { transform-box: fill-box; transform-origin: left center; animation: bed-once-grow 3.6s cubic-bezier(.65, 0, .35, 1) infinite; }
+.bed-once .bed-foot { animation: bed-once-push 3.6s cubic-bezier(.65, 0, .35, 1) infinite; }
+@keyframes bed-once-grow { 0%, 10% { transform: scaleX(1); } 50%, 100% { transform: scaleX(var(--bed-k)); } }
+@keyframes bed-once-push { 0%, 10% { transform: translateX(0); } 50%, 100% { transform: translateX(var(--bed-t)); } }
+@keyframes splash-in { to { opacity: 1; } }
+.splash-word { animation: splash-word 3.6s ease-out infinite; }
+@keyframes splash-word { 0%, 55% { opacity: 0; transform: translateY(10px); } 65%, 92% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+
+/* Hero: the long bed draws out from its headboard once, on load */
+.hero-bed { animation: hero-bed 1.6s cubic-bezier(.65, 0, .35, 1) .2s both; }
+@keyframes hero-bed { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* A detail page's booking bar takes the tab bar's place */
+body:has([data-book-bar]) [data-tab-bar] { display: none; }
+
+/* Mobile: hide scrollbars on swipe rows, keep momentum */
+.swipe-row { scrollbar-width: none; -webkit-overflow-scrolling: touch; scroll-snap-type: x mandatory; }
+.swipe-row::-webkit-scrollbar { display: none; }
+.swipe-row > * { scroll-snap-align: start; }
+
+@media (prefers-reduced-motion: reduce) {
+  [class*="ci-"] { animation: none !important; opacity: 1 !important; }
+  .mq-track, .drift, .bob, .pin-in, .hero-bed, .bed-once .bed-mattress, .bed-once .bed-foot { animation: none; }
+  @keyframes splash-in { to { opacity: 1; } }
+.splash-word { animation: none; opacity: 1; }
+  .mq { overflow-x: auto; }
+  .cc, .cc:hover, .pc .ph, .pc:hover .ph, .pc .ph img, .pc:hover .ph img { transition: none; transform: none; }
 }

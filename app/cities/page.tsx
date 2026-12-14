@@ -1,17 +1,17 @@
 "use client"
 
 import { PageHero } from "@/components/shared/page-blocks"
-import { useEffect, useState, useCallback, useRef } from "react"
+import { useEffect, useState, useCallback, useMemo, useRef } from "react"
 import Link from "next/link"
-import { AlertCircle } from "lucide-react"
 import { Search, Cities } from "@/components/brand/icons"
-import { Loader2 } from "@/components/brand/bed-loader"
+import { BedPlaceholder } from "@/components/brand/bed-loader"
+import { getCityIdentity } from "@/components/brand/city-identity"
+import { AnimatedCityArt, hasAnimatedCity } from "@/components/brand/city-marks"
 import { Header } from "@/components/ui/header"
-import { CityCard } from "@/components/shared/city-card"
 import { citySummary } from "@/lib/utils/city-summary"
 import { Footer } from "@/components/ui/footer"
 import { FloatingAIAssistant } from "@/components/ai/floating-assistant"
-import { Alert, AlertDescription } from "@/components/ui/alert"
+import { FeedFooter, Masonry, MasonrySkeleton } from "@/components/shared/masonry"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { getCities, type City } from "@/lib/api/content"
@@ -19,6 +19,10 @@ import { searchHotels } from "@/lib/api/hotels"
 import { getRestaurantsPaginated } from "@/lib/api/restaurants"
 import { getExperiencesPaginated } from "@/lib/api/experiences"
 import { searchGuides } from "@/lib/api/guides"
+import { useInfiniteFeed, pageLocally } from "@/lib/hooks/use-infinite-feed"
+import { useDebouncedValue } from "@/lib/hooks/use-debounced-value"
+import { getMediaUrl } from "@/lib/utils/media"
+import { cn } from "@/lib/utils"
 
 interface CityCounts {
   hotels: number
@@ -28,13 +32,22 @@ interface CityCounts {
   loading: boolean
 }
 
-function getMediaUrl(path: string | null | undefined): string {
-  if (!path) return ""
-  if (path.startsWith("http://") || path.startsWith("https://")) return path
-  if (path.startsWith("/media/")) return `https://api.aman.yichalal.ai/${path}`
-  if (!path.startsWith("/")) return `https://api.aman.yichalal.ai/media/${path}`
-  return `https://api.aman.yichalal.ai/${path}`
+const PAGE_SIZE = 12
+const getKey = (c: City) => c.id
+
+/** Art heights (height ÷ width). Each city always gets the same one, so the wall stays put on reload. */
+const ART_RATIOS = [1, 1.25, 0.8, 1.4]
+/** Room under the art (name, Amharic, line), as a share of the card width. */
+const TEXT_RATIO = 0.38
+
+function hash(s: string) {
+  let h = 0
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0
+  return Math.abs(h)
 }
+
+const artRatio = (city: City) => ART_RATIOS[hash(city.slug) % ART_RATIOS.length]
+const cityRatio = (city: City) => artRatio(city) + TEXT_RATIO
 
 function shuffleArray<T>(arr: T[]): T[] {
   const a = [...arr]
@@ -45,24 +58,94 @@ function shuffleArray<T>(arr: T[]): T[] {
   return a
 }
 
-export default function CitiesPage() {
-  const [cities, setCities] = useState<City[]>([])
-  const [query, setQuery] = useState("")
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState<string | null>(null)
-  const [liveCounts, setLiveCounts] = useState<Record<string, CityCounts>>({})
-  const rawCities = useRef<City[]>([])
+function matches(city: City, query: string) {
+  const q = query.trim().toLowerCase()
+  if (!q) return true
+  return (
+    city.name.toLowerCase().includes(q) ||
+    (city.nickname ?? "").toLowerCase().includes(q) ||
+    (city.country ?? "").toLowerCase().includes(q)
+  )
+}
 
-  const filteredCities = query.trim()
-    ? cities.filter((c) => {
-        const q = query.toLowerCase()
-        return (
-          c.name.toLowerCase().includes(q) ||
-          (c.nickname ?? "").toLowerCase().includes(q) ||
-          (c.country ?? "").toLowerCase().includes(q)
-        )
-      })
-    : cities
+/** A city on the wall: its animated brand art where it has one, its cover photo otherwise. */
+function CityPin({ city, counts }: { city: City; counts?: CityCounts }) {
+  const identity = getCityIdentity(city.slug)
+  const animated = identity && hasAnimatedCity(identity.key) ? identity.key : null
+  const name = identity?.name ?? city.name.replace(/:\s*$/, "")
+  const amharic = identity?.amharic ?? city.nickname
+  const line = identity?.line ?? (counts && !counts.loading ? citySummary(counts) : "Counting what’s here…")
+  const cover = getMediaUrl(city.cover_photo_url)
+
+  return (
+    <Link
+      href={`/cities/${city.slug}`}
+      className="cc flex flex-col overflow-hidden rounded-[20px] bg-card shadow-[0_0_0_1px_#E4E3DC] outline-none focus-visible:ring-2 focus-visible:ring-primary dark:shadow-[0_0_0_1px_#24583A] md:rounded-[24px]"
+    >
+      <span
+        className={cn("relative block overflow-hidden", !animated && "bed-skeleton")}
+        style={{ aspectRatio: String(1 / artRatio(city)) }}
+      >
+        {animated ? (
+          <AnimatedCityArt cityKey={animated} markSize={88} className="absolute inset-0" />
+        ) : cover ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={cover} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+        ) : (
+          <span className="absolute inset-0 flex items-center justify-center">
+            <BedPlaceholder height={36} />
+          </span>
+        )}
+      </span>
+      <span className="flex flex-col gap-1 px-4 pb-4 pt-3 md:px-5 md:pb-5 md:pt-4">
+        <span className="flex flex-wrap items-baseline justify-between gap-x-2.5">
+          <span className="font-display text-[19px] leading-tight md:text-[22px]">{name}</span>
+          {amharic && (
+            <span lang="am" translate="no" className="text-sm font-bold md:text-base">
+              {amharic}
+            </span>
+          )}
+        </span>
+        <span className="line-clamp-2 text-[13px] text-muted-foreground md:text-sm">{line}</span>
+      </span>
+    </Link>
+  )
+}
+
+export default function CitiesPage() {
+  const [query, setQuery] = useState("")
+  /** Bumped by "Shuffle" to deal the wall again. */
+  const [deal, setDeal] = useState(0)
+  /** All cities, before search; the search and shuffle only show once there are some. */
+  const [allCount, setAllCount] = useState(0)
+  const [liveCounts, setLiveCounts] = useState<Record<string, CityCounts>>({})
+  const allCities = useRef<Promise<City[]> | null>(null)
+  const countsRequested = useRef(new Set<string>())
+
+  const loadAll = useCallback(() => {
+    allCities.current ??= getCities().then(
+      (data) => {
+        setAllCount(data.length)
+        return data
+      },
+      (err) => {
+        allCities.current = null
+        throw err
+      },
+    )
+    return allCities.current
+  }, [])
+
+  // Wait for typing to pause, so the wall doesn't restart on every keystroke
+  const settledQuery = useDebouncedValue(query, 250)
+  // `deal` is in the deps so Shuffle hands out a fresh order
+  const fetchPage = useMemo(
+    () => pageLocally(async () => shuffleArray((await loadAll()).filter((c) => matches(c, settledQuery))), PAGE_SIZE),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [loadAll, settledQuery, deal],
+  )
+  const feed = useInfiniteFeed(fetchPage, `${settledQuery.trim().toLowerCase()}|${deal}`, { getKey })
+  const total = feed.total ?? feed.items.length
 
   const fetchCityCounts = useCallback(async (city: City) => {
     const citySlug = city.slug
@@ -104,28 +187,14 @@ export default function CitiesPage() {
     }
   }, [])
 
+  // Live counts only for cities on the wall that show them (brand cities show their line instead)
   useEffect(() => {
-    loadCities()
-  }, [])
-
-  async function loadCities() {
-    try {
-      setLoading(true)
-      setError(null)
-      const data = await getCities()
-      rawCities.current = data
-      setCities(shuffleArray(data))
-      data.forEach(city => fetchCityCounts(city))
-    } catch (err: any) {
-      setError(err.message || "Failed to load cities")
-    } finally {
-      setLoading(false)
+    for (const city of feed.items) {
+      if (getCityIdentity(city.slug) || countsRequested.current.has(city.slug)) continue
+      countsRequested.current.add(city.slug)
+      fetchCityCounts(city)
     }
-  }
-
-  function reshuffle() {
-    setCities(shuffleArray(rawCities.current))
-  }
+  }, [feed.items, fetchCityCounts])
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -135,7 +204,7 @@ export default function CitiesPage() {
           compact
           title="Explore Ethiopian cities"
           actions={
-            !loading && cities.length > 0 && (
+            allCount > 0 && (
               <>
                 <div className="relative w-full max-w-md">
                   <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -146,7 +215,7 @@ export default function CitiesPage() {
                     className="h-11 rounded-full bg-card pl-9"
                   />
                 </div>
-                <Button variant="outline" onClick={reshuffle} className="h-11 rounded-full bg-card">
+                <Button variant="outline" onClick={() => setDeal((d) => d + 1)} className="h-11 rounded-full bg-card">
                   Shuffle
                 </Button>
               </>
@@ -156,55 +225,58 @@ export default function CitiesPage() {
           <p>Hotels, restaurants, guides and experiences in Ethiopia&apos;s most popular destinations.</p>
         </PageHero>
 
-        <section className="py-12">
+        <section className="py-6 md:py-8">
           <div className="px-4 md:px-[5%]">
-            {loading ? (
-              <div className="flex min-h-[400px] items-center justify-center">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-              </div>
-            ) : error ? (
-              <div className="space-y-4">
-                <Alert variant="destructive">
-                  <AlertCircle className="h-4 w-4" />
-                  <AlertDescription>{error}</AlertDescription>
-                </Alert>
-                <Button onClick={loadCities} variant="outline">
-                  Try Again
-                </Button>
-              </div>
-            ) : cities.length === 0 ? (
-              <div className="flex min-h-[400px] items-center justify-center">
-                <div className="text-center">
-                  <Cities className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
-                  <h3 className="mb-2 text-lg font-semibold">No cities found</h3>
-                  <p className="text-sm text-muted-foreground">Cities will appear here once added by admin</p>
-                </div>
-              </div>
-            ) : filteredCities.length === 0 ? (
-              <div className="flex min-h-[300px] items-center justify-center">
-                <div className="text-center">
-                  <Search className="mx-auto mb-4 h-10 w-10 text-muted-foreground" />
-                  <h3 className="mb-1 text-lg font-semibold">No cities match &ldquo;{query}&rdquo;</h3>
-                  <p className="text-sm text-muted-foreground">Try a different name or clear the search</p>
-                </div>
+            {feed.loading ? (
+              <MasonrySkeleton />
+            ) : feed.items.length === 0 ? (
+              <div className="rounded-3xl bg-paper p-12 text-center dark:bg-secondary">
+                {feed.error ? (
+                  <>
+                    <h3 className="mb-2 font-display text-2xl">We couldn’t load cities</h3>
+                    <p className="text-muted-foreground">Check your connection and try again.</p>
+                    <button type="button" onClick={feed.retry} className="go mt-5 rounded-[14px] bg-forest px-6 py-3 font-semibold text-white">
+                      Try again
+                    </button>
+                  </>
+                ) : query.trim() ? (
+                  <>
+                    <Search className="mx-auto mb-4 h-10 w-10 text-muted-foreground" />
+                    <h3 className="mb-2 font-display text-2xl">No cities match &ldquo;{query}&rdquo;</h3>
+                    <p className="text-muted-foreground">Try a different name or clear the search</p>
+                  </>
+                ) : (
+                  <>
+                    <Cities className="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
+                    <h3 className="mb-2 font-display text-2xl">No cities found</h3>
+                    <p className="text-muted-foreground">Cities will appear here once added by admin</p>
+                  </>
+                )}
               </div>
             ) : (
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {filteredCities.map((city) => {
-                  const c = liveCounts[city.slug]
-                  return (
-                    <CityCard
-                      key={city.id}
-                      city={city}
-                      summary={
-                        c && !c.loading
-                          ? citySummary(c)
-                          : null
-                      }
-                    />
-                  )
-                })}
-              </div>
+              <>
+                <p className="mb-5 text-[15px] text-muted-foreground" aria-live="polite">
+                  {total} {total !== 1 ? "cities" : "city"}
+                  {feed.items.length < total ? ` · showing ${feed.items.length}` : ""}
+                </p>
+                <Masonry
+                  items={feed.items}
+                  getKey={getKey}
+                  getRatio={cityRatio}
+                  renderItem={(city) => <CityPin city={city} counts={liveCounts[city.slug]} />}
+                />
+                <FeedFooter
+                  sentinelRef={feed.sentinelRef}
+                  loadingMore={feed.loadingMore}
+                  hasMore={feed.hasMore}
+                  error={feed.error}
+                  onRetry={feed.retry}
+                  onMore={feed.loadMore}
+                  autoPaused={feed.autoPaused}
+                  shown={feed.items.length}
+                  endLabel="That’s every city for now."
+                />
+              </>
             )}
           </div>
         </section>

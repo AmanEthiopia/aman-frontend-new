@@ -48,6 +48,7 @@ import { AddToItineraryButton } from "@/components/itinerary/add-to-itinerary-bu
 import { formatRating } from "@/lib/utils"
 import { getMediaUrl } from "@/lib/utils/media"
 import { ReportButton } from "@/components/trust/report-button"
+import { MobileBookBar } from "@/components/shared/mobile-book-bar"
 
 function getRoomPrice(room: Room): number {
   if (room.base_price !== undefined && room.base_price !== null) {
@@ -217,6 +218,8 @@ export default function HotelDetailPage() {
   }
 
   const saved = wishlist.saved
+
+  const bookHref = `/book/hotel/${hotel.slug || hotel.id}${checkIn ? `?check_in=${checkIn}` : ""}${checkOut ? `${checkIn ? "&" : "?"}check_out=${checkOut}` : ""}`
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -669,7 +672,7 @@ export default function HotelDetailPage() {
                     </div>
 
                     <Button size="lg" className="mb-4 w-full" asChild>
-                      <Link href={`/book/hotel/${hotel.slug || hotel.id}${checkIn ? `?check_in=${checkIn}` : ""}${checkOut ? `${checkIn ? "&" : "?"}check_out=${checkOut}` : ""}`}>
+                      <Link href={bookHref}>
                         <Calendar className="mr-2 h-4 w-4" />
                         Book Now
                       </Link>
@@ -741,6 +744,11 @@ export default function HotelDetailPage() {
           </div>
         </section>
       </main>
+      <MobileBookBar
+        price={hotel.min_price ? <>From <Price amount={hotel.min_price} offers={hotel.offers} day={checkIn} /></> : "Ask for a price"}
+        detail={hotel.min_price ? "a night · you won’t be charged yet" : "Send a request to the hotel"}
+        href={bookHref}
+      />
       <Footer className="mt-16 lg:mt-24" />
       <FloatingAIAssistant />
 

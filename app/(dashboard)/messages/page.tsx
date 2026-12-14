@@ -1,5 +1,6 @@
 "use client"
 
+import { BedLoader } from "@/components/brand/bed-loader"
 import { useState, useEffect, useRef, Suspense } from "react"
 import { useSearchParams } from "next/navigation"
 import { MoreHorizontal, Send, Paperclip, AlertCircle, Flag, Info, ArrowLeft } from "lucide-react"
@@ -610,7 +611,7 @@ export default function MessagesPage() {
     <Suspense
       fallback={
         <div className="flex h-[calc(100vh-12rem)] items-center justify-center">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-primary border-t-transparent" />
+          <BedLoader size={24} className="text-primary" />
         </div>
       }
     >

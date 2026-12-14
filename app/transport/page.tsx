@@ -1,21 +1,22 @@
 "use client"
 
-import { PageHero } from "@/components/shared/page-blocks"
-import { Price } from "@/components/shared/price"
-import { useMoney } from "@/lib/hooks/use-money"
-import { useEffect, useState, Suspense } from "react"
+import { Suspense, useCallback, useMemo } from "react"
 import { useSearchParams } from "next/navigation"
+import { PageHero } from "@/components/shared/page-blocks"
 import { Header } from "@/components/ui/header"
 import { Footer } from "@/components/ui/footer"
-import { ListingCard } from "@/components/shared/listing-card"
 import { DiscoveryFilters } from "@/components/shared/discovery-filters"
 import { FloatingAIAssistant } from "@/components/ai/floating-assistant"
-import { getTransports } from "@/lib/api/transport"
-import type { Transport } from "@/lib/types"
-import { getMediaUrl } from "@/lib/utils/media"
-import { Skeleton } from "@/components/ui/skeleton"
 import { CityStatsBar } from "@/components/shared/city-stats-bar"
-import { toast } from "sonner"
+import { FeedFooter, Masonry, MasonrySkeleton } from "@/components/shared/masonry"
+import { PinCard, pinRatio, type Pin } from "@/components/shared/pin-card"
+import { transportPin } from "@/components/shared/pins"
+import { getTransportsPaginated } from "@/lib/api/transport"
+import { useInfiniteFeed } from "@/lib/hooks/use-infinite-feed"
+import { useMoney } from "@/lib/hooks/use-money"
+
+const PAGE_SIZE = 20
+const getKey = (p: Pin) => p.key
 
 const transportTypeOptions = [
   { value: "airport-pickup", label: "Airport Pickup" },
@@ -24,51 +25,31 @@ const transportTypeOptions = [
   { value: "car-rental", label: "Car Rental" },
 ]
 
-function TransportLoading() {
-  return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {[...Array(6)].map((_, i) => (
-        <div key={i} className="rounded-xl border border-border bg-card">
-          <Skeleton className="aspect-[4/3]" />
-          <div className="p-4">
-            <Skeleton className="mb-2 h-5 w-3/4" />
-            <Skeleton className="mb-2 h-4 w-1/2" />
-            <Skeleton className="mb-3 h-12" />
-            <Skeleton className="h-6 w-1/3" />
-          </div>
-        </div>
-      ))}
-    </div>
-  )
-}
-
 function TransportContent() {
   const money = useMoney()
   const searchParams = useSearchParams()
-  const [transport, setTransport] = useState<Transport[]>([])
-  const [loading, setLoading] = useState(true)
+  // City filter uses slug from URL params
+  const city = searchParams.get("city") || ""
+  const type = searchParams.get("type") || ""
+  const search = searchParams.get("search") || ""
 
-  useEffect(() => {
-    async function loadTransport() {
-      setLoading(true)
-      try {
-        // City filter uses slug from URL params
-        const data = await getTransports({
-          city: searchParams.get("city") || undefined,
-          service_type: searchParams.get("type") || undefined,
-          search: searchParams.get("search") || undefined,
-        })
-        setTransport(data)
-      } catch (error) {
-        console.error("Failed to load transport:", error)
-        toast.error("We couldn't load transport options. Please refresh the page.")
-        setTransport([])
-      } finally {
-        setLoading(false)
-      }
-    }
-    loadTransport()
-  }, [searchParams])
+  const fetchPage = useCallback(
+    async (page: number) => {
+      const res = await getTransportsPaginated({
+        city: city || undefined,
+        service_type: type || undefined,
+        search: search || undefined,
+        page,
+        page_size: PAGE_SIZE,
+      })
+      return { results: (res.results ?? []).map((t) => transportPin(t, money)), next: res.next, count: res.count }
+    },
+    // money changes the price text only; refetching on currency switch keeps prices right
+    [city, type, search, money],
+  )
+  const resetKey = useMemo(() => [city, type, search, money(1)].join("|"), [city, type, search, money])
+  const feed = useInfiniteFeed(fetchPage, resetKey, { getKey })
+  const total = feed.total ?? feed.items.length
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -78,62 +59,55 @@ function TransportContent() {
           <p>Drivers, airport transfers and tour vehicles across Ethiopia.</p>
         </PageHero>
 
-        <section className="py-8">
+        <section className="py-6 md:py-8">
           <div className="px-4 md:px-[5%]">
             <DiscoveryFilters
               basePath="/transport"
               additionalFilters={[{ name: "type", label: "Transport Type", options: transportTypeOptions }]}
             />
 
-            <CityStatsBar
-              citySlug={searchParams.get("city")}
-              activeStat="transport"
-              className="mt-4"
-            />
+            <CityStatsBar citySlug={searchParams.get("city")} activeStat="transport" className="mt-4" />
 
-            <div className="mt-8">
-              {loading ? (
-                <TransportLoading />
-              ) : transport.length === 0 ? (
-                <div className="rounded-xl border border-border bg-card p-12 text-center">
-                  <h3 className="mb-2 text-lg font-semibold">No transport options found</h3>
-                  <p className="text-muted-foreground">Try adjusting your filters or search criteria.</p>
+            <div className="mt-6 md:mt-8">
+              {feed.loading ? (
+                <MasonrySkeleton />
+              ) : feed.items.length === 0 ? (
+                <div className="rounded-3xl bg-paper p-12 text-center dark:bg-secondary">
+                  <h3 className="mb-2 font-display text-2xl">
+                    {feed.error ? "We couldn’t load transport options" : "No transport options found"}
+                  </h3>
+                  <p className="text-muted-foreground">
+                    {feed.error ? "Check your connection and try again." : "Try adjusting your filters or search."}
+                  </p>
+                  {feed.error && (
+                    <button type="button" onClick={feed.retry} className="go mt-5 rounded-[14px] bg-forest px-6 py-3 font-semibold text-white">
+                      Try again
+                    </button>
+                  )}
                 </div>
               ) : (
                 <>
-                  <p className="mb-6 text-muted-foreground">
-                    Showing {transport.length} transport option{transport.length !== 1 ? "s" : ""}
+                  <p className="mb-5 text-[15px] text-muted-foreground" aria-live="polite">
+                    {total} transport option{total !== 1 ? "s" : ""}
+                    {feed.items.length < total ? ` · showing ${feed.items.length}` : ""}
                   </p>
-                  <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                    {transport.map((item: any) => (
-                      <ListingCard
-                        key={item.id}
-                        id={item.id}
-                        slug={item.slug}
-                        type="transport"
-                        name={item.name}
-                        imageUrl={getMediaUrl(item.cover_photo || item.images?.[0]?.url) || "/placeholder.svg"}
-                        location={item.city_name || item.city?.name || ""}
-                        city={item.city_name || item.city?.name || ""}
-                        description={item.description || ""}
-                        priceRange={item.priceRange || item.price_range}
-                        priceDisplay={
-                          item.price_per_day ? <><Price amount={item.price_per_day} offers={item.offers} /> / day</> :
-                          item.price_per_hour ? <><Price amount={item.price_per_hour} offers={item.offers} /> / hour</> :
-                          item.pricePerTrip ? `${money(item.pricePerTrip)} / trip` :
-                          item.pricePerDay ? `${money(item.pricePerDay)} / day` :
-                          "Contact for price"
-                        }
-                        rating={item.average_rating ? parseFloat(item.average_rating) : item.rating || 0}
-                        reviewCount={item.review_count || item.reviewCount || 0}
-                        offers={item.offers}
-                        isVerified={item.is_verified ?? item.isVerified ?? true}
-                        isFeatured={item.is_featured ?? item.isFeatured ?? false}
-                        tags={[item.vehicle_type || item.type, ...(item.languages || []).slice(0, 2)].filter(Boolean)}
-                        safetyScore={item.safetyScore}
-                      />
-                    ))}
-                  </div>
+                  <Masonry
+                    items={feed.items}
+                    getKey={getKey}
+                    getRatio={pinRatio}
+                    renderItem={(pin, i) => <PinCard pin={pin} priority={i < 4} />}
+                  />
+                  <FeedFooter
+                    sentinelRef={feed.sentinelRef}
+                    loadingMore={feed.loadingMore}
+                    hasMore={feed.hasMore}
+                    error={feed.error}
+                    onRetry={feed.retry}
+                    onMore={feed.loadMore}
+                    autoPaused={feed.autoPaused}
+                    shown={feed.items.length}
+                    endLabel="That’s every transport option for this search."
+                  />
                 </>
               )}
             </div>
@@ -148,7 +122,17 @@ function TransportContent() {
 
 export default function TransportPage() {
   return (
-    <Suspense fallback={<div className="flex min-h-screen flex-col"><main className="flex-1 py-8"><div className="px-4 md:px-[5%]"><TransportLoading /></div></main></div>}>
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen flex-col">
+          <main className="flex-1 py-8">
+            <div className="px-4 md:px-[5%]">
+              <MasonrySkeleton />
+            </div>
+          </main>
+        </div>
+      }
+    >
       <TransportContent />
     </Suspense>
   )
