@@ -8,7 +8,15 @@ import { Spinner } from "@/components/ui/spinner"
 
 interface ProtectedRouteProps {
   children: React.ReactNode
-  requireRole?: "provider" | "admin"
+  /** "team": staff, super admins and channel partners */
+  requireRole?: "provider" | "admin" | "team"
+}
+
+function allowed(role: { is_provider?: boolean; is_admin?: boolean; is_partner?: boolean } | undefined, need?: string) {
+  if (need === "provider") return !!role?.is_provider
+  if (need === "admin") return !!role?.is_admin
+  if (need === "team") return !!(role?.is_admin || role?.is_partner)
+  return true
 }
 
 export function ProtectedRoute({ children, requireRole }: ProtectedRouteProps) {
@@ -23,12 +31,7 @@ export function ProtectedRoute({ children, requireRole }: ProtectedRouteProps) {
       return
     }
 
-    if (requireRole === "provider" && !userProfile?.role?.is_provider) {
-      router.push("/home")
-      return
-    }
-
-    if (requireRole === "admin" && !userProfile?.role?.is_admin) {
+    if (!allowed(userProfile?.role, requireRole)) {
       router.push("/home")
       return
     }
@@ -47,11 +50,7 @@ export function ProtectedRoute({ children, requireRole }: ProtectedRouteProps) {
     return null
   }
 
-  if (requireRole === "provider" && !userProfile?.role?.is_provider) {
-    return null
-  }
-
-  if (requireRole === "admin" && !userProfile?.role?.is_admin) {
+  if (!allowed(userProfile?.role, requireRole)) {
     return null
   }
 

@@ -286,6 +286,10 @@ export interface UserProfile {
 export interface UserRole {
   is_provider: boolean
   is_admin: boolean
+  /** Channel partner: sees only the property owners assigned to them. Missing on older servers */
+  is_partner?: boolean
+  /** Adds staff and partners. Missing on older servers */
+  is_super_admin?: boolean
   provider_flags: string[]
   admin_flags: string[]
   is_premium: boolean

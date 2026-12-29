@@ -11,6 +11,7 @@ import { confirmCommission, getStaffStays, pauseProvider, settleStay } from "@/l
 import type { StaffStays, StayQuestion } from "@/lib/api/stays"
 import { formatBirr } from "@/lib/utils/money"
 import { formatDay } from "@/lib/utils/offers"
+import { AdminPageHeader } from "@/components/admin/page-header"
 
 const who = (p: { name: string; email: string }) => (p.name ? `${p.name} (${p.email})` : p.email)
 
@@ -57,14 +58,11 @@ export default function AdminStaysPage() {
   const row = "flex flex-wrap items-start justify-between gap-3 py-4 first:pt-0 last:pb-0"
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Stays and commission</h1>
-        <p className="text-muted-foreground">
-          {data.terms.starts_on
-            ? `Commission is ${data.terms.percent}% for bookings made from ${formatDay(data.terms.starts_on)}.`
-            : `Commission is off. To charge ${data.terms.percent}%, set a start date in the admin site, under Platform settings.`}
-        </p>
-      </div>
+      <AdminPageHeader className="mb-0 md:mb-0" eyebrow="Money" title="Stays and commission">
+        {data.terms.starts_on
+        ? `Commission is ${data.terms.percent}% for bookings made from ${formatDay(data.terms.starts_on)}.`
+        : `Commission is off. To charge ${data.terms.percent}%, set a start date in the admin site, under Platform settings.`}
+      </AdminPageHeader>
 
       <Card>
         <CardHeader>

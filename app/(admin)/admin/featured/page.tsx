@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input"
 import { getFeaturedRequests, reviewFeatured } from "@/lib/api/promotions"
 import type { FeaturedRequest } from "@/lib/api/promotions"
 import { formatBirr } from "@/lib/utils/money"
+import { AdminPageHeader } from "@/components/admin/page-header"
 
 export default function AdminFeaturedPage() {
   const [items, setItems] = useState<FeaturedRequest[] | null>(null)
@@ -30,12 +31,9 @@ export default function AdminFeaturedPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Featured listings</h1>
-        <p className="text-muted-foreground">
-          Check that the payment arrived, then approve. Periods and prices are in the admin site, under Platform settings.
-        </p>
-      </div>
+      <AdminPageHeader className="mb-0 md:mb-0" eyebrow="Promotions" title="Featured listings">
+        Check that the payment arrived, then approve. Periods and prices are in the admin site, under Platform settings.
+      </AdminPageHeader>
       {failed ? (
         <Button variant="outline" onClick={load}>Couldn&apos;t load the requests. Try again</Button>
       ) : !items ? (

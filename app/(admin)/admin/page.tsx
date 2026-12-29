@@ -11,6 +11,7 @@ import { getAdminStats } from "@/lib/api/admin-stats"
 import type { AdminStats, ListingKind, ScheduledJob } from "@/lib/api/admin-stats"
 import { getVerificationRequests, getEntityTypeLabel } from "@/lib/api/verification"
 import type { VerificationRequest } from "@/lib/api/verification"
+import { AdminPageHeader } from "@/components/admin/page-header"
 
 const LISTING_LABELS: Record<ListingKind, string> = {
   hotels: "Hotels & stays",
@@ -121,10 +122,9 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Dashboard</h1>
-        <p className="text-muted-foreground">What needs your attention, and how Alga Alle is doing. Numbers are live.</p>
-      </div>
+      <AdminPageHeader className="mb-0 md:mb-0" eyebrow="Alga Alle admin" title="Dashboard">
+        What needs your attention, and how Alga Alle is doing. Numbers are live.
+      </AdminPageHeader>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
         {waiting.map((item) => (

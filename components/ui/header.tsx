@@ -163,6 +163,17 @@ export function Header() {
                   </div>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
+                {(userProfile?.role?.is_admin || userProfile?.role?.is_partner) && (
+                  <>
+                    <DropdownMenuItem asChild>
+                      <Link href={userProfile?.role?.is_admin ? "/admin" : "/admin/clients"} className="flex items-center gap-2">
+                        <LayoutDashboard className="h-4 w-4" />
+                        {userProfile?.role?.is_admin ? "Admin" : "Partner area"}
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuSeparator />
+                  </>
+                )}
                 {!isProvider && (
                   <>
                     <DropdownMenuItem asChild>

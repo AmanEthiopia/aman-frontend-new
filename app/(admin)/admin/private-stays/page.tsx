@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { getPrivateRequests, savePrivateRequest } from "@/lib/api/privacy"
 import type { PrivateRequest, PrivateRequestStatus } from "@/lib/api/privacy"
+import { AdminPageHeader } from "@/components/admin/page-header"
 
 const STATUS: Record<PrivateRequestStatus, string> = {
   new: "New",
@@ -41,10 +42,9 @@ export default function AdminPrivateStaysPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Private stays</h1>
-        <p className="text-muted-foreground">Look up private guests, and answer requests for a stay that your team arranges.</p>
-      </div>
+      <AdminPageHeader className="mb-0 md:mb-0" eyebrow="Privacy" title="Private stays">
+        Look up private guests, and answer requests for a stay that your team arranges.
+      </AdminPageHeader>
       <PrivateGuests />
       <div>
         <h2 className="text-lg font-semibold">Requests for our team</h2>
