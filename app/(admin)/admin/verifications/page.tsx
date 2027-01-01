@@ -24,6 +24,7 @@ import {
   getEntityTypeLabel,
 } from "@/lib/api/verification"
 import type { VerificationRequest, VerificationStatus, EntityType } from "@/lib/api/verification"
+import { AdminPageHeader } from "@/components/admin/page-header"
 
 function StatusIcon({ status }: { status: VerificationStatus }) {
   switch (status) {
@@ -116,16 +117,19 @@ export default function AdminVerificationsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold">Verifications</h1>
-          <p className="text-muted-foreground">Review and approve provider property verification requests</p>
-        </div>
-        <Button variant="outline" size="sm" onClick={loadRequests} disabled={isLoading}>
-          <RefreshCw className={`mr-2 h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
-          Refresh
-        </Button>
-      </div>
+      <AdminPageHeader
+        className="mb-0 md:mb-0"
+        eyebrow="Trust and safety"
+        title="Verifications"
+        actions={
+          <Button variant="outline" onClick={loadRequests} disabled={isLoading} className="h-11 rounded-[14px] bg-background">
+            <RefreshCw className={`mr-2 h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
+            Refresh
+          </Button>
+        }
+      >
+        Check each property and its documents, then approve or ask for changes. Only approved listings show the Verified badge.
+      </AdminPageHeader>
 
       {/* Stats row */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">

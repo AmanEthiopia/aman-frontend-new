@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { getStaffTestimonials, saveStaffTestimonial } from "@/lib/api/testimonials"
 import type { StaffTestimonial, TestimonialStatus } from "@/lib/api/testimonials"
+import { AdminPageHeader } from "@/components/admin/page-header"
 
 const STATUS: Record<TestimonialStatus, string> = {
   pending: "Waiting for review",
@@ -37,13 +38,10 @@ export default function AdminTestimonialsPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Business testimonials</h1>
-        <p className="text-muted-foreground">
-          Organizations send these from the Business &amp; Diplomats page. Only published ones appear there. If in
-          doubt, email the person to confirm before you publish.
-        </p>
-      </div>
+      <AdminPageHeader className="mb-0 md:mb-0" eyebrow="Business and Diplomats" title="Business testimonials">
+        Organizations send these from the Business &amp; Diplomats page. Only published ones appear there. If in
+        doubt, email the person to confirm before you publish.
+      </AdminPageHeader>
       {items.length === 0 && <p className="text-muted-foreground">No testimonials so far.</p>}
       {items.map((item) => (
         <Item key={item.id} item={item} />

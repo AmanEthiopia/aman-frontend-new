@@ -40,6 +40,8 @@ export interface UserProfile {
   role: {
     is_provider: boolean
     is_admin: boolean
+    is_partner?: boolean
+    is_super_admin?: boolean
     provider_flags: string[]
     admin_flags: string[]
     is_premium: boolean

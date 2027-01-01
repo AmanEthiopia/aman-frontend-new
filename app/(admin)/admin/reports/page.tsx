@@ -13,6 +13,7 @@ import { getStaffReports, saveStaffReport } from "@/lib/api/reports"
 import type { ReportStatus, StaffReport } from "@/lib/api/reports"
 import { getAdminConversation, getFlaggedConversations, resolveDispute } from "@/lib/api/messages"
 import type { Conversation, ConversationDetail, Message } from "@/lib/api/messages"
+import { AdminPageHeader } from "@/components/admin/page-header"
 
 const STATUS: Record<ReportStatus, string> = {
   new: "New",
@@ -26,13 +27,10 @@ const when = (iso: string) => new Date(iso).toLocaleString("en-US", { dateStyle:
 export default function AdminReportsPage() {
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Reports and disputes</h1>
-        <p className="text-muted-foreground">
-          Reports about listings and bookings, and conversations a traveler asked us to look at. Safety reports come
-          first: call the person if someone may be in danger.
-        </p>
-      </div>
+      <AdminPageHeader className="mb-0 md:mb-0" eyebrow="Trust and safety" title="Reports and disputes">
+        Reports about listings and bookings, and conversations a traveler asked us to look at. Safety reports come
+        first: call the person if someone may be in danger.
+      </AdminPageHeader>
       <Tabs defaultValue="reports">
         <TabsList>
           <TabsTrigger value="reports">Reports</TabsTrigger>

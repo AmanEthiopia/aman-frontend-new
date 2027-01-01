@@ -50,8 +50,10 @@ const nextConfig = {
   async rewrites() {
     return [
       {
+        // Next drops the trailing slash before rewriting; Django needs it back,
+        // or a POST (sign-in) fails and a GET is redirected off the proxy.
         source: "/api/proxy/:path*",
-        destination: `${BACKEND_URL}/api/v1/:path*`,
+        destination: `${BACKEND_URL}/api/v1/:path*/`,
       },
     ]
   },
